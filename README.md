@@ -1,6 +1,6 @@
 # TinySentry
 
-A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
+A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
 Status: planned, 2026-12-19. No performance targets or compatibility claims have been validated yet.
 
@@ -12,22 +12,40 @@ Make Sentry cheap enough to provision per agent, per PR and per developer withou
 - Start with the same pinned upstream software and workload as the reference, then remove overhead one change at a time.
 - Support a release distribution and editable development environments, with different feature and durability contracts.
 - No Kubernetes, mandatory Docker daemon, install-time compilation or network access on cached startup as the eventual architecture. OCI compatibility first; native Linux and ctrs backends are experiments, not prerequisites.
-- Keep the project independent of downstream environments. Integrate through documented interfaces, not shared private data or credentials.
+- Keep the project independent of downstream developer environment, private work repositories and the personal fleet. Integrate through documented interfaces, not shared private data or credentials.
 - Before publishing images, modified binaries or patches, review each component's applicable license, source obligations, notices and redistribution restrictions. Do not assume one license covers the stack. Use synthetic data only; no production credentials, customer data or internal exports in artifacts.
+
+## Public release contract
+
+TinySentry is intended to be an open-source tooling project distributing real, public-source Sentry for self-hosting. License independently authored tooling under an OSI-approved license (Apache-2.0 proposed, subject to rights and compatibility review). Do not claim the entire current Sentry runtime is OSI-open-source: Sentry and Relay use the Functional Source License (FSL), which becomes Apache-2.0 after its applicable two-year change period. Preserve component-specific upstream licenses and restrictions. See [Sentry licensing](https://open.sentry.io/licensing/), [Relay](https://github.com/getsentry/relay), and [self-hosted documentation](https://develop.sentry.dev/self-hosted/). A strictly OSI-only historical runtime would be a separate profile, not a substitute for current parity.
+
+**No closed-source or proprietary dependencies.** Exclude Seer, other closed-source AI/ML, private application code, proprietary model weights, company-only SDKs, private images/registries, internal services and credentials. Require publicly inspectable source and verified applicable use/redistribution terms for all required components. No hosted proxy or fake backend for omitted features. Optional upstream-supported public integration adapters may remain user-configurable. Follow upstream's self-hosted exclusions, not SaaS-only features.
+
+**Full self-hosted parity is the GA release gate.** Pin a current stable upstream feature-complete release and maintain an exhaustive feature and operational compatibility matrix. Full is the intended default at GA; errors/core are interim or explicit opt-in profiles. Do not cut features to hit performance targets. Include SDK envelopes, issues, grouping, search, symbolication/source maps, projects, authentication/authorization, releases, alerts, traces/EAP, logs, metrics, attachments, feedback, replay, profiles, monitors, uptime and other features actually supported by the pinned release, as well as migrations, backup, restore, retention and documented integrations. Verify real SDK/API/UI paths; record verified, failing, unverified and upstream-excluded cases. Only upstream exclusions or explicit version-specific upstream limitations are out of scope for full parity. Update the matrix on each upstream bump.
+
+**Public release qualification:** inventory source and binary provenance, licenses, notices, SBOMs and redistribution obligations for each artifact and transitive dependency (including base images and fleet tooling). Preserve FSL terms; do not ship unlicensed or restricted components. Check for private URLs, secrets, internal implementation details, proprietary code and data in files, Git history, fixtures, artifacts, CI logs and documentation before publication. Use public-source references and synthetic fixtures only. Keep private integrations and measurements out of this repository. Do not change repository visibility until the owner explicitly authorizes publication after review.
+
+## Fleet engineering and XSH-first execution
+
+Follow the current [fleet standards and workflow](https://github.com/laputa-systems/stuff/blob/main/docs/fleet.md) and [Stuff](https://github.com/laputa-systems/stuff) repository policy; inspect current conventions before scaffolding. Use [buildlib](https://github.com/laputa-systems/buildlib) for build, test, lint, qualification and artifact tasks, with pinned [XSH](https://github.com/laputa-systems/xsh) as the preferred implementation language for lifecycle orchestration, configuration generation, dependency resolution, build recipes, artifact/state operations and CLI glue. Prefer the supported standalone XSH/buildlib bootstrap when qualified; avoid inventing another build framework, introducing Python/Node/Bash glue by default, or requiring Python merely to run buildlib. A minimal bootstrap shim is acceptable only where necessary and tracked for removal.
+
+Use native Rust only for narrow systems primitives that XSH cannot yet express safely or efficiently, with explicit evidence and a thin interface. Retain upstream implementation languages; do not rewrite Sentry/Snuba/Relay merely for fleet compliance. For gaps in XSH or buildlib, reduce to a reproducible case, report/fix it upstream in the owning public project, consume a pinned qualified release and remove any temporary workaround. Do not let an unrelated fleet migration block reference parity. Use portable public dependency acquisition, offline locks, hermetic builds where practical, standard fleet formatting/lint/type/test gates, a layered test pyramid and architecture qualification. No private fleet service is a prerequisite for outsiders to build or run TinySentry.
+
+Before adoption into a public fleet catalog, confirm the repository's publication status and avoid publishing private work relationships. Fleet compliance is a deliverable, not permission to publish or deploy.
 
 ## Reference and scope
 
 - [Self-hosted](https://github.com/getsentry/self-hosted): compatibility oracle and distribution baseline. Inspection on 2026-12-19 found 53 service definitions (28 unprofiled, 25 profiled) in its Compose manifest; pin the actual reference commit and verify resolved profiles before benchmarking.
 - [Sentry](https://github.com/getsentry/sentry), [Snuba](https://github.com/getsentry/snuba), [Relay](https://github.com/getsentry/relay), [Symbolicator](https://github.com/getsentry/symbolicator), [Taskbroker](https://github.com/getsentry/taskbroker): implementation and upstream contribution surfaces.
 - [Devservices](https://github.com/getsentry/devservices): development dependency declarations and compatibility oracle, not something to gratuitously reinvent.
-- Evaluate developer environments using public dependency descriptions and synthetic workloads.
+- Downstream developer-environment integrations: evaluate against public devservices contracts and keep consumer-specific implementation and private measurements in the owning repositories.
 - [Self-hosted docs](https://develop.sentry.dev/self-hosted/), [Kafka](https://kafka.apache.org/), [ClickHouse](https://clickhouse.com/docs), [PostgreSQL](https://www.postgresql.org/docs/), [Valkey](https://valkey.io/), [OCI specifications](https://opencontainers.org/): primary research starting points. Record exact versions, links, dates and limitations for each experiment.
 
 ## Architecture
 
 One typed, versioned manifest resolves the dependency DAG, feature requirements, service configuration, image/binary digests, resource budgets, health probes, migration order and persistence contracts. Prefer generated configuration over another collection of manually synchronized files. Keep it small; do not write a generic orchestration framework.
 
-A lifecycle CLI supervises the real components, enforces readiness (including usable application state, not just open ports), handles cancellation, shutdown and bounded restarts, and exposes useful diagnostic logs. A Rust implementation with a restrained dependency surface is the initial preference; evaluate XSH for deterministic build/distribution recipes without making the first milestone depend on immature tooling. Reuse existing container tooling and supervised processes before implementing new runtime primitives.
+A lifecycle CLI supervises the real components, enforces readiness (including usable application state, not just open ports), handles cancellation, shutdown and bounded restarts, and exposes useful diagnostic logs. Use XSH and buildlib first for the lifecycle and distribution machinery; use narrowly scoped Rust primitives only where justified by measured or semantic limitations. Reuse existing container tooling and supervised processes before implementing new runtime primitives.
 
 Retain PostgreSQL and ClickHouse initially. Preserve Relay's ingress behavior, Sentry's application and task behavior, Snuba's query and ingestion semantics. Keep the existing broker and caches initially. Consolidate compatible worker processes only with evidence that independent pipeline semantics, failure containment and resource bounds survive.
 
@@ -52,7 +70,7 @@ Reset must be explicitly scoped to disposable instance state; never destroy user
 | --- | --- |
 | errors | SDK envelopes, issue grouping, search, stack traces, projects/auth, release association, supported alerting and retention; explicitly enumerate any omissions. |
 | core | Errors plus tracing/EAP, logs, metrics and common developer workflows where supported by the pinned release. |
-| full | Expand to replay, profiling, monitors, uptime, feedback, attachments and all other applicable reference features. Publish a feature-by-feature compatibility matrix. |
+| full | GA default: all features and operational workflows supported by the pinned feature-complete self-hosted reference; exclude upstream closed-source and SaaS-only capabilities. Publish a feature-by-feature compatibility matrix. |
 | dev | Editable Sentry/Snuba/Relay source overlays as needed, existing devservices modes, isolated test databases, synthetic fixtures and rapid reset. Orthogonal to feature profiles. |
 
 Do not call a profile ready just because its web UI loads. Unsupported functionality must be explicit; no silent drops or fake successes.
@@ -70,6 +88,9 @@ For disposable environments, qualify copy-on-write filesystem or provider-native
 Keep an evidence log and a prioritized frontier in this repository. Each phase is independently reviewable; parallelize independent experiments, not mutually dependent changes. Record rejected ideas and results. Do not mark a phase complete without artifacts and reproducible acceptance evidence.
 
 ### P0 — Reference qualification
+
+- [ ] Establish fleet-compliant XSH/buildlib bootstrap, task graph, test gates and repository conventions; record any upstream blockers.
+- [ ] Pin the full self-hosted parity matrix and license/source inventory; explicitly exclude closed-source components.
 
 - [ ] Pin upstream release and devservices revisions; inventory resolved services, processes, images, volumes, topics, tasks, migrations, hard dependencies and feature gates.
 - [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation.
@@ -111,16 +132,18 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 - [ ] Prefer small upstreamable changes with focused regression tests and measured benefit. Keep a patch ledger, owner/review route and removal condition.
 - Exit: reproducible memory/CPU reductions with semantic parity and bounded failure behavior; no broad rewrite for its own sake.
 
-### P5 — Developer environment integration
+### P5 — Downstream developer-environment integration
 
-- [ ] Inventory public devservices modes, wake/provision/snapshot behavior, test isolation and current provider constraints; use an adapter, not a wholesale rewrite.
+- [ ] Inventory current downstream developer environment devservices modes, wake/provision/snapshot behavior, test isolation and current provider constraints; use an adapter, not a wholesale rewrite.
 - [ ] Reuse existing devservices dependency descriptions where possible; validate editable source, frontend builds, relevant API/Snuba tests, local SDK traffic and wake/restore.
-- [ ] Compare a baseline developer environment against TinySentry on equivalent resources and workload. Include end-to-end task completion and actual billed memory/compute/storage/transfer where available.
+- [ ] Compare current downstream developer environment environment against TinySentry on equivalent resources and workload. Include end-to-end task completion and actual billed memory/compute/storage/transfer where available.
 - [ ] Evaluate ctrs/native runtime only when a representative bottleneck is demonstrated; keep Docker/OCI fallback. Preserve resource isolation, certificates and provider lifecycle contracts.
 - [ ] Owner-approved disposable canary only; no production changes or organization-wide rollout without separate authorization. Keep opt-in and immediate fallback.
 - Exit: demonstrated improvement in cost per successful engineering task, with developer workflow and test parity and no loss of workspace state.
 
 ### P6 — Full feature and operational qualification
+
+- [ ] Require complete verified parity for the pinned upstream feature-complete self-hosted surface and a passing public-release/license/provenance audit before GA; default to full.
 
 - [ ] Expand profiles feature by feature using the compatibility matrix and actual SDKs/APIs/UI.
 - [ ] Qualify upgrade paths, backup/restore, retention, alerts, authentication/authorization, isolation, security defaults, resource exhaustion and operator documentation.
