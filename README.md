@@ -12,7 +12,7 @@ Make Sentry cheap enough to provision per agent, per PR and per developer withou
 - Start with the same pinned upstream software and workload as the reference, then remove overhead one change at a time.
 - Support a release distribution and editable development environments, with different feature and durability contracts.
 - No Kubernetes, mandatory Docker daemon, install-time compilation or network access on cached startup as the eventual architecture. OCI compatibility first; native Linux and ctrs backends are experiments, not prerequisites.
-- Keep the project independent of downstream developer environment, private work repositories and the personal fleet. Integrate through documented interfaces, not shared private data or credentials.
+- Keep the project independent of any particular downstream developer environment and private work infrastructure. Adopt public fleet tooling through documented interfaces and reproducible dependencies, not shared private data or credentials.
 - Before publishing images, modified binaries or patches, review each component's applicable license, source obligations, notices and redistribution restrictions. Do not assume one license covers the stack. Use synthetic data only; no production credentials, customer data or internal exports in artifacts.
 
 ## Public release contract
@@ -134,9 +134,9 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 
 ### P5 — Downstream developer-environment integration
 
-- [ ] Inventory current downstream developer environment devservices modes, wake/provision/snapshot behavior, test isolation and current provider constraints; use an adapter, not a wholesale rewrite.
+- [ ] Inventory downstream devservices modes, wake/provision/snapshot behavior, test isolation and current provider constraints; use an adapter, not a wholesale rewrite.
 - [ ] Reuse existing devservices dependency descriptions where possible; validate editable source, frontend builds, relevant API/Snuba tests, local SDK traffic and wake/restore.
-- [ ] Compare current downstream developer environment environment against TinySentry on equivalent resources and workload. Include end-to-end task completion and actual billed memory/compute/storage/transfer where available.
+- [ ] Compare the existing downstream developer environment against TinySentry on equivalent resources and workload. Include end-to-end task completion and actual billed memory/compute/storage/transfer where available.
 - [ ] Evaluate ctrs/native runtime only when a representative bottleneck is demonstrated; keep Docker/OCI fallback. Preserve resource isolation, certificates and provider lifecycle contracts.
 - [ ] Owner-approved disposable canary only; no production changes or organization-wide rollout without separate authorization. Keep opt-in and immediate fallback.
 - Exit: demonstrated improvement in cost per successful engineering task, with developer workflow and test parity and no loss of workspace state.
