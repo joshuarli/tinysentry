@@ -1,0 +1,160 @@
+# TinySentry
+
+A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
+
+Status: planned, 2026-12-19. No performance targets or compatibility claims have been validated yet.
+
+## Mission
+
+Make Sentry cheap enough to provision per agent, per PR and per developer without sacrificing the behavior that makes an actual Sentry environment useful. Optimize the workload itself, not just its container engine. Preserve upstream interfaces and data semantics, make improvements upstreamable, and avoid permanent forks wherever possible.
+
+- Keep real Sentry, Relay, Snuba and their relevant upstream components; do not build a Sentry-compatible clone.
+- Start with the same pinned upstream software and workload as the reference, then remove overhead one change at a time.
+- Support a release distribution and editable development environments, with different feature and durability contracts.
+- No Kubernetes, mandatory Docker daemon, install-time compilation or network access on cached startup as the eventual architecture. OCI compatibility first; native Linux and ctrs backends are experiments, not prerequisites.
+- Keep the project independent of downstream environments. Integrate through documented interfaces, not shared private data or credentials.
+- Before publishing images, modified binaries or patches, review each component's applicable license, source obligations, notices and redistribution restrictions. Do not assume one license covers the stack. Use synthetic data only; no production credentials, customer data or internal exports in artifacts.
+
+## Reference and scope
+
+- [Self-hosted](https://github.com/getsentry/self-hosted): compatibility oracle and distribution baseline. Inspection on 2026-12-19 found 53 service definitions (28 unprofiled, 25 profiled) in its Compose manifest; pin the actual reference commit and verify resolved profiles before benchmarking.
+- [Sentry](https://github.com/getsentry/sentry), [Snuba](https://github.com/getsentry/snuba), [Relay](https://github.com/getsentry/relay), [Symbolicator](https://github.com/getsentry/symbolicator), [Taskbroker](https://github.com/getsentry/taskbroker): implementation and upstream contribution surfaces.
+- [Devservices](https://github.com/getsentry/devservices): development dependency declarations and compatibility oracle, not something to gratuitously reinvent.
+- Evaluate developer environments using public dependency descriptions and synthetic workloads.
+- [Self-hosted docs](https://develop.sentry.dev/self-hosted/), [Kafka](https://kafka.apache.org/), [ClickHouse](https://clickhouse.com/docs), [PostgreSQL](https://www.postgresql.org/docs/), [Valkey](https://valkey.io/), [OCI specifications](https://opencontainers.org/): primary research starting points. Record exact versions, links, dates and limitations for each experiment.
+
+## Architecture
+
+One typed, versioned manifest resolves the dependency DAG, feature requirements, service configuration, image/binary digests, resource budgets, health probes, migration order and persistence contracts. Prefer generated configuration over another collection of manually synchronized files. Keep it small; do not write a generic orchestration framework.
+
+A lifecycle CLI supervises the real components, enforces readiness (including usable application state, not just open ports), handles cancellation, shutdown and bounded restarts, and exposes useful diagnostic logs. A Rust implementation with a restrained dependency surface is the initial preference; evaluate XSH for deterministic build/distribution recipes without making the first milestone depend on immature tooling. Reuse existing container tooling and supervised processes before implementing new runtime primitives.
+
+Retain PostgreSQL and ClickHouse initially. Preserve Relay's ingress behavior, Sentry's application and task behavior, Snuba's query and ingestion semantics. Keep the existing broker and caches initially. Consolidate compatible worker processes only with evidence that independent pipeline semantics, failure containment and resource bounds survive.
+
+Proposed CLI contract (illustrative, not implemented):
+
+```sh
+tinysentry init --profile errors
+tinysentry up --offline
+tinysentry status
+tinysentry doctor
+tinysentry down
+tinysentry snapshot
+tinysentry restore
+tinysentry reset
+```
+
+Reset must be explicitly scoped to disposable instance state; never destroy user source, credentials or an existing persistent deployment implicitly. Snapshots and restores must be verifiable, consistent, version-compatible and non-destructive by default.
+
+### Profiles
+
+| Profile | Contract |
+| --- | --- |
+| errors | SDK envelopes, issue grouping, search, stack traces, projects/auth, release association, supported alerting and retention; explicitly enumerate any omissions. |
+| core | Errors plus tracing/EAP, logs, metrics and common developer workflows where supported by the pinned release. |
+| full | Expand to replay, profiling, monitors, uptime, feedback, attachments and all other applicable reference features. Publish a feature-by-feature compatibility matrix. |
+| dev | Editable Sentry/Snuba/Relay source overlays as needed, existing devservices modes, isolated test databases, synthetic fixtures and rapid reset. Orthogonal to feature profiles. |
+
+Do not call a profile ready just because its web UI loads. Unsupported functionality must be explicit; no silent drops or fake successes.
+
+## Artifact and state model
+
+Split immutable application/runtime artifacts, preinitialized versioned state, and writable instance state. Content-address artifacts by upstream commit, architecture, build inputs, schema and configuration. Pin dependencies and produce provenance, checksums, inventory and repeatable builds. Use official upstream binaries/images where sensible; avoid unnecessary rebuilds and transparent emulation.
+
+Build migration-complete, synthetic seed artifacts offline after acquisition. Use database-native checkpoint/backup mechanisms and a quiescent, coordinated boundary across dependent stores and broker offsets. Never copy active database directories and assume consistency. Regenerate credentials and instance identities on initialization. Test interruption during bootstrap, schema mismatch, rollback or documented restore, disk exhaustion and corrupted artifacts. Never promise arbitrary cross-version database rollback.
+
+For disposable environments, qualify copy-on-write filesystem or provider-native image/volume mechanisms against ordinary compressed artifacts. Separate source/workspace persistence from regenerable runtime data, avoid snapshotting caches/logs unnecessarily, and retain the full user workspace contract. Cached offline boot must require no network fetches, DNS or registry access; fail clearly if an artifact is missing.
+
+## Campaign and gates
+
+Keep an evidence log and a prioritized frontier in this repository. Each phase is independently reviewable; parallelize independent experiments, not mutually dependent changes. Record rejected ideas and results. Do not mark a phase complete without artifacts and reproducible acceptance evidence.
+
+### P0 — Reference qualification
+
+- [ ] Pin upstream release and devservices revisions; inventory resolved services, processes, images, volumes, topics, tasks, migrations, hard dependencies and feature gates.
+- [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation.
+- [ ] Build deterministic SDK/API/CLI fixtures and record observable outputs, including asynchronous ingestion and post-processing, issue grouping, queries, task/alert behavior, migrations and relevant test suites.
+- [ ] Benchmark cold acquisition separately from cached startup, restart and steady-state operation; report repeated trials, p50/p95, resource limits and failure counts.
+- Exit: pinned reproducible baseline, service graph and compatibility test harness; clear blockers, no invented measurements.
+
+### P1 — Minimal real distribution
+
+- [ ] Implement the smallest reproducible manifest and lifecycle interface; use existing upstream binaries and images.
+- [ ] Boot an errors-capable environment without the legacy installer; implement deterministic dependency ordering, migrations, readiness, bounded logs, graceful shutdown and diagnostics.
+- [ ] Validate real Python/Node SDK envelopes, issue/API/UI queries, grouping, release and symbolication workflows, task execution, retention and restart behavior.
+- [ ] Keep OCI execution as the portable baseline. Evaluate direct process execution on Linux with least privilege and isolation only after parity.
+- Exit: repeatable fresh install, restart and cached offline startup with reference semantic parity for the declared profile.
+
+### P2 — Fast state and development loop
+
+- [ ] Implement immutable runtime and migration-complete seed artifacts with synthetic data only; qualify snapshot/restore/reset under faults.
+- [ ] Separate app source, dependency environment and mutable state; support source overlays, selective rebuilds and migration invalidation.
+- [ ] Prove no network required for cached startup and representative integration tests; exercise missing and corrupt artifact failures.
+- [ ] Benchmark cold/warm provision, wake, ready, test and reset; include transferred and retained bytes.
+- Exit: reproducible offline seeded environment and isolated reset; no state loss or stale-schema false readiness.
+
+### P3 — Infrastructure rationalization
+
+- [ ] Broker: tune upstream JVM Kafka first. Qualify upstream native Kafka where available and appropriate, then evaluate Kafka-compatible alternatives only with licensing and compatibility review. Embedded durable broker is research, not a commitment.
+- [ ] Differentially test partition ordering, consumer group rebalance, offsets, commit/replay, duplicates, retention, backpressure and recovery before any broker substitution.
+- [ ] Tune PostgreSQL and ClickHouse for constrained single-node workloads while preserving query correctness and durability. Evaluate PgBouncer omission against connection budgets.
+- [ ] Evaluate compatible cache consolidation (Memcached/Valkey), local filesystem object storage or a minimal S3-compatible service, optional SMTP, and profile-dependent Symbolicator/Vroom/uptime; test real code paths before removal.
+- [ ] Fold cleanup into scheduled lifecycle jobs where safe. Retain proven ingress until an alternative preserves routing, request limits and health semantics.
+- Exit: each accepted change improves a measured resource or operational metric without regression. Rejected experiments remain documented.
+
+### P4 — Execution consolidation and upstream engineering
+
+- [ ] Attribute per-process PSS, import costs, idle wakeups, pools and queue contention; identify duplicated runtime cost rather than counting containers alone.
+- [ ] Prototype multi-pipeline Snuba Rust consumer execution where feasible; preserve independent groups/offsets, backpressure, supervision and fault domains. Keep independent-process mode.
+- [ ] Explore Sentry Python preloading/COW and compatible consumer/task consolidation with safe database connection lifecycle and bounded resource use. Preserve independent execution for upstream SaaS use.
+- [ ] Test partial worker death, crashes before/after durable writes and offset commits, stalled partitions, workload saturation and clean shutdown; compare loss, duplicates and latency to reference.
+- [ ] Prefer small upstreamable changes with focused regression tests and measured benefit. Keep a patch ledger, owner/review route and removal condition.
+- Exit: reproducible memory/CPU reductions with semantic parity and bounded failure behavior; no broad rewrite for its own sake.
+
+### P5 — Developer environment integration
+
+- [ ] Inventory public devservices modes, wake/provision/snapshot behavior, test isolation and current provider constraints; use an adapter, not a wholesale rewrite.
+- [ ] Reuse existing devservices dependency descriptions where possible; validate editable source, frontend builds, relevant API/Snuba tests, local SDK traffic and wake/restore.
+- [ ] Compare a baseline developer environment against TinySentry on equivalent resources and workload. Include end-to-end task completion and actual billed memory/compute/storage/transfer where available.
+- [ ] Evaluate ctrs/native runtime only when a representative bottleneck is demonstrated; keep Docker/OCI fallback. Preserve resource isolation, certificates and provider lifecycle contracts.
+- [ ] Owner-approved disposable canary only; no production changes or organization-wide rollout without separate authorization. Keep opt-in and immediate fallback.
+- Exit: demonstrated improvement in cost per successful engineering task, with developer workflow and test parity and no loss of workspace state.
+
+### P6 — Full feature and operational qualification
+
+- [ ] Expand profiles feature by feature using the compatibility matrix and actual SDKs/APIs/UI.
+- [ ] Qualify upgrade paths, backup/restore, retention, alerts, authentication/authorization, isolation, security defaults, resource exhaustion and operator documentation.
+- [ ] Test x86_64/arm64 release artifacts and constrained hosts; record support boundaries. Evaluate broader self-hosting only after operational qualification.
+- Exit: explicit supported release/profile matrix, repeatable regression and upgrade evidence, artifact provenance and practical operator guide.
+
+## Performance scorecard
+
+These are stretch goals, not evidence or release guarantees. Measure equivalent workloads, configured retention, features and durability on the same host; include all child services and account for shared memory/page cache. Define readiness as a successful end-to-end SDK event visible through the actual API/UI plus ready dependencies. Report aggregate PSS and cgroup memory separately.
+
+| Metric | Initial target | Frontier target |
+| --- | ---: | ---: |
+| Errors profile idle memory | <= 4 GiB | <= 2 GiB |
+| Core profile idle memory | <= 8 GiB | <= 4 GiB |
+| Cached warm startup to readiness | <= 15 s | <= 5 s |
+| Cached seeded provision to readiness | <= 30 s | <= 10 s |
+| Disposable reset | <= 5 s | <= 1 s |
+| Idle CPU (one core basis) | <= 2% | <= 0.5% |
+| Installed artifact bytes vs matched baseline | -50% | -75% |
+| Cached offline readiness | 100% | 100% |
+
+Also report cold download bytes/time, peak memory, sustained throughput, p95/p99 ingest-to-query latency, query latency, backlog drain, disk growth, failed events, duplicates, test throughput and recoverability. No optimization is acceptable if it simply moves costs out of the measured boundary or drops functionality/data. Report tradeoffs; if a goal is structurally unrealistic, revise with evidence.
+
+Downstream north star: cost per successfully completed representative engineering task, including provision, wake, build, test, snapshot storage and teardown. Include throughput and failures, and report both absolute costs and relative changes. Do not extrapolate unverified cloud prices.
+
+## Working rules
+
+- Keep changes small, reproducible and testable offline; use synthetic fixtures and a layered test pyramid, including real integration and crash/recovery tests.
+- Record exact commits, configurations, hardware, commands, artifacts, raw measurements, uncertainties and rollback paths. Compare identical feature contracts.
+- Prefer eliminating unnecessary work over replacing languages or tools for aesthetic reasons. No silent compatibility shims, mock-only parity claims, unbounded queues, or hidden feature deletions.
+- Begin with upstream defaults and use feature gates intentionally. Fail closed on invalid configuration or incompatible state.
+- Never transfer private work data into public or personal fleet repositories. Keep experimental work and upstream contributions within authorized scopes. Upstream proposals require normal review and ownership; no inferred approval.
+- Track campaign status here.
+
+## Immediate next step
+
+Execute P0, then deliver the smallest P1 vertical slice that starts real Sentry from pinned artifacts and proves SDK-to-issue behavior. Do not begin speculative broker replacement or a generalized supervisor before the baseline and dependency graph are established.
