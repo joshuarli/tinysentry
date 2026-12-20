@@ -155,6 +155,7 @@ test unassigned_taskworker_fails_even_with_zero_lag {
   assert traffic.recovered(healthy.worker, healthy.worker) is Err(_)
   traffic.recovered(missing.worker, {committed: 49267, end: 49269, lag: 2})
   let next = traffic.check_assignments(rows.replace("42 42", with: "82 82") + worker)?
+  assert traffic.volume(next, healthy) is Err(_)
   let counts = traffic.volume(healthy, next)?
   traffic.exactly(counts, 40)
   assert traffic.exactly({}, 40) is Err(_)

@@ -302,7 +302,9 @@ export proc check_assignments(description: Str, paused = false) -> Result[Kafka,
 export proc volume(before: Kafka, after: Kafka) -> Result[Map[Int], Error] {
   var counts: Map[Int] = {}
   for topic in EVENT_TOPICS {
-    counts = counts.set(topic, after.ends.get(topic)? - before.ends.get(topic)?)
+    let delta = after.ends.get(topic)? - before.ends.get(topic)?
+    guard delta >= 0 else { fail f"Kafka log end moved backwards on {topic}" }
+    counts = counts.set(topic, delta)
   }
   Ok(counts)
 }
