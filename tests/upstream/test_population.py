@@ -9,7 +9,7 @@ import httpx
 import sentry_sdk
 from sentry_sdk import logger
 from test_01_basics import poll_for_response
-from test_compact import API, issue, local_dsn
+from test_compact import API, local_dsn
 
 pytest_plugins = ["test_01_basics"]
 
@@ -23,6 +23,7 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
         enable_logs=True,
     )
     run = uuid4().hex
+    metrics = {f"cart_{kind}_{run}" for kind in ("count", "latency", "depth")}
     start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
     cases = [
         ("repeat_first", ValueError("synthetic repeat first"), "repeat"),
@@ -33,9 +34,12 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     captured = []
     with sentry_sdk.start_transaction(op="task", name="population") as transaction:
         trace = transaction.trace_id
-        with sentry_sdk.start_span(op="population.outer", description="outer") as outer:
-            with sentry_sdk.start_span(op="population.inner", description="inner") as inner:
+        with sentry_sdk.start_span(op="population.outer", name="outer") as outer:
+            with sentry_sdk.start_span(op="population.inner", name="inner") as inner:
                 logger.info("synthetic population log {run}", run=run)
+                sentry_sdk.metrics.count(f"cart_count_{run}", 5)
+                sentry_sdk.metrics.distribution(f"cart_latency_{run}", 15.0, unit="millisecond")
+                sentry_sdk.metrics.gauge(f"cart_depth_{run}", 3.0)
                 for label, error, fingerprint in cases:
                     with sentry_sdk.new_scope() as scope:
                         scope.fingerprint = [run, fingerprint]
@@ -48,8 +52,16 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
 
     observations = []
     for label, message, event_id in captured:
-        group = issue(client, event_id, message)
-        observations.append({"case": label, "group": group, "message": message})
+        event = poll_for_response(
+            f"{API}/projects/sentry/internal/events/{event_id}/", client
+        ).json()
+        assert event["eventID"] == event_id
+        assert event["metadata"]["value"] == message
+        group = event["groupID"]
+        assert group.isdecimal() and int(group) > 0
+        issue = poll_for_response(f"{API}/issues/{group}/", client).json()
+        assert issue["id"] == group and issue["project"]["slug"] == "internal"
+        observations.append({"case": label, "group": group, "message": event["metadata"]["value"]})
     groups = {row["case"]: row["group"] for row in observations}
     assert groups["repeat_first"] == groups["repeat_second"]
     assert len({groups["repeat_first"], groups["distinct"], groups["attachment"]}) == 3
@@ -67,7 +79,7 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     end = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 60))
     endpoint = f"{API}/organizations/sentry/events/?project=1&start={start}&end={end}&per_page=100"
     spans = poll_for_response(
-        f"{endpoint}&dataset=spans&field=trace&field=id&field=span.parent_span_id&field=span.description",
+        f"{endpoint}&dataset=spans&field=trace&field=id&field=parent_span&field=span.description",
         client,
         lambda body: {outer.span_id, inner.span_id} <= {
             row["id"] for row in json.loads(body)["data"] if row["trace"] == trace
@@ -76,7 +88,7 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     by_id = {row["id"]: row for row in spans if row["trace"] == trace}
     assert by_id[outer.span_id]["span.description"] == "outer"
     assert by_id[inner.span_id]["span.description"] == "inner"
-    assert by_id[inner.span_id]["span.parent_span_id"] == outer.span_id
+    assert by_id[inner.span_id]["parent_span"] == outer.span_id
     poll_for_response(
         f"{endpoint}&dataset=ourlogs&field=message&field=sentry.item_id",
         client,
@@ -84,5 +96,11 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
             row["message"] == f"synthetic population log {run}"
             for row in json.loads(body)["data"]
         ),
+    )
+    poll_for_response(
+        f"{endpoint}&dataset=tracemetrics&field=metric.name&field=metric.type"
+        "&field=count%28metric.name%29&referrer=api.explore.metric-options",
+        client,
+        lambda body: metrics <= {row["metric.name"] for row in json.loads(body)["data"]},
     )
     Path("population.json").write_text(json.dumps({"schema": 1, "events": observations}) + "\n")

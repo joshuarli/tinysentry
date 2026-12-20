@@ -2,7 +2,7 @@ use profiles
 use startup
 
 const PROBES = ["compact-prime", "compact-first", "compact-mixed"]
-const COMPACT = ["compact-up", "compact-test", "compact-stop", "compact-parity", @PROBES]
+const COMPACT = ["compact-up", "compact-test", "compact-stop", "compact-parity", "compact-population", @PROBES]
 const BASE = "http://127.0.0.1:9000"
 
 proc setup() {
@@ -113,6 +113,19 @@ proc suite(root: Path) {
           guard set.from(current) == set.from(initial) else { fail "peer containers changed during measurement" }
         }
       }
+    } else if args[0] in ["compact-population", "standard-population"] {
+      guard env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else { fail "set TINYSENTRY_DISPOSABLE=1 on an isolated guest" }
+      let binding = run.text docker port tinysentry-nginx-1 80/tcp
+      guard binding.trim() == "127.0.0.1:9000" else { fail "expected the TinySentry loopback proxy" }
+      let result = p"population.json"
+      let snapshot = fp"../{args[0]}.json"
+      if snapshot.exists() { snapshot.remove() }
+      if result.exists() { result.remove() }
+      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test", PYTHONDONTWRITEBYTECODE: "1"}) {
+        let population = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py", "test_population.py"]]
+        run --timeout=900s ../pytest-env/bin/pytest -q --tb=no -p conftest --noconftest -p no:cacheprovider @population
+      }
+      result.rename(to: snapshot)
     } else if args == ["compact-parity"] {
       env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test", PYTHONDONTWRITEBYTECODE: "1"}) {
         let parity_cases = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py"]]
@@ -149,7 +162,7 @@ proc main() {
       env ({TINYSENTRY_STARTUP: "parallel", SENTRY_TASKWORKER_CONCURRENCY: "1", LAUNCHPAD_TASKWORKER_CONCURRENCY: "1"}) {
         suite(base)
       }
-    } else if args.len() == 1 and args[0] in ["test", "workers", "prefork", "prefork-up"] {
+    } else if args.len() == 1 and args[0] in ["test", "workers", "prefork", "prefork-up", "standard-population"] {
       suite(base)
     } else {
       fail "unknown suite action"

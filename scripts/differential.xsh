@@ -1,48 +1,38 @@
-##! Compare normalized synthetic event snapshots.
-type Event = {case: Str, group: Str, message: Str}
+##! Compare synthetic application observations across independent installations.
 
-proc events(input: Str) -> Result[List[Event], Error] {
+type Event = {group: Str, message: Str}
+
+proc events(input: Str) -> Result[Map[Event], Error] {
   let value = json.decode(input)?
   guard json.get(value, ["schema"], null).require(Int)? == 1 else { fail "unsupported schema" }
   let rows = json.get(value, ["events"], null).require(List[Record])?
   guard !rows.is_empty() else { fail "empty events" }
-  var result: List[Event] = []
-  var cases: List[Str] = []
+  var result: Map[Event] = {}
   for row in rows {
     let name = json.get(row, ["case"], null).require(Str)?
     let group = json.get(row, ["group"], null).require(Str)?
     let message = json.get(row, ["message"], null).require(Str)?
     guard name != "" and group != "" and message != "" else { fail "empty event field" }
-    guard name not in cases else { fail "duplicate case" }
-    cases = [@cases, name]
-    result = [@result, {case: name, group: group, message: message}]
+    guard name not in result else { fail "duplicate case" }
+    result = result.set(name, {group: group, message: message})
   }
   result
 }
 
-## Return the event count when case messages and group partitions match.
+## Require a bijection between observed groups, independently of case order.
 export proc compare(reference: Str, candidate: Str) -> Result[Int, Error] {
   let expected = events(reference)?
   let actual = events(candidate)?
   guard expected.len() == actual.len() else { fail "different event counts" }
-  for left in expected {
-    var found = false
-    for right in actual {
-      if left.case == right.case {
-        found = true
-        guard left.message == right.message else { fail "message changed" }
-        for other in expected {
-          for peer in actual {
-            if other.case == peer.case {
-              let same_reference_group = left.group == other.group
-              let same_candidate_group = right.group == peer.group
-              guard same_reference_group == same_candidate_group else { fail "group partition changed" }
-            }
-          }
-        }
-      }
-    }
-    guard found else { fail "missing case" }
+  var forward: Map[Str] = {}
+  var reverse: Map[Str] = {}
+  for {key, value} in expected {
+    let other = actual.get(key)?
+    guard value.message == other.message else { fail "message changed" }
+    guard (forward.get(value.group) ?? other.group) == other.group and
+          (reverse.get(other.group) ?? value.group) == value.group else { fail "group partition changed" }
+    forward = forward.set(value.group, other.group)
+    reverse = reverse.set(other.group, value.group)
   }
   expected.len()
 }
