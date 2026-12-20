@@ -1,0 +1,5 @@
+--- a/src/sentry/ingest/consumer/simple_event.py
++++ b/src/sentry/ingest/consumer/simple_event.py
+@@ -70,0 +71,2 @@
++            inline_save_event=True,
++            inline_save_event_transaction=True,

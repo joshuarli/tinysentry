@@ -93,12 +93,12 @@ The default is 1 for 10 seconds. Each `make traffic` trial is bounded to 300 sec
 only. Stop escalating after a failure, schedule slip, growing backlog,
 or resource pressure. Never extrapolate sustainable throughput from a burst.
 
-- The first JSON record shows the requested rate and interval, actual count
+- The JSON record with `target_rps` shows the requested rate and interval, actual count
   dispatched, HTTP 200 count, payload bytes, dispatch span, dispatch lag
   and HTTP latency. Quantiles use nearest rank. The nominal window includes
   one interval after the final scheduled dispatch. The sender rejects any
   lag over 100 ms or incomplete acceptance.
-- The second record requires exact ClickHouse ID membership and row count
+- The `schema: 2` result requires exact ClickHouse ID membership and row count
   twice for errors, transactions and logs. It uses event IDs for errors
   and transactions and the unique trace ID for each log. The API checks
   every exception, issue group, transaction's child and parent span IDs,
@@ -159,7 +159,7 @@ A bounded five-minute run cannot determine maximum sustainable throughput.
 
 For repeatability run `make sustain` three times in sequence on the same
 installation without resetting state. Stop on any failed gate. Preserve
-the second JSON record from each trial separately. Every invocation uses a
+the JSON record with `"schema":2` from each trial separately. Every invocation uses a
 fresh set of IDs and grouping keys.
 
 ### Capacity trial
@@ -270,6 +270,101 @@ read just that range with `kafka-console-consumer` inside Kafka using
 --property print.offset=true --property print.timestamp=true`.
 Match the synthetic event IDs from the guest's readback to distinct
 offsets locally. Keep payloads and IDs out of published results.
+
+### Save simple events in the ingest consumer
+
+The pinned Sentry simple-event consumer normally enqueues a second
+save step. The [two-line experiment](../patches/sentry/inline-save.patch)
+passes the existing inline flags to `process_event`. Transactions and
+simple errors that reach the direct save path then use the real Sentry
+save functions in the ingest consumer. Other work still needs Taskbroker.
+This moves work ahead of the ingest offset commit and changes the failure
+and retry boundary. Keep the original consumer as the default.
+
+To reproduce, use a **disposable checkout and guest**. Run the stock
+compact population suite and save its snapshot privately. Extract the
+module before stopping the stock instance. From the repository root run
+
+```sh
+set -e
+file=.work/tmp/tinysentry/simple_event.py
+docker cp tinysentry-events-consumer-1:/usr/src/sentry/src/sentry/ingest/consumer/simple_event.py "$file"
+echo "f54714b38e0e2310593b1b6c0aa8737ebdc0afa95b7d4e386cebfda3438a5339  $file" | sha256sum -c -
+patch -f -F 0 -i patches/sentry/inline-save.patch "$file"
+chmod 644 "$file"
+echo "98af041d6666d4e46a967efd942362d5f7b7a955c35a45c09200ecebdca3e430  $file" | sha256sum -c -
+make compact-stop
+```
+
+In that checkout only, add this volume under the existing
+`events-consumer` in `oci/compact.yaml`. The same Compose inputs must
+be active during startup and pytest or the fixture can recreate the
+consumer without the patch.
+
+```yaml
+    volumes:
+      - ./simple_event.py:/usr/src/sentry/src/sentry/ingest/consumer/simple_event.py:ro
+```
+
+Run `make compact-up`, `make compact-population` and
+`make recover-taskbroker` with the same environment as the control.
+Check the mounted digest again after the tests. Use
+`differential.compare` on the saved and current population snapshots.
+Remove the mount while stopped to restore normal compact behavior.
+
+#### Inline results
+
+An initial live consumer replacement under I/O pressure coincided with two
+guest OOM kills before replay. Kafka restarted and the Snuba group exited.
+The stricter shutdown rejected the incident. Kafka and taskworker exited
+137 and Snuba exited 1. Recreating Kafka on the retained volumes and
+starting the stack preserved all 2,188 error IDs and issue assignments.
+The OOM counter stayed at two through both subsequent fault trials.
+
+In the recovered 8 GiB guest, both stock and patched population suites
+passed five tests. Four payloads with group assignments and 12 other
+application observations matched. The first comparison was discarded
+because pytest replaced the container. The repeat used the overlay
+throughout and verified the patched digest again after the suite.
+
+| 120 mixed requests at 1/s | First pause | Second pause |
+|---|---:|---:|
+| Confirmed pause to resume (ms) | 68,155 | 68,520 |
+| Requests before / during / after | 11 / 68 / 41 | 11 / 68 / 41 |
+| Taskworker lag while unassigned / final | 154 / 0 | 176 / 8 |
+| Ingest errors / downstream inserts | 40 / 40 | 40 / 44 |
+| Ingest transactions / downstream inserts | 40 / 40 | 40 / 40 |
+| Storage and API identities matched | 120 | 120 |
+| Gate | Pass | Fail |
+
+During the first pause, two ClickHouse samples saw unique errors
+increase from 9 to 16 and transactions from 10 to 19. Peak sampled
+pending work was eight. The second run still produced duplicate
+inserts despite a final commit past the sampled outage. All three
+repeated IDs belonged to Node `shared-1`. Their `save_event_start`
+and `nodestore_insert` fields differed across inserts.
+
+The [symbolication path](https://github.com/getsentry/sentry/blob/af516a4c77469b3661ccc3f08a8d2756dcad9882/src/sentry/tasks/store.py#L244)
+can still dispatch work asynchronously. Inspect the half-open taskworker
+range from the initial log end through the final log end. In the pinned
+worker image, assign a read-only Kafka consumer to partition zero with
+automatic commits and offset storage disabled. Decode each value as
+`sentry_protos.taskbroker.v1.taskbroker_pb2.TaskActivation`, decompress
+`parameters_bytes` with Zstandard and match synthetic IDs from readback.
+In offsets [19810, 20230), ten IDs matched 10 JS symbolication, 12 process
+and 13 save activations, all with distinct activation IDs.
+
+| Downstream insert offsets | Symbolicate | Process | Save |
+|---|---|---|---|
+| 2246, 2266, 2269 | 19810 | 19811 | 19813, 20010 |
+| 2268, 2272 | 19849 | 20004, 20043 | 20008, 20060 |
+| 2270, 2276 | 19879 | 20003, 20042 | 20009, 20057 |
+
+The first uncommitted offset at reassignment was **19811**. Its save
+at 19813 was already in Kafka. Replaying that process task could create
+a second save, and replaying the original save could produce a third
+insert. Proving that sequence requires execution receipts per activation.
+Do not promote the patch or raise the load based on the first pass.
 
 ## Live candidate probe
 
@@ -405,7 +500,7 @@ six polls totaling 570 ms of query wall time. Only the transaction
 remained pending at the last incomplete poll. This small trial cannot
 identify the bottleneck in the earlier five-minute runs.
 
-The final `TINYSENTRY_CHILD_RECOVERY=once ./tinysentry stop --profile compact`
+Before shutdown validation, `TINYSENTRY_CHILD_RECOVERY=once ./tinysentry stop --profile compact`
 returned success and left zero running containers. Inspect
 `docker ps -a --filter exited=137` before disposing of the guest.
 Fourteen services exited 0, seven exited 143 and both taskworker and
@@ -413,6 +508,27 @@ launchpad-taskworker exited 137. Docker reported OOMKilled false for
 both and the guest OOM kill counter stayed at zero. This fails graceful
 shutdown qualification. Check outstanding work and termination timing
 under I/O pressure before accepting a shutdown change.
+
+### Offline worker and shutdown checks
+
+Two further seed-zero, 10/s trials on a busy host failed the five-minute
+gate. Before the beacon change, all 3,000 records reconciled in storage
+and through the API, with exactly 1,000 records on each checked Kafka
+topic. Drain took 5.563 seconds, but the 190-second sample had 135 pending
+against the limit of 100. The hourly beacon hit a DNS deadline on the
+sole taskworker at that spike. Compact now disables that scheduled external
+request along with model metadata fetching. The worker test exercises
+both paths. It does not disable internal SDK reporting.
+
+The stricter stop command saw 16 services exit 0 and seven exit 143.
+All 1,147 error IDs and issue assignments matched after restart. The
+compact parity test passed. The subsequent run accepted 3,000 requests
+but a storage query timed out after 15 seconds during heavy guest I/O
+pressure. A separate readback reconstructed expected IDs from the
+synthetic fingerprint in the first ingest record. All 3,000 storage
+IDs and application results matched across 1,080 API lookups. The
+original timeout stands. Neither trial qualifies throughput or isolates
+the beacon's effect on latency.
 
 ## First replay observations
 
