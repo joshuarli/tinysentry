@@ -1024,6 +1024,21 @@ children again exhausted the budget. Both groups exited with status 1,
 idle faults. It does not establish delivery guarantees at an offset
 commit boundary.
 
+### Relay connection reuse
+
+During a five-minute mixed run, ClickHouse stored 60 of 61 expected
+errors. At the missing event's timestamp nginx reported HTTP 502 after
+Relay reset the upstream connection. Both replacements had already
+completed. The five-second send interval coincides with the
+[pinned Relay header timeout](https://github.com/getsentry/relay/blob/0a84f5643df8b6e03f81bb3d7dca847c88a78a2e/relay-config/src/config.rs#L702-L716).
+That timing suggests a race when nginx reuses an idle connection.
+
+Compact startup derives `nginx-compact.conf` from the pinned upstream
+configuration. It expires idle connections to Relay after three seconds.
+The web pool and independent profile keep their original settings.
+Check the `upstream relay` block with
+`docker exec tinysentry-nginx-1 nginx -T` on a disposable guest.
+
 ## Prepared guest reset
 
 The [timing record](../reference/prepared-8g.json) covers a single,

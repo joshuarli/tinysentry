@@ -1,5 +1,13 @@
 ##! Public lifecycle actions for dedicated Linux guests.
 
+## Relay closes idle HTTP/1 connections after five seconds. Retire nginx's pooled connections first.
+export proc compact_nginx(source: Str) -> Result[Str, Error] {
+  let relay = "upstream relay {\n\t\tserver relay:3000;\n\t\tkeepalive 2;\n\t}"
+  guard source.split(relay).len() == 2 else { fail "expected one pinned Relay upstream" }
+  let bounded = relay.replace("keepalive 2;", with: "keepalive 2;\n\t\tkeepalive_timeout 3s;")
+  Ok(source.replace(relay, with: bounded))
+}
+
 ## Return only the local Relay UUID. Credential contents must never appear in errors.
 export proc relay_id(credentials: Str) -> Result[Str, Error] {
   let data = json.decode(credentials) ?? null

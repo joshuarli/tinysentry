@@ -1,4 +1,7 @@
 services:
+  nginx:
+    volumes:
+      - ./nginx-compact.conf:/etc/nginx/nginx.conf:ro
   events-consumer:
     environment:
       TINYSENTRY_CHILD_RECOVERY: "${TINYSENTRY_CHILD_RECOVERY:-off}"

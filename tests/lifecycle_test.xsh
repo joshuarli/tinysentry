@@ -1,5 +1,17 @@
 use profiles
 
+test compact_expires_only_idle_relay_connections {
+  let relay = "upstream relay {\n\t\tserver relay:3000;\n\t\tkeepalive 2;\n\t}"
+  let web = "upstream sentry {\n\t\tserver web:9000;\n\t\tkeepalive 2;\n\t}"
+  let source = relay + "\n" + web
+  let updated = profiles.compact_nginx(source)?
+  assert updated.ends_with(web)
+  assert "keepalive 2;\n\t\tkeepalive_timeout 3s;" in updated
+  assert profiles.compact_nginx(web) is Err(_)
+  assert profiles.compact_nginx(source + relay) is Err(_)
+  assert profiles.compact_nginx(updated) is Err(_)
+}
+
 test identity_only_returns_the_relay_uuid {
   let id = "12345678-1234-4567-89ab-123456789abc"
   assert profiles.relay_id(json.encode({id: id, secret_key: "synthetic"})?)? == id

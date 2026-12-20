@@ -1,3 +1,4 @@
+use profiles
 use startup
 
 const PROBES = ["compact-prime", "compact-first", "compact-mixed"]
@@ -70,6 +71,11 @@ proc suite(root: Path) {
   let small = if compact { f":{root}/oci/compact.yaml" } else { "" }
   let shared = compact or args == ["prefork"] or args == ["prefork-up"]
   let start = args[0] in ["prefork-up", "compact-up"]
+  if compact and start {
+    let nginx = profiles.compact_nginx(p"nginx.conf".read_text()?)?
+    p"nginx-compact.conf".write_atomic(nginx)
+    run chmod 644 nginx-compact.conf
+  }
   let group = if shared { f":{root}/oci/prefork.yaml" } else { "" }
   let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}{group}{small}"
   let paths = e"PATH"?
