@@ -1,49 +1,94 @@
 {
   "services": {
     "snuba-eap-items-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-errors-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-profiling-profiles-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-replays-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-metrics-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-outcomes-billing-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-outcomes-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-profiling-functions-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
     },
     "snuba-profiling-profile-chunks-consumer": {
+      "tmpfs": ["/tmp:mode=1777"],
       "volumes": [
         "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
       ]
+    },
+    "clickhouse": {
+      "mem_limit": "2g",
+      "environment": {"MAX_MEMORY_USAGE_RATIO": "0.6"}
+    },
+    "snuba-api": {
+      "healthcheck": {"start_period": "45s"},
+      "depends_on": {
+        "snuba-eap-items-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-errors-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-profiling-profiles-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-replays-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-metrics-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-outcomes-billing-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-outcomes-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-profiling-functions-consumer": {
+          "condition": "service_healthy"
+        },
+        "snuba-profiling-profile-chunks-consumer": {
+          "condition": "service_healthy"
+        }
+      }
     }
   }
 }

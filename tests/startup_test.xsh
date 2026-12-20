@@ -36,7 +36,7 @@ test probes_preserve_the_pinned_checks_and_steady_state {
   }
 }
 
-test isolated_snuba_only_mounts_the_patched_rust_command {
+test staged_snuba_waits_for_fresh_heartbeats_and_bounds_clickhouse {
   let original = json.decode(p"reference/compose/feature-complete.json".read_text()?)?
   let services = json.get(original, ["services"], {}).require(Map[Any])?
   let overlay = json.decode(p"oci/snuba.json".read_text()?)?
@@ -49,11 +49,32 @@ test isolated_snuba_only_mounts_the_patched_rust_command {
   }
   assert selected.len() == 12
   let fallback = ["snuba-group-attributes-consumer", "snuba-issue-occurrence-consumer", "snuba-transactions-consumer"]
-  assert changes.keys().len() == 9
-  assert set.from(selected) == set.from(changes.keys() + fallback)
-  for key in changes.keys() {
+  let database = json.get(changes, ["clickhouse"], {}).require(Record)?
+  assert set.from(database.keys()) == set.from(["mem_limit", "environment"])
+  assert json.get(database, ["mem_limit"], "").require(Str)? == "2g"
+  let settings = json.get(database, ["environment"], {}).require(Record)?
+  assert settings.keys() == ["MAX_MEMORY_USAGE_RATIO"]
+  assert json.get(settings, ["MAX_MEMORY_USAGE_RATIO"], "").require(Str)? == "0.6"
+  let mounted = [key for key in changes.keys() if key not in ["snuba-api", "clickhouse"]]
+  assert mounted.len() == 9
+  assert set.from(selected) == set.from(mounted + fallback)
+  let api = json.get(changes, ["snuba-api"], {}).require(Record)?
+  assert set.from(api.keys()) == set.from(["healthcheck", "depends_on"])
+  let probe = json.get(api, ["healthcheck"], {}).require(Record)?
+  assert probe.keys() == ["start_period"]
+  assert json.get(probe, ["start_period"], "").require(Str)? == "45s"
+  let gates = json.get(api, ["depends_on"], {}).require(Record)?
+  assert set.from(gates.keys()) == set.from(mounted)
+  for key in mounted {
+    let gate = json.get(gates, [key], {}).require(Record)?
+    assert gate.keys() == ["condition"]
+    assert json.get(gate, ["condition"], "").require(Str)? == "service_healthy"
+    assert !json.get(services, [key, "healthcheck", "test"], []).require(List[Str])?.is_empty()
     let service = json.get(changes, [key], {}).require(Record)?
-    assert service.keys() == ["volumes"]
+    assert set.from(service.keys()) == set.from(["volumes", "tmpfs"])
+    assert json.get(service, ["tmpfs"], []).require(List[Str])? == ["/tmp:mode=1777"]
+    let command = json.get(services, [key, "command"], []).require(List[Str])?
+    assert "--health-check-file" in command and "/tmp/health.txt" in command
     assert json.get(service, ["volumes"], []).require(List[Str])? == ["./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"]
   }
 }

@@ -192,6 +192,32 @@ the native extension. The experiment applies a source patch to that CLI
 from the locked image, checks both file hashes and mounts it read-only in
 nine of the twelve `rust-consumer` services. Keep the generated upstream source private.
 
+The current exec overlay waits for those nine heartbeat checks before
+starting the Snuba API. Its dependents, including the Django consumers,
+cannot overlap the large Python initialization phase of these nine
+processes. This adds a startup dependency. One unavailable consumer
+can prevent the API from starting. Keep the overlay opt-in for isolated
+guests. The original profile retains its existing dependency graph.
+The exec overlay gives the API a 45-second startup period so the parallel
+profile keeps probing once per second during the observed import delay.
+The normal probe interval and HTTP check are unchanged.
+
+Each of the nine consumers mounts a private tmpfs at the image's
+temporary directory. The upstream probe deletes a heartbeat file there.
+A stopped process can leave a final heartbeat in its container's writable
+layer. On one restart, the errors consumer was marked healthy about ten
+seconds before the new process logged its consumer start. Discarding that
+directory at stop prevents the old heartbeat from releasing the startup dependency. These consumers must keep offsets
+in Kafka and must not rely on persistent files in this directory.
+
+The exec overlay also bounds ClickHouse at 2 GiB and sets the upstream
+`MAX_MEMORY_USAGE_RATIO` to 0.6. This combination gave the server an
+initial limit of 1,288,490,188 bytes. The container limit applies to the
+entire ClickHouse cgroup, including page cache. These settings suit the
+small synthetic workload. They can be too restrictive for larger queries.
+Leave `TINYSENTRY_SNUBA` unset for the original memory policy and
+dependency graph.
+
 The patched call preserves the argument list in an anonymous memory file,
 then replaces the process with an isolated interpreter. It closes the
 descriptor before invoking the same Rust extension. Consumer group,
@@ -232,6 +258,7 @@ for sampling. This only selects the accounting path.
 | Re-exec all twelve | 189,813 | 1,905,525 | 14,586,690 |
 | Re-exec nine | 189,292 | 873,084 | 13,581,219 |
 
+These three samples predate the additional startup dependency.
 Each variant passed ten tests. The first prototype failed because the
 CLI loader omitted `__file__`. The corrected patch uses the mounted path.
 The all-twelve trial also mounted the patch for group attributes, issue
@@ -316,6 +343,33 @@ exactly-once execution. Internal SDK error reporting also logged failures
 to reach the loopback endpoint from inside containers. The external
 fixture results do not qualify internal telemetry delivery.
 
+## Copy-on-write image store
+
+The Linux experiment used a disposable guest and a dedicated ext4 disk
+for the Docker and containerd data directories. It performed both offline
+imports once and verified 18 image IDs, zero containers and zero volumes.
+Before initialization it stopped Docker, its socket and containerd,
+unmounted the disk and made the origin read-only. Never snapshot a live
+store. Keep the origin private, including the daemon identity. Use this
+experiment serially inside the same isolated guest.
+
+The guest used the kernel device mapper snapshot target with a separate
+sparse loop device for each write layer. The table covered the entire
+origin, with 128 sectors per chunk. Mount the resulting snapshot and
+bind its two data directories at the same daemon paths. Start containerd
+and Docker. Verify the images and empty container and volume lists again
+before running `make full-restore` in a fresh instance directory. The
+pinned source, tool caches and verified logical database seeds remain
+required. This avoids importing layers again. Database restore, creation
+of per-instance credentials and application startup still run in full.
+
+For reset, stop the stack and both daemons, unmount the binds and
+snapshot, remove the mapping and detach its loop device. Discard the
+instance directory with its write layer. Keep the original disk immutable.
+Monitor `dmsetup status` for write-layer exhaustion. A full snapshot
+invalidates the trial. This is a disposable development experiment with
+no recovery guarantee for the write layer.
+
 ## Whole-guest qualification
 
 Use a dedicated Linux VM with swap disabled and either 12 or 8 GiB of
@@ -344,6 +398,66 @@ this check. Use a clean guest per trial. The last JSON line records
 readiness time, total time through recovery and available memory at
 the two checkpoints. These samples do not measure the minimum free
 memory or sustained throughput.
+
+### 12 GiB trials
+
+A fresh Ubuntu 24.04 x86_64 VM had 10 virtual CPUs and 12 GiB RAM.
+Linux reported 12,246,116 KiB and zero swap. The hypervisor was busy
+and swapped some VM pages. Treat these as guest capacity observations.
+They do not establish latency targets or physical host residency.
+
+The disconnected VM loaded 15 upstream images and three local builds
+in 64 and 23 seconds respectively. Both clones of the quiescent store
+showed all 18 images with zero containers and volumes after two seconds
+of snapshot and daemon setup. They generated different Sentry and Relay
+configuration. Each restored 775 PostgreSQL migration records. The
+portable logical restore remained part of each startup.
+
+The first clone used a disk-backed 4 GiB persistent snapshot and the
+previous parallel startup. PostgreSQL became ready after its short
+startup probe window. Docker took about 27 more seconds to detect it.
+The logical restore took 114 seconds. Startup hit the 420-second timeout
+and the guest reported two OOM kills, including a Snuba process.
+
+The second clone used a 2 GiB nonpersistent sparse write layer on
+guest tmpfs. PostgreSQL passed its startup probe within a second of
+becoming ready. Logical restore took 63 seconds. The nine-consumer
+startup dependency was enabled on this clone. Storage, cache state,
+host contention and startup order all changed. No single change can
+be credited with the result.
+
+The first successful staged SDK restart exposed stale heartbeat files.
+After isolating those files, a repeated SDK run failed on ClickHouse
+inserts. The upstream 0.3 ratio with no explicit container ceiling gave
+a variable effective server limit. One rejected allocation needed
+463.72 MiB when the limit was 462.95 MiB. The errors consumer restarted
+five times. The operator stopped the stack during API polling. Four
+submitted errors had yet to appear in ClickHouse.
+
+The bounded run recreated the failed consumer and ClickHouse container,
+preserving Kafka and database volumes. Before the next SDK submission,
+all four pending event IDs appeared exactly once in `errors_local`.
+The previous restart count belongs to the failed trial. This checks
+replay of those particular events, not arbitrary failure windows.
+
+The [bounded guest run](../reference/guest-12g.json) passed with all 53
+services, zero automatic restarts and no new OOM kills. The kernel
+counter remained at two from the initial failed clone. All nine
+consumers logged their new consumer start before Docker reported them
+healthy on both starts. Four fresh SDK events grouped into issues
+1, 1, 2 and 3 before and after restart. Both release searches passed.
+A subsequent `make full-backlog` verified all 40 new events.
+ClickHouse held 52 rows and 52 distinct IDs. The taskworker returned
+to healthy at the next probe with no automatic restart. The upstream
+pytest suite was not staged in this disconnected guest.
+
+Readiness took 51,152 ms from the stopped, initialized instance. Total
+time through the restart checks was 140,223 ms. The lowest of 140
+one-second `MemAvailable` observations was 855,384 KiB. After recovery,
+process PSS was 9,946,295 KiB. The write layer occupied about 296 MiB.
+These timings exclude image import, database restoration and initial
+configuration. The 8 GiB guest and 30-second provisioning goals remain
+open.
 
 ## Qualification results
 
