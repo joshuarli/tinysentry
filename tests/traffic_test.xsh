@@ -110,9 +110,12 @@ test sustained_gate_rejects_pressure_and_missing_checks {
 }
 
 test capacity_requires_the_fixed_sustained_scenario {
-  traffic.capacity_probe(2000, 984, 524288)
-  assert traffic.capacity_probe(2000, 983, 524288) is Err(_)
-  assert traffic.capacity_probe(2000, 1000, 524287) is Err(_)
+  for rate in [20, 30, 50, 100] {
+    traffic.capacity_probe(rate * 20, rate * 10 - 16, 524288, rate)
+    assert traffic.capacity_probe(rate * 20, rate * 10 - 17, 524288, rate) is Err(_)
+    assert traffic.capacity_probe(rate * 20, rate * 10, 524287, rate) is Err(_)
+    assert traffic.corpus(NONCE, 0, rate, 3, true)?.len() == rate * 3
+  }
   assert traffic.corpus(NONCE, 0, 100, 300, true) is Err(_)
   assert traffic.corpus(NONCE, 1, 100, 300, true, true) is Err(_)
   assert traffic.corpus(NONCE, 0, 100, 299, true, true) is Err(_)
@@ -132,4 +135,15 @@ test capacity_trial_has_ten_thousand_complete_triples {
     assert events[base + 2].kind == "log"
     assert events[base + 1].expected.get("trace")? == events[base + 2].id
   }
+}
+
+test unassigned_taskworker_fails_even_with_zero_lag {
+  let pairs = ["ingest-consumer ingest-events", "ingest-consumer ingest-transactions", "ingest-occurrences ingest-occurrences",
+               "snuba-consumers events", "transactions_group transactions", "eap_items_group snuba-items"]
+  let rows = [f"{pair}  0  42 42 0 client host id" for pair in pairs].join("\n")
+  let worker = "\ntaskworker  taskworker  0 13 13 0 active host id"
+  traffic.check_assignments(rows + worker)
+  assert traffic.check_assignments(rows) is Err(_)
+  assert traffic.check_assignments(rows + worker + worker) is Err(_)
+  assert traffic.check_assignments(rows + worker.replace("active host id", with: "- - -")) is Err(_)
 }

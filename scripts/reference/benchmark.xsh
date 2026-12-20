@@ -68,6 +68,11 @@ proc live(key: Str, origin: Str) {
   result.write_atomic(json.encode({observer: identity, candidate: origin, probe: probe})?)
 }
 
+proc assignments() {
+  let groups = run.text --timeout=30s docker --host unix:///var/run/docker.sock exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server localhost:9092 --describe --all-groups --timeout 10000
+  traffic.check_assignments(groups)
+}
+
 proc main() {
   guard args.len() == 1 and args[0] in ["traffic", "observe", "sustain", "live-destination", "live-probe", "live-check"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
     fail "requires a disposable full guest and TINYSENTRY_DISPOSABLE=1"
@@ -102,6 +107,7 @@ proc main() {
     let cpus = run.text getconf _NPROCESSORS_ONLN
     guard cpus.trim() == "4" else { fail "sustain requires four guest CPUs" }
   }
+  assignments()
   let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed, sustain)?
   let initial = traffic.sample()?
   guard !sustain or initial.services.len() == 23 else { fail "sustain requires compact execution" }
@@ -128,8 +134,10 @@ proc main() {
   let first_at = time.monotonic()?
   let first = traffic.stored(nonce[..16], mixed)?
   var rows = first
+  var last_pending = first
   for _ in range(60) {
     break when rows.len() >= events.len()
+    last_pending = rows
     time.sleep(1s)
     rows = traffic.stored(nonce[..16], mixed)?
   }
@@ -160,8 +168,10 @@ proc main() {
   let usage = traffic.cpu_delta(initial.cpu, after.cpu)?
   var cpu = 0
   for {value} in usage { cpu += value }
-  let result = {schema: 2, delivery: delivery, stored: rows.len(), pending_first_poll: events.len() - first.len(),
+  guard after.io_some_us >= initial.io_some_us else { fail "I/O pressure counter reset" }
+  let result = {schema: 2, guest_io_some_us: after.io_some_us - initial.io_some_us, delivery: delivery, stored: rows.len(), pending_first_poll: events.len() - first.len(),
                 backlog: backlog, drain_ms: drain_ms,
+                pending_before_confirmation: traffic.backlog(events, receipts, last_pending, drained)?.pending,
                 min_sampled_available_kib: available[0],
                 queryable: verified.len(), groups: set.from([event.expected.get("group")? for event in events if event.kind == "error"]).len(),
                 item_lookups: lookups.len(),
@@ -175,6 +185,7 @@ proc main() {
                  min_available_kib: available[0], http_p99_us: json.get(delivery, ["http_us", "p99"], null).require(Int)?,
                  lookup_p99_us: json.get(result, ["lookup_us", "p99"], null).require(Int)?}
   if sustain {
+    assignments()
     traffic.qualify(backlog, drain_ms, available[0], lookups.len(), rate)
   }
   report.write_atomic(json.encode({origin: origin, duration_ms: duration, offered: receipts.len(), accepted: accepted, metrics: metrics})?)

@@ -14,13 +14,15 @@ TinySentry explores how to run the self-hosted Sentry stack on a single machine 
 ## Current results
 
 The [synthetic traffic lab](docs/traffic.md) runs the same SDK cases on
-standard and compact installations, compares issue grouping, drives a
+standard and compact installations, compares issue grouping and 12 application results, drives a
 bounded open-loop replay of captured errors, transactions and logs and
 checks application results through the API.
 In [one five-minute run](docs/traffic.md#five-minute-result), compact
 accepted 10 envelopes/s in 8 GiB. All 3,000 items passed storage and
-API checks. A separate observer retrieved the summary. Maximum sustainable
-mixed throughput remains unmeasured.
+API checks. [Repeated runs](docs/traffic.md#repeatability-and-failure-analysis)
+exposed backlog and drain failures. Maximum sustainable throughput remains
+unmeasured. A [separate observer](docs/traffic.md#live-candidate-probe)
+verified a compact Django probe's error, database spans and sampled profile.
 
 See the [architecture scorecard, behavioral matrix and release gates](docs/compatibility.md). The [checkout CLI](docs/full.md#compact-lifecycle) selects standard or compact execution on a dedicated guest. [Prepared reset](docs/full.md#prepared-guest-reset) reached a median of 21.02 seconds through SDK issue verification across five resets of the same instance. Two exceeded 30 seconds.
 
@@ -215,15 +217,13 @@ Downstream north star: cost per successfully completed representative engineerin
 
 Qualify the 8 GiB distribution first. Start with the
 [five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay).
-Target three consecutive passes on an idle host. Then aim for 100 mixed
-envelopes/s for five minutes with every result verified and storage
-confirmed within ten seconds of the last response. That requires a
-separate generator and a bounded way to reconcile 30,000 items before
-raising the current 5,000-envelope limit. Measure observer overhead
-with paired runs. For development, target less than a minute from an
-edit to passing representative Sentry and Snuba tests in isolated state.
-Keep
-`make compact-parity` as a regression gate and extend the
+Target three consecutive passes on an idle host. Investigate Kafka
+assignment loss after I/O stalls. Qualify 20, 30, 50 and 100 mixed
+envelopes/s in order. The 30,000-item generator passed offline tests.
+Live trials still share guest resources with the sender. Move dispatch
+to a separate generator and measure observer overhead with paired runs.
+For development, target less than a minute from an edit to passing representative Sentry and Snuba tests in isolated state.
+Keep `make compact-parity` as a regression gate and extend the
 [behavioral matrix](docs/compatibility.md)
 with Replay, native symbolication and alert delivery. Compare compact and
 independent consumers across offset commits, pooled failures and shutdown.

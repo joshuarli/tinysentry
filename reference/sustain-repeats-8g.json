@@ -1,0 +1,1435 @@
+{
+  "schema": 1,
+  "profile": "compact",
+  "vcpus": 4,
+  "ram_gib": 8,
+  "host_busy": true,
+  "child_recovery": "once",
+  "command": "TINYSENTRY_DISPOSABLE=1 make sustain",
+  "trials": [
+    {
+      "configuration": "before airgap, ratio 0.6",
+      "gate": "pass",
+      "sample": {
+        "available_kib": 1428752,
+        "backlog": [
+          {
+            "accepted": 100,
+            "elapsed_ms": 9999,
+            "pending": {
+              "error": 10,
+              "log": 2,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 200,
+            "elapsed_ms": 20000,
+            "pending": {
+              "error": 11,
+              "log": 3,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 300,
+            "elapsed_ms": 30000,
+            "pending": {
+              "error": 10,
+              "log": 5,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 400,
+            "elapsed_ms": 40000,
+            "pending": {
+              "error": 10,
+              "log": 2,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 500,
+            "elapsed_ms": 50000,
+            "pending": {
+              "error": 13,
+              "log": 3,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 600,
+            "elapsed_ms": 59999,
+            "pending": {
+              "error": 9,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 700,
+            "elapsed_ms": 69999,
+            "pending": {
+              "error": 21,
+              "log": 3,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 800,
+            "elapsed_ms": 80000,
+            "pending": {
+              "error": 13,
+              "log": 1,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 900,
+            "elapsed_ms": 89999,
+            "pending": {
+              "error": 10,
+              "log": 3,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1000,
+            "elapsed_ms": 99999,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1100,
+            "elapsed_ms": 109999,
+            "pending": {
+              "error": 12,
+              "log": 3,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1200,
+            "elapsed_ms": 119999,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1300,
+            "elapsed_ms": 129999,
+            "pending": {
+              "error": 10,
+              "log": 2,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 1400,
+            "elapsed_ms": 140000,
+            "pending": {
+              "error": 13,
+              "log": 1,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 1500,
+            "elapsed_ms": 150000,
+            "pending": {
+              "error": 10,
+              "log": 3,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1600,
+            "elapsed_ms": 160000,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1700,
+            "elapsed_ms": 169999,
+            "pending": {
+              "error": 8,
+              "log": 3,
+              "transaction": 14
+            }
+          },
+          {
+            "accepted": 1800,
+            "elapsed_ms": 180000,
+            "pending": {
+              "error": 14,
+              "log": 2,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 1900,
+            "elapsed_ms": 189999,
+            "pending": {
+              "error": 13,
+              "log": 3,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 2000,
+            "elapsed_ms": 200000,
+            "pending": {
+              "error": 11,
+              "log": 1,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 2100,
+            "elapsed_ms": 209999,
+            "pending": {
+              "error": 10,
+              "log": 2,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2200,
+            "elapsed_ms": 220000,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2300,
+            "elapsed_ms": 230000,
+            "pending": {
+              "error": 10,
+              "log": 1,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2400,
+            "elapsed_ms": 240000,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2500,
+            "elapsed_ms": 250000,
+            "pending": {
+              "error": 9,
+              "log": 5,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2600,
+            "elapsed_ms": 260000,
+            "pending": {
+              "error": 10,
+              "log": 3,
+              "transaction": 14
+            }
+          },
+          {
+            "accepted": 2700,
+            "elapsed_ms": 270000,
+            "pending": {
+              "error": 7,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2800,
+            "elapsed_ms": 280000,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2900,
+            "elapsed_ms": 290004,
+            "pending": {
+              "error": 10,
+              "log": 1,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 3000,
+            "elapsed_ms": 299918,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 10
+            }
+          }
+        ],
+        "cpu_us": 432601437,
+        "cpu_us_per_item": 144200,
+        "delivery": {
+          "accepted": 3000,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 1985158,
+          "bytes_per_second": 6617,
+          "dispatch_lag_us": {
+            "max": 8749,
+            "p50": 587,
+            "p95": 1079,
+            "p99": 2273
+          },
+          "dispatch_span_us": 299899739,
+          "duration_ms": 299900,
+          "errors": 1000,
+          "http_us": {
+            "max": 17483,
+            "p50": 1207,
+            "p95": 3823,
+            "p99": 8027
+          },
+          "items": 3000,
+          "logs": 1000,
+          "offered": 3000,
+          "scenario": "mixed",
+          "seconds": 300,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 1000
+        },
+        "drain_ms": 5684,
+        "groups": 253,
+        "guest_write_bytes": 1283719168,
+        "item_lookups": 1080,
+        "lookup_us": {
+          "max": 859414,
+          "p50": 242663,
+          "p95": 416384,
+          "p99": 495384
+        },
+        "min_sampled_available_kib": 1420872,
+        "pending_first_poll": 24,
+        "pss_kib": 6306698,
+        "queryable": 3000,
+        "schema": 2,
+        "service_cpu_us": {
+          "clickhouse": 90436017,
+          "kafka": 26774501,
+          "launchpad-taskworker": 1721589,
+          "memcached": 4787979,
+          "nginx": 970497,
+          "pgbouncer": 2968921,
+          "postgres": 7454464,
+          "redis": 4023401,
+          "relay": 36823917,
+          "seaweedfs": 99744260,
+          "sentry-cleanup": 5568,
+          "shared-consumers": 17550548,
+          "shared-snuba": 19847731,
+          "smtp": 0,
+          "snuba-api": 8967863,
+          "symbolicator": 1428643,
+          "symbolicator-cleanup": 19661,
+          "taskbroker": 15470863,
+          "taskscheduler": 768308,
+          "taskworker": 84436667,
+          "uptime-checker": 6444051,
+          "vroom": 697929,
+          "web": 1258059
+        },
+        "stored": 3000,
+        "stored_milli_rps": 9817,
+        "through_storage_ms": 305585,
+        "through_verification_ms": 414217,
+        "verified_milli_rps": 7242
+      },
+      "runtime_revision": "a84f9f4ba9fa3f12608c9e8f4ee2b860e7d2a18a"
+    },
+    {
+      "configuration": "before airgap, ratio 0.6",
+      "gate": "pending",
+      "sample": {
+        "available_kib": 1302836,
+        "backlog": [
+          {
+            "accepted": 100,
+            "elapsed_ms": 9999,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 200,
+            "elapsed_ms": 19999,
+            "pending": {
+              "error": 12,
+              "log": 3,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 300,
+            "elapsed_ms": 29999,
+            "pending": {
+              "error": 8,
+              "log": 2,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 400,
+            "elapsed_ms": 39999,
+            "pending": {
+              "error": 9,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 500,
+            "elapsed_ms": 49999,
+            "pending": {
+              "error": 8,
+              "log": 5,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 600,
+            "elapsed_ms": 59999,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 14
+            }
+          },
+          {
+            "accepted": 700,
+            "elapsed_ms": 69999,
+            "pending": {
+              "error": 9,
+              "log": 3,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 800,
+            "elapsed_ms": 79999,
+            "pending": {
+              "error": 9,
+              "log": 1,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 900,
+            "elapsed_ms": 89999,
+            "pending": {
+              "error": 7,
+              "log": 5,
+              "transaction": 7
+            }
+          },
+          {
+            "accepted": 1000,
+            "elapsed_ms": 99999,
+            "pending": {
+              "error": 7,
+              "log": 2,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 1100,
+            "elapsed_ms": 109999,
+            "pending": {
+              "error": 9,
+              "log": 3,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1200,
+            "elapsed_ms": 119999,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 1300,
+            "elapsed_ms": 129999,
+            "pending": {
+              "error": 11,
+              "log": 3,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 1400,
+            "elapsed_ms": 139999,
+            "pending": {
+              "error": 9,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 1500,
+            "elapsed_ms": 149999,
+            "pending": {
+              "error": 23,
+              "log": 5,
+              "transaction": 21
+            }
+          },
+          {
+            "accepted": 1600,
+            "elapsed_ms": 160000,
+            "pending": {
+              "error": 57,
+              "log": 2,
+              "transaction": 54
+            }
+          },
+          {
+            "accepted": 1700,
+            "elapsed_ms": 169999,
+            "pending": {
+              "error": 90,
+              "log": 3,
+              "transaction": 88
+            }
+          },
+          {
+            "accepted": 1800,
+            "elapsed_ms": 179999,
+            "pending": {
+              "error": 123,
+              "log": 5,
+              "transaction": 121
+            }
+          },
+          {
+            "accepted": 1900,
+            "elapsed_ms": 189999,
+            "pending": {
+              "error": 157,
+              "log": 2,
+              "transaction": 154
+            }
+          },
+          {
+            "accepted": 2000,
+            "elapsed_ms": 199999,
+            "pending": {
+              "error": 130,
+              "log": 3,
+              "transaction": 108
+            }
+          },
+          {
+            "accepted": 2100,
+            "elapsed_ms": 209999,
+            "pending": {
+              "error": 94,
+              "log": 4,
+              "transaction": 55
+            }
+          },
+          {
+            "accepted": 2200,
+            "elapsed_ms": 219999,
+            "pending": {
+              "error": 74,
+              "log": 2,
+              "transaction": 27
+            }
+          },
+          {
+            "accepted": 2300,
+            "elapsed_ms": 229999,
+            "pending": {
+              "error": 40,
+              "log": 3,
+              "transaction": 28
+            }
+          },
+          {
+            "accepted": 2400,
+            "elapsed_ms": 239999,
+            "pending": {
+              "error": 10,
+              "log": 3,
+              "transaction": 7
+            }
+          },
+          {
+            "accepted": 2500,
+            "elapsed_ms": 249999,
+            "pending": {
+              "error": 13,
+              "log": 5,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 2600,
+            "elapsed_ms": 259999,
+            "pending": {
+              "error": 12,
+              "log": 2,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 2700,
+            "elapsed_ms": 269999,
+            "pending": {
+              "error": 10,
+              "log": 5,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2800,
+            "elapsed_ms": 279999,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 2900,
+            "elapsed_ms": 290000,
+            "pending": {
+              "error": 10,
+              "log": 1,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 3000,
+            "elapsed_ms": 299916,
+            "pending": {
+              "error": 11,
+              "log": 4,
+              "transaction": 11
+            }
+          }
+        ],
+        "cpu_us": 426633762,
+        "cpu_us_per_item": 142211,
+        "delivery": {
+          "accepted": 3000,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 1985158,
+          "bytes_per_second": 6617,
+          "dispatch_lag_us": {
+            "max": 5622,
+            "p50": 610,
+            "p95": 1060,
+            "p99": 1421
+          },
+          "dispatch_span_us": 299900150,
+          "duration_ms": 299901,
+          "errors": 1000,
+          "http_us": {
+            "max": 146828,
+            "p50": 1174,
+            "p95": 2749,
+            "p99": 4747
+          },
+          "items": 3000,
+          "logs": 1000,
+          "offered": 3000,
+          "scenario": "mixed",
+          "seconds": 300,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 1000
+        },
+        "drain_ms": 6709,
+        "groups": 253,
+        "guest_write_bytes": 1290997760,
+        "item_lookups": 1080,
+        "lookup_us": {
+          "max": 2281418,
+          "p50": 187444,
+          "p95": 266428,
+          "p99": 315817
+        },
+        "min_sampled_available_kib": 1268396,
+        "pending_first_poll": 26,
+        "pss_kib": 6169515,
+        "queryable": 3000,
+        "schema": 2,
+        "service_cpu_us": {
+          "clickhouse": 111900826,
+          "kafka": 23303966,
+          "launchpad-taskworker": 1652524,
+          "memcached": 3977518,
+          "nginx": 866965,
+          "pgbouncer": 2342812,
+          "postgres": 6568017,
+          "redis": 3689829,
+          "relay": 36914774,
+          "seaweedfs": 91425412,
+          "sentry-cleanup": 5895,
+          "shared-consumers": 16169368,
+          "shared-snuba": 17441441,
+          "smtp": 0,
+          "snuba-api": 7876288,
+          "symbolicator": 1337787,
+          "symbolicator-cleanup": 19859,
+          "taskbroker": 14154505,
+          "taskscheduler": 1063024,
+          "taskworker": 77661946,
+          "uptime-checker": 6378188,
+          "vroom": 657466,
+          "web": 1225352
+        },
+        "stored": 3000,
+        "stored_milli_rps": 9784,
+        "through_storage_ms": 306610,
+        "through_verification_ms": 386493,
+        "verified_milli_rps": 7762
+      },
+      "runtime_revision": "a84f9f4ba9fa3f12608c9e8f4ee2b860e7d2a18a"
+    },
+    {
+      "configuration": "airgap, ratio 0.75",
+      "gate": "drain",
+      "sample": {
+        "available_kib": 1387364,
+        "backlog": [
+          {
+            "accepted": 100,
+            "elapsed_ms": 10000,
+            "pending": {
+              "error": 14,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 200,
+            "elapsed_ms": 20000,
+            "pending": {
+              "error": 5,
+              "log": 3,
+              "transaction": 7
+            }
+          },
+          {
+            "accepted": 300,
+            "elapsed_ms": 29999,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 400,
+            "elapsed_ms": 40000,
+            "pending": {
+              "error": 7,
+              "log": 2,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 500,
+            "elapsed_ms": 50000,
+            "pending": {
+              "error": 5,
+              "log": 3,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 600,
+            "elapsed_ms": 60000,
+            "pending": {
+              "error": 8,
+              "log": 2,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 700,
+            "elapsed_ms": 70000,
+            "pending": {
+              "error": 7,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 800,
+            "elapsed_ms": 80000,
+            "pending": {
+              "error": 8,
+              "log": 1,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 900,
+            "elapsed_ms": 90000,
+            "pending": {
+              "error": 5,
+              "log": 3,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1000,
+            "elapsed_ms": 100000,
+            "pending": {
+              "error": 7,
+              "log": 4,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 1100,
+            "elapsed_ms": 110000,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1200,
+            "elapsed_ms": 119999,
+            "pending": {
+              "error": 11,
+              "log": 5,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1300,
+            "elapsed_ms": 130000,
+            "pending": {
+              "error": 13,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 1400,
+            "elapsed_ms": 140000,
+            "pending": {
+              "error": 11,
+              "log": 4,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1500,
+            "elapsed_ms": 150000,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1600,
+            "elapsed_ms": 160000,
+            "pending": {
+              "error": 7,
+              "log": 3,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 1700,
+            "elapsed_ms": 170000,
+            "pending": {
+              "error": 18,
+              "log": 5,
+              "transaction": 17
+            }
+          },
+          {
+            "accepted": 1800,
+            "elapsed_ms": 180000,
+            "pending": {
+              "error": 35,
+              "log": 4,
+              "transaction": 34
+            }
+          },
+          {
+            "accepted": 1900,
+            "elapsed_ms": 189999,
+            "pending": {
+              "error": 15,
+              "log": 5,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 2000,
+            "elapsed_ms": 200000,
+            "pending": {
+              "error": 8,
+              "log": 2,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2100,
+            "elapsed_ms": 210000,
+            "pending": {
+              "error": 11,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 2200,
+            "elapsed_ms": 220000,
+            "pending": {
+              "error": 11,
+              "log": 4,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 2300,
+            "elapsed_ms": 230000,
+            "pending": {
+              "error": 8,
+              "log": 2,
+              "transaction": 6
+            }
+          },
+          {
+            "accepted": 2400,
+            "elapsed_ms": 239999,
+            "pending": {
+              "error": 9,
+              "log": 3,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 2500,
+            "elapsed_ms": 250000,
+            "pending": {
+              "error": 12,
+              "log": 2,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 2600,
+            "elapsed_ms": 259999,
+            "pending": {
+              "error": 8,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2700,
+            "elapsed_ms": 270000,
+            "pending": {
+              "error": 8,
+              "log": 2,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2800,
+            "elapsed_ms": 280000,
+            "pending": {
+              "error": 7,
+              "log": 3,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 2900,
+            "elapsed_ms": 290000,
+            "pending": {
+              "error": 28,
+              "log": 1,
+              "transaction": 25
+            }
+          },
+          {
+            "accepted": 3000,
+            "elapsed_ms": 299922,
+            "pending": {
+              "error": 55,
+              "log": 2,
+              "transaction": 41
+            }
+          }
+        ],
+        "cpu_us": 405748749,
+        "cpu_us_per_item": 135249,
+        "delivery": {
+          "accepted": 3000,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 1985158,
+          "bytes_per_second": 6617,
+          "dispatch_lag_us": {
+            "max": 2229,
+            "p50": 606,
+            "p95": 1052,
+            "p99": 1090
+          },
+          "dispatch_span_us": 299900659,
+          "duration_ms": 299902,
+          "errors": 1000,
+          "http_us": {
+            "max": 8107,
+            "p50": 1142,
+            "p95": 2409,
+            "p99": 3752
+          },
+          "items": 3000,
+          "logs": 1000,
+          "offered": 3000,
+          "scenario": "mixed",
+          "seconds": 300,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 1000
+        },
+        "drain_ms": 11130,
+        "groups": 253,
+        "guest_write_bytes": 1523871744,
+        "item_lookups": 1080,
+        "lookup_us": {
+          "max": 575412,
+          "p50": 192784,
+          "p95": 275295,
+          "p99": 326040
+        },
+        "min_sampled_available_kib": 1352144,
+        "pending_first_poll": 98,
+        "pss_kib": 6154945,
+        "queryable": 3000,
+        "schema": 2,
+        "service_cpu_us": {
+          "clickhouse": 90598894,
+          "kafka": 23127219,
+          "launchpad-taskworker": 1507385,
+          "memcached": 3840627,
+          "nginx": 834809,
+          "pgbouncer": 2924232,
+          "postgres": 8388967,
+          "redis": 3640359,
+          "relay": 37550368,
+          "seaweedfs": 89449267,
+          "sentry-cleanup": 5229,
+          "shared-consumers": 15277593,
+          "shared-snuba": 16777702,
+          "smtp": 22831,
+          "snuba-api": 8032944,
+          "symbolicator": 1242596,
+          "symbolicator-cleanup": 18219,
+          "taskbroker": 13243408,
+          "taskscheduler": 674071,
+          "taskworker": 80596231,
+          "uptime-checker": 6245938,
+          "vroom": 625047,
+          "web": 1124813
+        },
+        "stored": 3000,
+        "stored_milli_rps": 9645,
+        "through_storage_ms": 311032,
+        "through_verification_ms": 401699,
+        "verified_milli_rps": 7468
+      },
+      "runtime_revision": "86eb2d31598184901ad61481e2220bb5d7e907e9"
+    },
+    {
+      "configuration": "airgap, ratio 0.75, 64 KiB compression blocks",
+      "gate": "drain",
+      "sample": {
+        "available_kib": 1484392,
+        "backlog": [
+          {
+            "accepted": 100,
+            "elapsed_ms": 10000,
+            "pending": {
+              "error": 12,
+              "log": 2,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 200,
+            "elapsed_ms": 20000,
+            "pending": {
+              "error": 13,
+              "log": 4,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 300,
+            "elapsed_ms": 30000,
+            "pending": {
+              "error": 13,
+              "log": 2,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 400,
+            "elapsed_ms": 40000,
+            "pending": {
+              "error": 12,
+              "log": 4,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 500,
+            "elapsed_ms": 50000,
+            "pending": {
+              "error": 16,
+              "log": 1,
+              "transaction": 16
+            }
+          },
+          {
+            "accepted": 600,
+            "elapsed_ms": 60000,
+            "pending": {
+              "error": 12,
+              "log": 4,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 700,
+            "elapsed_ms": 70000,
+            "pending": {
+              "error": 9,
+              "log": 1,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 800,
+            "elapsed_ms": 79999,
+            "pending": {
+              "error": 12,
+              "log": 4,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 900,
+            "elapsed_ms": 89999,
+            "pending": {
+              "error": 13,
+              "log": 1,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1000,
+            "elapsed_ms": 100000,
+            "pending": {
+              "error": 10,
+              "log": 4,
+              "transaction": 11
+            }
+          },
+          {
+            "accepted": 1100,
+            "elapsed_ms": 110000,
+            "pending": {
+              "error": 10,
+              "log": 1,
+              "transaction": 13
+            }
+          },
+          {
+            "accepted": 1200,
+            "elapsed_ms": 120000,
+            "pending": {
+              "error": 9,
+              "log": 5,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1300,
+            "elapsed_ms": 129999,
+            "pending": {
+              "error": 11,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 1400,
+            "elapsed_ms": 140000,
+            "pending": {
+              "error": 16,
+              "log": 4,
+              "transaction": 16
+            }
+          },
+          {
+            "accepted": 1500,
+            "elapsed_ms": 150000,
+            "pending": {
+              "error": 8,
+              "log": 2,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 1600,
+            "elapsed_ms": 159999,
+            "pending": {
+              "error": 11,
+              "log": 5,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 1700,
+            "elapsed_ms": 170000,
+            "pending": {
+              "error": 8,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 1800,
+            "elapsed_ms": 179999,
+            "pending": {
+              "error": 11,
+              "log": 5,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 1900,
+            "elapsed_ms": 190000,
+            "pending": {
+              "error": 14,
+              "log": 2,
+              "transaction": 14
+            }
+          },
+          {
+            "accepted": 2000,
+            "elapsed_ms": 199999,
+            "pending": {
+              "error": 7,
+              "log": 3,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 2100,
+            "elapsed_ms": 210000,
+            "pending": {
+              "error": 8,
+              "log": 5,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2200,
+            "elapsed_ms": 219999,
+            "pending": {
+              "error": 9,
+              "log": 4,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2300,
+            "elapsed_ms": 230000,
+            "pending": {
+              "error": 9,
+              "log": 0,
+              "transaction": 7
+            }
+          },
+          {
+            "accepted": 2400,
+            "elapsed_ms": 239999,
+            "pending": {
+              "error": 9,
+              "log": 5,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 2500,
+            "elapsed_ms": 250000,
+            "pending": {
+              "error": 12,
+              "log": 2,
+              "transaction": 6
+            }
+          },
+          {
+            "accepted": 2600,
+            "elapsed_ms": 260000,
+            "pending": {
+              "error": 6,
+              "log": 4,
+              "transaction": 12
+            }
+          },
+          {
+            "accepted": 2700,
+            "elapsed_ms": 270000,
+            "pending": {
+              "error": 9,
+              "log": 3,
+              "transaction": 9
+            }
+          },
+          {
+            "accepted": 2800,
+            "elapsed_ms": 280000,
+            "pending": {
+              "error": 9,
+              "log": 5,
+              "transaction": 8
+            }
+          },
+          {
+            "accepted": 2900,
+            "elapsed_ms": 290000,
+            "pending": {
+              "error": 9,
+              "log": 2,
+              "transaction": 10
+            }
+          },
+          {
+            "accepted": 3000,
+            "elapsed_ms": 299922,
+            "pending": {
+              "error": 15,
+              "log": 4,
+              "transaction": 16
+            }
+          }
+        ],
+        "cpu_us": 402996412,
+        "cpu_us_per_item": 134332,
+        "delivery": {
+          "accepted": 3000,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 1985158,
+          "bytes_per_second": 6617,
+          "dispatch_lag_us": {
+            "max": 2860,
+            "p50": 572,
+            "p95": 1061,
+            "p99": 1108
+          },
+          "dispatch_span_us": 299900459,
+          "duration_ms": 299901,
+          "errors": 1000,
+          "http_us": {
+            "max": 8776,
+            "p50": 1215,
+            "p95": 2361,
+            "p99": 3562
+          },
+          "items": 3000,
+          "logs": 1000,
+          "offered": 3000,
+          "scenario": "mixed",
+          "seconds": 300,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 1000
+        },
+        "drain_ms": 11227,
+        "groups": 253,
+        "guest_write_bytes": 1659973632,
+        "item_lookups": 1080,
+        "lookup_us": {
+          "max": 1008364,
+          "p50": 223358,
+          "p95": 329733,
+          "p99": 451884
+        },
+        "min_sampled_available_kib": 1426636,
+        "pending_first_poll": 35,
+        "pss_kib": 6042379,
+        "queryable": 3000,
+        "schema": 2,
+        "service_cpu_us": {
+          "clickhouse": 81962245,
+          "kafka": 25396303,
+          "launchpad-taskworker": 1592146,
+          "memcached": 4159494,
+          "nginx": 898826,
+          "pgbouncer": 2393186,
+          "postgres": 7088575,
+          "redis": 3755279,
+          "relay": 37832939,
+          "seaweedfs": 94635849,
+          "sentry-cleanup": 5741,
+          "shared-consumers": 15963849,
+          "shared-snuba": 17534778,
+          "smtp": 0,
+          "snuba-api": 8146833,
+          "symbolicator": 1396783,
+          "symbolicator-cleanup": 19524,
+          "taskbroker": 13849662,
+          "taskscheduler": 641328,
+          "taskworker": 77398304,
+          "uptime-checker": 6496654,
+          "vroom": 617032,
+          "web": 1211082
+        },
+        "stored": 3000,
+        "stored_milli_rps": 9642,
+        "through_storage_ms": 311129,
+        "through_verification_ms": 413728,
+        "verified_milli_rps": 7251
+      },
+      "runtime_revision": "8beb48e8f1eddbfae17d0b58aa705e0326c92dad"
+    }
+  ]
+}

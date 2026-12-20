@@ -8,6 +8,21 @@ no swap and the integration environment from `mise run full-deps`.
 Run one trial at a time in a checkout. The upstream test fixture sets a
 known administrator password. Never point these tasks at a shared service.
 
+## Choose a qualification tier
+
+Use the cheapest tier that exercises the change, then run the relevant
+live gates before accepting it. Times are goals. A passing cheaper tier
+cannot waive a slower one.
+
+| Tier | Budget | Command or boundary |
+|---|---|---|
+| T0 | <1 s | `sh scripts/xsh/run xsht test differential_test` checks normalization and rejects mismatches |
+| T1 | <10 s | `./tinysentry dev-test` and `make dev-trace` exercise [editable sources](compatibility.md#development-checks) independently |
+| T2 | <30 s | On a warm disposable guest, `TINYSENTRY_SECONDS=3 make traffic` exercises one mixed triple at 1/s |
+| T3 | 1–5 min | Run both population suites and compare their snapshots |
+| T4 | 5–60 min | Run `make sustain` with explicit rate and resource gates |
+| T5 | Hours | Continuous soak remains unqualified. Separate five-minute trials include verification gaps. |
+
 ## Compare two implementations
 
 Use the [full installation procedure](full.md) with identical software pins.
@@ -72,7 +87,7 @@ the four exception shapes, short and larger payloads and shared and unique
 groups. The seed controls their order. Keep the genuine SDK cases and the
 [five-minute mixed workload](full.md#live-workloads) as separate checks.
 
-The ladder accepts 1, 10, 100, 500, 1000 and 5000 requests per second.
+The ladder accepts 1, 10, 20, 30, 50, 100, 500, 1000 and 5000 requests per second.
 The default is 1 for 10 seconds. Each `make traffic` trial is bounded to 300 seconds and
 5000 envelopes. These are input limits. The high rungs permit brief bursts
 only. Stop escalating after a failure, schedule slip, growing backlog,
@@ -149,11 +164,11 @@ fresh set of IDs and grouping keys.
 
 ### Capacity trial
 
-After the three passes, use `TINYSENTRY_RPS=100 make sustain` to try the
-next five-minute rung. This is the only exception to the 5,000-item cap.
-The fixed mix produces 10,000 of each family, 2,503 issue groups and
-10,800 item lookups. The same ten seconds of traffic now allows up to
-1,000 pending items per observation. The final drain budget stays at
+After three passes, use `TINYSENTRY_RPS=20 make sustain`. Repeat at
+30, 50 and 100/s only after qualifying each preceding rate. Only these
+fixed five-minute rungs exceed the 5,000-item cap. The largest trial
+produces 10,000 of each family, 2,503 issue groups and 10,800 item
+lookups. Each rung permits ten seconds of pending traffic per sample. The final drain budget stays at
 ten seconds. The API verifier has a separate 45-minute timeout.
 
 The larger trial cancels dispatch on HTTP failure, a schedule miss over
@@ -164,6 +179,20 @@ trial still checks the exact acknowledged IDs at every probe. Early
 stops can leave data in flight and do not produce a passing report.
 The sender shares the guest's CPU and memory budget. Keep this result
 separate from any future experiment with an isolated generator.
+
+The guest requires Linux PSI. `guest_io_some_us` counts wall time with
+at least one task stalled on I/O from the initial through the post-drain
+sample. This includes unrelated guest activity. `pending_before_confirmation`
+shows what was missing at the last incomplete storage poll by family,
+or zero counts when the first poll was complete.
+
+Before dispatch the harness checks Kafka assignments for the taskworker,
+ingest occurrences, event and transaction ingestion, Snuba errors,
+transactions and EAP. A missing owner on any pinned partition blocks the
+run even at zero lag. Sustained trials repeat the check after verification.
+Use `docker exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server
+localhost:9092 --describe --all-groups` inside the guest to diagnose.
+These endpoint samples cannot detect every transient reassignment.
 
 ## Live candidate probe
 
@@ -245,6 +274,44 @@ storage include all API and final consistency checks. Keep that cost
 visible when optimizing the development loop. The busy host and single
 trial preclude a performance comparison. Earlier trials below used
 sequential per-item reads and had no periodic storage probes.
+
+## Repeatability and failure analysis
+
+[Four fully reconciled trials](../reference/sustain-repeats-8g.json)
+each verified 3,000 IDs, 253 groups and 1,080 lookups on a busy host.
+The runtime revision identifies the corresponding settings. Replay used
+the 16-lane sender and independent sampler before the Kafka preflight.
+Reproduce with the four-vCPU, 8 GiB compact installation, child recovery
+set to `once` and the five-minute command above. Keep state between the
+first two runs. Reconfigure and restart before testing changed settings.
+
+| Compact settings | Peak pending | Drain (s) | Through verification (s) | Gate |
+|---|---:|---:|---:|---|
+| Server memory ratio 0.6 | 34 | 5.684 | 414.217 | Pass |
+| Same, second trial | 313 | 6.709 | 386.493 | Backlog |
+| Offline task setting, ratio 0.75 | 98 | 11.130 | 401.699 | Drain |
+| Also use 64 KiB compression blocks | 36 | 11.227 | 413.728 | Drain |
+
+The spike coincided with an offline model metadata task waiting on DNS
+for roughly 52 seconds. The compact airgap setting skips that fetch.
+The higher ratio alone still saw 15 failed ClickHouse asynchronous
+inserts. After reducing compression buffers the next reconciled trial
+recorded 1,288 successful asynchronous inserts with no observed failures.
+The latter trial spent 94.6 CPU seconds in SeaweedFS, 82.0 in ClickHouse
+and 77.4 in taskworker through storage confirmation. CPU totals alone
+cannot explain the critical path. The host was shared throughout.
+
+Two additional 3,000-envelope attempts were invalid at dispatch despite
+HTTP acceptance. Maximum schedule lag was 305 and 952 ms. A Kafka
+offset commit failure also stopped the Snuba group. During a subsequent
+120-envelope smoke trial dispatch slipped 3.23 seconds. Kafka reported
+a controller timeout, 13 Snuba children were replaced and a source-map
+event timed out. All 23 containers were running. The taskworker partition
+had no owner and lag reached 307. A manual Taskbroker restart restored
+assignment and reduced lag to zero. The new preflight then blocked
+dispatch on the still-unassigned ingest-occurrences partition.
+Child replacement alone cannot establish processing health. Requalify
+under stable host conditions before moving to 20/s.
 
 ## First replay observations
 

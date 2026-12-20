@@ -114,7 +114,7 @@ let catalog = task_runner.Catalog(
     @runtime_tasks,
     task_runner.Task(name: "capture-traffic", summary: "capture synthetic SDK envelopes offline", targets: ["capture-traffic"]),
     task_runner.Task(name: "traffic", summary: "measure and reconcile captured traffic", targets: ["traffic"]),
-    task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at 10 or 100 envelopes per second", targets: ["sustain"]),
+    task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at 10, 20, 30, 50 or 100 envelopes per second", targets: ["sustain"]),
     task_runner.Task(name: "observe", summary: "verify a trial summary on a separate observer", targets: ["observe"]),
     task_runner.Task(name: "live-destination", summary: "prepare a private observer project descriptor", targets: ["live-destination"]),
     task_runner.Task(name: "live-probe", summary: "trace one Django operation to the isolated observer", targets: ["live-probe"]),

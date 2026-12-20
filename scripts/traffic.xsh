@@ -2,6 +2,7 @@
 use rollup
 
 const SENDERS = 16
+const SUSTAINED_RATES = [10, 20, 30, 50, 100]
 
 ## One scheduled envelope and its application-level expectations.
 export type Event = {kind: Str, id: Str, expected: Map[Str], body: Str}
@@ -12,9 +13,9 @@ export type Receipt = {sent_ns: Int, done_ns: Int, late_us: Int, status: Int}
 export proc corpus(nonce: Str, seed: Int, rate: Int, seconds: Int, mixed = false, sustain = false) -> Result[List[Event], Error] {
   guard rx"^[0-9a-f]{32}$".matches(nonce) and seed >= 0 and seed <= 65535 else { fail "invalid trial identity or seed" }
   if sustain {
-    guard rate in [10, 100] and seconds == 300 and mixed and seed == 0 else { fail "expected five minutes of mixed seed 0 at 10 or 100/s" }
+    guard rate in SUSTAINED_RATES and seconds == 300 and mixed and seed == 0 else { fail "expected five minutes of mixed seed 0 at a sustained rate" }
   } else {
-    guard rate in [1, 10, 100, 500, 1000, 5000] and seconds >= 1 and seconds <= 300 and rate * seconds <= 5000 else {
+    guard rate in [1, @SUSTAINED_RATES, 500, 1000, 5000] and seconds >= 1 and seconds <= 300 and rate * seconds <= 5000 else {
       fail "expected a ladder rate and 1–300 seconds, at most 5000 envelopes"
     }
   }
@@ -130,7 +131,7 @@ export proc backlog(events: List[Event], receipts: List[Receipt], rows: List[Str
 
 ## Enforce the compact five-minute budget after full identity reconciliation.
 export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lookups: Int, rate: Int) {
-  guard rate in [10, 100] else { fail "invalid sustained rate" }
+  guard rate in SUSTAINED_RATES else { fail "invalid sustained rate" }
   guard backlog.len() == 30 else { fail "expected thirty backlog observations" }
   guard drain_ms >= 0 and drain_ms <= 10000 else { fail "storage drain exceeded ten seconds" }
   guard available_kib >= 524288 else { fail "less than 512 MiB available" }
@@ -156,10 +157,10 @@ export type Observation = {at: Int, rows: List[Str], available: Int}
 export type Trial = {receipts: List[Receipt], samples: List[Observation]}
 
 ## Allow one in-flight response per sender at a sampling boundary.
-export proc capacity_probe(index: Int, stored_count: Int, available: Int) {
+export proc capacity_probe(index: Int, stored_count: Int, available: Int, rate: Int) {
   guard available >= 524288 else { fail "capacity trial below 512 MiB available" }
   let minimum_accepted = index - SENDERS
-  guard minimum_accepted - stored_count <= 1000 else {
+  guard minimum_accepted - stored_count <= rate * 10 else {
     fail f"capacity backlog after {index} scheduled requests, only {stored_count} stored"
   }
 }
@@ -174,7 +175,7 @@ proc observe(prefix: Str, mixed: Bool, start: Int, count: Int, rate: Int) -> Res
       let rows = stored(prefix, mixed)?
       let available = rollup.kib(p"/proc/meminfo".read_lines()?, "MemAvailable")?
       guard available >= 262144 else { fail "memory pressure during replay" }
-      if count > 5000 { capacity_probe((i + 1) * rate * 10, rows.len(), available) }
+      if count > 5000 { capacity_probe((i + 1) * rate * 10, rows.len(), available, rate) }
       yield {at: at, rows: rows, available: available}
     }
   }
@@ -206,7 +207,7 @@ export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Resul
 }
 
 ## Container and guest counters bracket dispatch through the storage check.
-export type Sample = {services: List[Str], oom: Str, cpu: Map[Int], pss: Int, available: Int, written: Int}
+export type Sample = {services: List[Str], oom: Str, cpu: Map[Int], pss: Int, available: Int, written: Int, io_some_us: Int}
 
 ## Compare cgroup counters only for an unchanged set of services.
 export proc cpu_delta(before: Map[Int], after: Map[Int]) -> Result[Map[Int], Error] {
@@ -244,7 +245,29 @@ export proc sample() -> Result[Sample, Error] {
   let memory = p"/proc/meminfo".read_lines()?
   let available = rollup.kib(memory, "MemAvailable")?
   guard rollup.kib(memory, "SwapTotal")? == 0 and available >= 262144 else { fail "guest memory limit" }
+  let io = p"/proc/pressure/io".read_lines()?[0].split(" ")
+  guard io[0] == "some" and io[-1].starts_with("total=") else { fail "expected Linux I/O pressure totals" }
   let stats = [field for field in p"/sys/block/vda/stat".read_text()?.trim().split(" ") if field != ""]
   Ok({services: state.trim().lines(), oom: oom[0], cpu: cpu, pss: json.get(data, ["pss_kib"], null).require()?,
-      available: available, written: stats[6] as Int * 512})
+      available: available, written: stats[6] as Int * 512, io_some_us: io[-1][6..] as Int})
+}
+
+## Require active owners for the pinned single-partition ingestion paths.
+export proc check_assignments(description: Str) {
+  let required = ["taskworker/taskworker", "ingest-occurrences/ingest-occurrences", "ingest-consumer/ingest-events",
+                  "ingest-consumer/ingest-transactions", "snuba-consumers/events", "transactions_group/transactions", "eap_items_group/snuba-items"]
+  var found = []
+  for row in description.lines() {
+    let fields = [value for value in row.split(" ") if value != ""]
+    continue when fields.len() < 2
+    let path = fields[0] + "/" + fields[1]
+    continue when path not in required
+    guard fields.len() >= 9 and fields[2] == "0" and fields[6] != "-" and path not in found else {
+      fail f"invalid or unassigned Kafka partition for {path}"
+    }
+    found = [@found, path]
+  }
+  for path in required {
+    guard path in found else { fail f"missing Kafka partition for {path}" }
+  }
 }
