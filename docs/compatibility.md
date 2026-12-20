@@ -15,7 +15,7 @@ describes how to repeat the experiments.
 | Whole guest | [Two 8 GiB runs](../reference/guest-8g.json), four vCPUs, no guest swap, 6.05–6.06 GiB post-workload process PSS after restart | Earlier full-profile PSS was about 14.9 GiB under different conditions. No controlled savings percentage. 6 GiB and 4 GiB guests remain open. |
 | Offline restore | Verified archives, PostgreSQL dump and ClickHouse schema backup. [Two offline installations](full.md#two-offline-installations-from-one-disk) generated distinct application identities. | The private disk retains OS and Docker identities. Cross-owner provisioning remains open. |
 | [Prepared reset](full.md#prepared-guest-reset) | Median 21.02 s through SDK issue verification across five resets of one prepared guest | Three below 30 s. First load took 55.83 s. No new identity on reset. |
-| Development | Offline dependency resolution, module overlays and four upstream tests from editable checkouts | Multi-service tests, workspace persistence across resets and isolated databases remain open. |
+| Development | Offline dependency resolution, module overlays and 41 upstream tests from editable checkouts | Multi-service tests, workspace persistence across resets and isolated databases remain open. |
 
 ## Behavioral matrix
 
@@ -60,13 +60,25 @@ export TINYSENTRY_SNUBA_SRC=/workspace/snuba
 ```
 
 The command checks both Git revisions and accepts uncommitted edits.
-It runs the two upstream iterator test modules in a fresh interpreter
+It runs both upstream iterator suites, Sentry math tests and Snuba
+class registration tests in a fresh interpreter
 with pytest configuration, plugin discovery, conftests and cache writes
 disabled. It executes local code with the caller's permissions. Use only
-trusted edits. The four tests passed with Python 3.12. Raising a distinct
-exception inside each checkout's `chunked` made both chunking tests fail
-on the next invocation. Reverting those two changes restored four passes.
-This loop does not start services or exercise Django database fixtures.
+trusted edits. This loop does not start services or exercise Django
+database fixtures.
+
+For a repeatable edit check, use two disposable clean checkouts at the
+pins. Run once to establish 41 passes. In both `utils/iterators.py`
+modules replace every `yield chunk` with `yield chunk[::-1]`. Require
+two failures and 39 passes. Start a monotonic timer, replace both edits
+with `yield list(chunk)`, and stop after `./tinysentry dev-test` exits
+successfully with 41 passes. Repeat the failure and repair five times.
+Checkouts and environment setup precede timing.
+
+On a busy Apple Silicon host with Python 3.12.16 the five repair cycles
+took 1,235, 1,649, 1,196, 1,335 and 1,742 ms. All met the 60-second
+development target. This measures a warm service-independent test loop.
+Database-backed integration latency is still unmeasured.
 
 On a disposable full instance, `make editable-test` copies the two
 `utils/iterators.py` files to temporary paths, then runs the corresponding

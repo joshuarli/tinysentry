@@ -1,4 +1,4 @@
-##! Run the upstream iterator suites directly from trusted editable checkouts.
+##! Run service-independent upstream tests from trusted editable checkouts.
 
 proc checkout(app: Str, directory: Str) -> Result[Path, Error] {
   guard directory.starts_with("/") and !(":" in directory) else { fail f"expected absolute {app} checkout path without a colon" }
@@ -13,5 +13,7 @@ proc checkout(app: Str, directory: Str) -> Result[Path, Error] {
 let sentry = checkout("sentry", e"TINYSENTRY_SENTRY_SRC"?)?
 let snuba = checkout("snuba", e"TINYSENTRY_SNUBA_SRC"?)?
 env ({PYTHONPATH: f"{sentry}/src:{snuba}", PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1", PYTEST_ADDOPTS: ""}) {
-  run .work/tmp/pytest-env/bin/python -B -P -X pycache_prefix=/dev/null -m pytest -c /dev/null --noconftest --import-mode=importlib -p no:cacheprovider -q fp"{sentry}/tests/sentry/utils/test_iterators.py" fp"{snuba}/tests/utils/test_iterators.py"
+  let suites = [fp"{sentry}/tests/sentry/utils/test_iterators.py", fp"{sentry}/tests/sentry/utils/test_math.py",
+                fp"{snuba}/tests/utils/test_iterators.py", fp"{snuba}/tests/utils/test_registered_class.py"]
+  run .work/tmp/pytest-env/bin/python -B -P -X pycache_prefix=/dev/null -m pytest -c /dev/null --noconftest --import-mode=importlib -p no:cacheprovider -q @suites
 }
