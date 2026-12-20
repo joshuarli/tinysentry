@@ -10,10 +10,26 @@ proc checkout(app: Str, directory: Str) -> Result[Path, Error] {
   Ok(root)
 }
 
-let sentry = checkout("sentry", e"TINYSENTRY_SENTRY_SRC"?)?
-let snuba = checkout("snuba", e"TINYSENTRY_SNUBA_SRC"?)?
-env ({PYTHONPATH: f"{sentry}/src:{snuba}", PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1", PYTEST_ADDOPTS: ""}) {
-  let suites = [fp"{sentry}/tests/sentry/utils/test_iterators.py", fp"{sentry}/tests/sentry/utils/test_math.py",
-                fp"{snuba}/tests/utils/test_iterators.py", fp"{snuba}/tests/utils/test_registered_class.py"]
-  run .work/tmp/pytest-env/bin/python -B -P -X pycache_prefix=/dev/null -m pytest -c /dev/null --noconftest --import-mode=importlib -p no:cacheprovider -q @suites
+proc main() {
+  let sentry = checkout("sentry", e"TINYSENTRY_SENTRY_SRC"?)?
+  if args == ["trace"] {
+    let python = e"TINYSENTRY_SENTRY_PYTHON"?
+    guard python.starts_with("/") else { fail "expected absolute Sentry Python path" }
+    let root = p".".resolve()?
+    let module = f"{sentry}/tests/sentry/api/endpoints/test_organization_traces.py"
+    let cases = [f"{module}::test_process_breakdowns", f"{module}::test_build_breakdown_error", f"{module}::test_quantize_range_error"]
+    env ({PYTHONPATH: f"{sentry}/src:{sentry}:{root}/tests/upstream", PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1",
+          PYTEST_ADDOPTS: "", SENTRY_DSN: "", SENTRY_SKIP_SERVICE_VALIDATION: "1"}) {
+      run $python -B -P -m pytest -q -c /dev/null --noconftest -p native_trace -p no:cacheprovider @cases
+    }
+  } else {
+    let snuba = checkout("snuba", e"TINYSENTRY_SNUBA_SRC"?)?
+    env ({PYTHONPATH: f"{sentry}/src:{snuba}", PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1", PYTEST_ADDOPTS: ""}) {
+      let suites = [fp"{sentry}/tests/sentry/utils/test_iterators.py", fp"{sentry}/tests/sentry/utils/test_math.py",
+                    fp"{snuba}/tests/utils/test_iterators.py", fp"{snuba}/tests/utils/test_registered_class.py"]
+      run .work/tmp/pytest-env/bin/python -B -P -X pycache_prefix=/dev/null -m pytest -c /dev/null --noconftest --import-mode=importlib -p no:cacheprovider -q @suites
+    }
+  }
 }
+
+main()

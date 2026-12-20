@@ -80,6 +80,22 @@ took 1,235, 1,649, 1,196, 1,335 and 1,742 ms. All met the 60-second
 development target. This measures a warm service-independent test loop.
 Database-backed integration latency is still unmeasured.
 
+For the native trace subset set `TINYSENTRY_SENTRY_SRC` as above and
+`TINYSENTRY_SENTRY_PYTHON` to the absolute interpreter path of an existing
+Sentry development environment. Run `make dev-trace` inside a network-isolated
+workspace with no live service configuration. The target checks the source
+pin and imports only the upstream Django pytest configuration hook with
+service validation disabled. It omits service fixtures and Redis teardown.
+The caller supplies the sandbox and dependencies. Never extend this shortcut
+to tests requiring persistence, request handling or distributed services.
+
+On macOS with network access denied and Python 3.13, 24 cases passed across
+`test_process_breakdowns`, `test_build_breakdown_error` and
+`test_quantize_range_error`. The full command took 8.98 seconds with a
+reported maximum resident set of 324,026,368 bytes (`/usr/bin/time -l`).
+Whole-guest memory remains unmeasured for this path. The stripped pytest invocation warned about six
+unregistered marks. No database-backed case is included.
+
 On a disposable full instance, `make editable-test` copies the two
 `utils/iterators.py` files to temporary paths, then runs the corresponding
 pinned images with networking disabled and a read-only root. It verifies
