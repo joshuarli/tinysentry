@@ -36,9 +36,9 @@ def check_parent() -> None:
             raise RuntimeError("socket open before fork")
 
 
-def signal_orphaned_pool(pid: int) -> bool:
+def signal_pool(pid: int, sig: int) -> bool:
     try:
-        os.killpg(pid, signal.SIGTERM)
+        os.killpg(pid, sig)
     except ProcessLookupError:
         return False
     return True
@@ -79,7 +79,7 @@ def fork_worker(commands: dict[str, list[str]]) -> list[str]:
                 if not pid:
                     break
                 name = children.pop(pid)
-                if recovery == "once" and signal_orphaned_pool(pid):
+                if recovery == "once" and signal_pool(pid, signal.SIGTERM):
                     raise RuntimeError(f"{name} left a live process group")
                 if recovery == "off" or name in replaced:
                     raise RuntimeError(f"{name} exited unexpectedly ({status})")
@@ -91,6 +91,7 @@ def fork_worker(commands: dict[str, list[str]]) -> list[str]:
         for pid in children:
             os.kill(pid, signal.SIGTERM)
         failed = []
+        draining = {}
         deadline = time.monotonic() + 45
         while children:
             pid, status = os.waitpid(-1, os.WNOHANG)
@@ -101,10 +102,18 @@ def fork_worker(commands: dict[str, list[str]]) -> list[str]:
                 signal.sigtimedwait({signal.SIGCHLD}, remaining)
                 continue
             name = children.pop(pid)
-            if recovery == "once" and signal_orphaned_pool(pid):
+            if recovery == "once" and signal_pool(pid, 0):
+                draining[pid] = name
+            code = os.waitstatus_to_exitcode(status)
+            if code not in (0, -signal.SIGTERM):
+                failed.append(f"{name} exited with {code}")
+        deadline = min(deadline, time.monotonic() + 2)
+        while draining and time.monotonic() < deadline:
+            time.sleep(0.05)
+            draining = {pid: name for pid, name in draining.items() if signal_pool(pid, 0)}
+        for pid, name in draining.items():
+            if signal_pool(pid, signal.SIGTERM):
                 failed.append(f"{name} left a live process group")
-            elif os.waitstatus_to_exitcode(status) not in (0, -signal.SIGTERM):
-                failed.append(name)
         if failed:
             raise RuntimeError(f"shutdown failed for {failed}")
     signal.signal(reason, signal.SIG_DFL)

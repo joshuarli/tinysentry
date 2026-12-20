@@ -4,6 +4,7 @@ import os
 import signal
 import subprocess
 import sys
+import time
 import unittest
 from types import FrameType
 from uuid import uuid4
@@ -18,8 +19,9 @@ def run_worker(scenario: str) -> None:
     if command == "shutdown":
         os.kill(os.getppid(), signal.SIGTERM)
         signal.pause()
-    if command in ("pool", "shutdown-pool"):
+    if command in ("pool", "shutdown-pool", "drain-pool"):
         ready, started = os.pipe()
+        worker = os.getpid()
         if os.fork() == 0:
             def terminate(signum: int, frame: FrameType | None) -> None:
                 print("pool terminated", flush=True)
@@ -28,11 +30,16 @@ def run_worker(scenario: str) -> None:
             signal.signal(signal.SIGTERM, terminate)
             signal.alarm(6)
             os.write(started, b"1")
+            if command == "drain-pool":
+                while os.getppid() == worker:
+                    time.sleep(0.01)
+                time.sleep(0.1)
+                os._exit(0)
             signal.pause()
         os.close(started)
         if os.read(ready, 1) != b"1":
             raise RuntimeError("pool failed to start")
-        if command == "shutdown-pool":
+        if command != "pool":
             os.kill(os.getppid(), signal.SIGTERM)
             signal.pause()
     print("worker ready", flush=True)
@@ -77,6 +84,11 @@ class SupervisorTests(unittest.TestCase):
         self.assertIn("shutdown failed", result.stderr)
         self.assertIn("pool terminated", result.stdout)
         self.assertNotIn("replacing ", result.stdout)
+
+    def test_shutdown_allows_pool_to_drain(self) -> None:
+        result = self.supervise("drain-pool")
+        self.assertEqual(result.returncode, -signal.SIGTERM, result)
+        self.assertNotIn("pool terminated", result.stdout)
 
     def test_shutdown(self) -> None:
         result = self.supervise("shutdown")

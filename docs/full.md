@@ -949,9 +949,12 @@ Each parent can replace each command once in its lifetime. After an exit
 it reaps the child, checks for remaining members of its process group,
 removes stale heartbeat state and forks the same command from the parent.
 A repeated failure or a surviving process group stops the whole group.
-With replacement enabled, the parent also sends SIGTERM to members of
-the exited child's process group, including during shutdown. This is a
-termination request. A descendant that ignores SIGTERM or creates its
+With replacement enabled, a crash triggers an immediate SIGTERM to
+surviving members of the child's group. During shutdown, pooled workers
+can finish just after their parent. Once all direct children exit,
+the supervisor gives their groups up to two seconds in total to drain
+within the existing 45-second deadline. It sends SIGTERM to remaining
+groups and reports failure. A descendant that ignores SIGTERM or creates its
 own session can still require container teardown. On Linux, run
 `python3 -B -m unittest -v tests.test_prefork` from the repository root
 to exercise real forks, replacement exhaustion, disabled recovery,
