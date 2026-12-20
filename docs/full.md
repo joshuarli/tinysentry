@@ -61,7 +61,10 @@ and Relay identity. Keys are generated separately on each initialization.
 
 A fresh disposable installation with the same Docker image cache, pinned
 source archive under `.work/tmp` and `.work/tmp/pg-seeds` can use
-`make full-restore`. Keep the bootstrap caches too. Restore refuses a
+`make full-restore`. Warm the bootstrap caches with
+`make test` under the same account that will run the offline commands.
+Buildlib checks ownership and permissions. A developer's home directory
+does not warm the cache for a separate root invocation. Restore refuses a
 missing or incompatible dump, an existing instance directory or existing
 project volumes. It skips image builds and runs ClickHouse native `RESTORE`
 into an empty database. It verifies the restored schema counts and runs
@@ -94,7 +97,12 @@ Skip packing and loading when the original local images are available.
 Run `sh scripts/xsh/run scripts/reference/memory.xsh tinysentry` as root
 in the guest. Compare complete samples with the same running containers.
 The output includes PSS by executable, per-service cgroup memory and
-cumulative CPU microseconds. Subtract snapshots to estimate service CPU
+cumulative CPU microseconds. Each program record splits proportional
+memory into anonymous, file-backed and shared-memory pages. Linux reports
+these in whole KiB, so the sum can be up to two KiB below the total.
+Private clean and dirty counts overlap those categories. Never add them
+to PSS. A large private footprint alone cannot predict copy-on-write
+savings. Subtract snapshots to estimate service CPU
 during an interval. Thread counts and voluntary switches of process
 leaders do not measure all wakeups. Reject samples if processes disappear
 or containers restart during the interval.
@@ -199,6 +207,30 @@ so the exit check alone cannot establish complete task delivery.
 The 30-second readiness target remains open. All ten upstream tests
 then passed offline using cached Python and Node dependencies. The
 post-suite PSS sample was 15,731,466 KiB across 143 processes.
+
+## Fresh daemon with upstream images staged
+
+At `f5721f1`, a new 24 GiB guest began with zero Docker images and
+volumes. The acquisition step pulled 17 upstream images before networking
+was restricted. The separate archive then loaded all three local builds.
+The guest restored both databases, started 53 services and passed all ten
+upstream tests. The SDK events mapped to 3, 3, 4 and 5. Kafka exited 137
+during shutdown under high I/O pressure. Docker did not report an OOM
+kill. Qualification stopped before the restart check. An entirely empty
+offline image store remains a separate gate.
+
+[Service observations](../reference/offline-startup.jsonl) use milliseconds
+from the start of `make full-restore`, with a whole-second origin.
+A Docker event stream filtered by project recorded starts and first healthy
+transitions. For each service the final start before readiness excludes
+one-off bootstrap containers. Eight services have no health check. Restore
+completed at 119 seconds and `make up` at 195 seconds. Do not use this
+busy-host observation for latency claims.
+
+The memory sample followed the upstream tests. Of 15,607,251 KiB aggregate
+PSS, 84 Python processes accounted for 13,568,751 KiB. Private dirty pages
+in these processes accounted for 12,971,412 KiB. Native extension memory
+is included. These numbers do not identify duplicate contents.
 
 ## Full-profile taskworker comparison
 

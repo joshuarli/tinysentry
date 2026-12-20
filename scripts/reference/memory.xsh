@@ -1,3 +1,5 @@
+use rollup
+
 proc metric(lines: List[Str], key: Str) -> Result[Int, Error] {
   let values = [line for line in lines if line.starts_with(key)]
   guard values.len() == 1 else { fail f"missing or duplicate {key}" }
@@ -29,14 +31,15 @@ proc sample(project: Str) {
         for pid in pids {
           let exe = fp"/proc/{pid}/exe".readlink()?.name()
           let stats = fp"/proc/{pid}/smaps_rollup".read_lines()?
-          let pss = [line for line in stats if line.starts_with("Pss:")]
-          guard pss.len() == 1 and pss[0].ends_with(" kB") else { fail "missing Pss in smaps_rollup" }
-          let value = pss[0][4..pss[0].byte_len() - 3].trim() as Int
+          let memory_fields = rollup.parse(stats)?
           let status = fp"/proc/{pid}/status".read_lines()?
           let switches = metric(status, "voluntary_ctxt_switches:")?
           let threads = metric(status, "Threads:")?
-          total += value
-          yield {executable: exe, pss_kib: value, threads: threads, leader_voluntary_switches: switches}
+          total += memory_fields.pss_kib
+          yield {executable: exe, pss_kib: memory_fields.pss_kib, anon_kib: memory_fields.anon_kib,
+                 file_kib: memory_fields.file_kib, shmem_kib: memory_fields.shmem_kib,
+                 private_dirty_kib: memory_fields.private_dirty_kib, private_clean_kib: memory_fields.private_clean_kib,
+                 threads: threads, leader_voluntary_switches: switches}
         }
       }
       processes += pids.len()
