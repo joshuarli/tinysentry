@@ -335,6 +335,15 @@ six polls totaling 570 ms of query wall time. Only the transaction
 remained pending at the last incomplete poll. This small trial cannot
 identify the bottleneck in the earlier five-minute runs.
 
+The final `TINYSENTRY_CHILD_RECOVERY=once ./tinysentry stop --profile compact`
+returned success and left zero running containers. Inspect
+`docker ps -a --filter exited=137` before disposing of the guest.
+Fourteen services exited 0, seven exited 143 and both taskworker and
+launchpad-taskworker exited 137. Docker reported OOMKilled false for
+both and the guest OOM kill counter stayed at zero. This fails graceful
+shutdown qualification. Check outstanding work and termination timing
+under I/O pressure before accepting a shutdown change.
+
 ## First replay observations
 
 Both guests ran concurrently on a busy x86_64 KVM host with four
