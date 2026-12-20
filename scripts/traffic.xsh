@@ -171,7 +171,19 @@ export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Resul
 }
 
 ## Container and guest counters bracket dispatch through the storage check.
-export type Sample = {services: List[Str], oom: Str, cpu: Int, pss: Int, available: Int, written: Int}
+export type Sample = {services: List[Str], oom: Str, cpu: Map[Int], pss: Int, available: Int, written: Int}
+
+## Compare cgroup counters only for an unchanged set of services.
+export proc cpu_delta(before: Map[Int], after: Map[Int]) -> Result[Map[Int], Error] {
+  guard !before.is_empty() and set.from(before.keys()) == set.from(after.keys()) else { fail "CPU service set changed" }
+  var usage: Map[Int] = {}
+  for {key, value} in before {
+    let current = after.get(key)?
+    guard value >= 0 and current >= value else { fail "invalid CPU counters" }
+    usage = usage.set(key, current - value)
+  }
+  Ok(usage)
+}
 
 ## Count service CPU and guest virtio disk writes, including unrelated guest activity.
 export proc sample() -> Result[Sample, Error] {
@@ -187,8 +199,12 @@ export proc sample() -> Result[Sample, Error] {
   let raw = run.text sh scripts/xsh/run scripts/reference/memory.xsh tinysentry @mode
   let data = json.decode(raw)?
   let services = json.get(data, ["services"], null).require(List[Record])?
-  var cpu = 0
-  for service in services { cpu += json.get(service, ["cpu_usec"], null).require(Int)? }
+  var cpu: Map[Int] = {}
+  for service in services {
+    let name = json.get(service, ["service"], null).require(Str)?
+    cpu = cpu.set(name, json.get(service, ["cpu_usec"], null).require()?)
+  }
+  guard cpu.len() == ids.len() else { fail "incomplete service CPU sample" }
   let oom = [row for row in p"/proc/vmstat".read_lines()? if row.starts_with("oom_kill ")]
   let memory = p"/proc/meminfo".read_lines()?
   let available = rollup.kib(memory, "MemAvailable")?

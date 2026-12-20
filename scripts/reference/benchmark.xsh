@@ -115,6 +115,9 @@ proc main() {
   let memory = [check.available for check in trial.samples]
   let available = [initial.available, @memory, after.available, final.available] |> sort |> collect()
   let drain_ms = (drained - finished[-1]) / 1000000
+  let usage = traffic.cpu_delta(initial.cpu, after.cpu)?
+  var cpu = 0
+  for {value} in usage { cpu += value }
   let result = {schema: 2, delivery: delivery, stored: rows.len(), pending_first_poll: events.len() - first.len(),
                 backlog: backlog, drain_ms: drain_ms,
                 min_sampled_available_kib: available[0],
@@ -123,7 +126,7 @@ proc main() {
                 lookup_us: traffic.distribution(lookups)?,
                 through_storage_ms: storage_ms, through_verification_ms: complete,
                 stored_milli_rps: rows.len() * 1000000 / storage_ms, verified_milli_rps: checks.len() * 1000000 / complete,
-                cpu_us: after.cpu - initial.cpu, cpu_us_per_item: (after.cpu - initial.cpu) / events.len(),
+                cpu_us: cpu, cpu_us_per_item: cpu / events.len(), service_cpu_us: usage,
                 pss_kib: after.pss, available_kib: after.available, guest_write_bytes: after.written - initial.written}
   print (json.encode(result)?)
   let metrics = {stored: rows.len(), queryable: verified.len(), drain_ms: drain_ms, verification_ms: complete,

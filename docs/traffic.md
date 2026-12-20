@@ -100,7 +100,10 @@ or resource pressure. Never extrapolate sustainable throughput from a burst.
   Issue checks contribute only to total verification time. These figures
   cannot establish submission-to-visibility latency.
 - Container CPU counters and guest disk sectors cover dispatch through
-  storage polling, including background work. PSS is sampled after drain.
+  storage polling, including background work. `service_cpu_us` breaks the
+  CPU total down by container service. The two shared consumer entries
+  each include all their children. The generator runs outside these
+  cgroups. PSS is sampled after drain.
   Available RAM is sampled before replay, during periodic probes, after
   drain and after API verification. The generator shares the guest. Use isolated senders,
   repeated interleaved trials, equal budgets and sustained queue observations

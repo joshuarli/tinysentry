@@ -2,6 +2,16 @@ use traffic
 
 const NONCE = "abcd1234abcd1234abcd1234abcd1234"
 
+test service_cpu_is_independent_of_order_and_rejects_resets {
+  let before: Map[Int] = {web: 500, relay: 10}
+  let after: Map[Int] = {relay: 23, web: 540}
+  let expected: Map[Int] = {web: 40, relay: 13}
+  assert traffic.cpu_delta(before, after)? == expected
+  assert traffic.cpu_delta(before, after.set("web", 499)) is Err(_)
+  assert traffic.cpu_delta(before, after.set("worker", 0)) is Err(_)
+  assert traffic.cpu_delta(before, {web: 510, worker: 10}) is Err(_)
+}
+
 test reproducible_envelopes_and_separate_runs {
   let events = traffic.corpus(NONCE, 0, 10, 1)?
   assert events == traffic.corpus(NONCE, 0, 10, 1)?
