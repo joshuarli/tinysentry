@@ -1,0 +1,50 @@
+services:
+  events-consumer:
+    restart: "no"
+    labels:
+      tinysentry.prefork: "true"
+    environment:
+      TINYSENTRY_PREFORK: "1"
+    command:
+      - exec
+      - -c
+      - |
+        from sentry.runner import configure
+        configure()
+        from sentry.runner.prefork import consume
+        consume()
+    tmpfs: ["/tmp:mode=1777"]
+    volumes:
+      - ./initializer.py:/usr/src/sentry/src/sentry/runner/initializer.py:ro
+      - ./consumers.json:/consumers.json:ro
+      - ../../../patches/sentry/prefork.py:/usr/src/sentry/src/sentry/runner/prefork.py:ro
+    healthcheck:
+      test: ["CMD", "python3", "/usr/src/sentry/src/sentry/runner/prefork.py"]
+      start_period: 90s
+      start_interval: 2s
+  attachments-consumer:
+    profiles: !override [independent]
+  ingest-feedback-events:
+    profiles: !override [independent]
+  ingest-monitors:
+    profiles: !override [independent]
+  ingest-occurrences:
+    profiles: !override [independent]
+  metrics-consumer:
+    profiles: !override [independent]
+  monitors-clock-tasks:
+    profiles: !override [independent]
+  monitors-clock-tick:
+    profiles: !override [independent]
+  post-process-forwarder-errors:
+    profiles: !override [independent]
+  post-process-forwarder-issue-platform:
+    profiles: !override [independent]
+  post-process-forwarder-transactions:
+    profiles: !override [independent]
+  process-spans:
+    profiles: !override [independent]
+  transactions-consumer:
+    profiles: !override [independent]
+  uptime-results:
+    profiles: !override [independent]

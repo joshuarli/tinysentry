@@ -271,6 +271,27 @@ before drawing throughput or long-term memory conclusions. Retire the
 patch when the pinned Snuba CLI supports releasing initialization state
 while preserving processor selection, supervision and shutdown.
 
+### Why three Rust consumers still need Python
+
+At the pinned Snuba revision, `--use-rust-processor` defaults to true.
+The [strategy factory](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/rust_snuba/src/factory_v2.rs#L229-L327)
+also looks up the configured Python processor class in the
+[Rust registry](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/rust_snuba/src/processors/mod.rs).
+`GroupAttributesMessageProcessor`, `SearchIssuesMessageProcessor` and
+`TransactionsMessageProcessor` have no entry. The fallback
+[imports the Python transform](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/rust_snuba/src/strategies/python.rs#L44-L58)
+and [starts an Arroyo pool](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/snuba/consumers/rust_processor.py#L173-L198).
+This explains the child processes. The extra private allocations after
+re-exec still need attribution.
+
+An upstream re-exec option should check resolved processors against that
+registry before handing off configuration. The flag alone cannot guard
+the transition. A standalone binary could call the Rust
+[consumer implementation](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/rust_snuba/src/consumer.rs)
+after decoding the same options and resolved storage config. The factory
+still links the Python fallback. A Python-free build would need a separate
+compile-time boundary and explicit rejection of unsupported transforms.
+
 ## Inline Sentry tasks and one web worker
 
 The pinned Sentry `utils/arroyo.py` uses a subprocess pool by default.
@@ -636,3 +657,91 @@ of used metaspace. Kafka service PSS was 445,228 KiB, compared with
 443,256 KiB in the original offline sample. The samples differ in uptime
 and accumulated workload. The isolated ARM64 result does not establish
 a full-stack memory reduction. Keep the default for ordinary use.
+
+## Shared Django consumers
+
+Use a dedicated Linux guest with the pinned full profile already started
+once, including the web container. Stage the upstream test dependencies
+before disconnecting. Keep the instance and generated files private.
+
+```sh
+export TINYSENTRY_STARTUP=parallel TINYSENTRY_SNUBA=exec
+export SENTRY_TASKWORKER_CONCURRENCY=1 LAUNCHPAD_TASKWORKER_CONCURRENCY=1
+make stop
+make full-inline
+make prefork-up
+make prefork-test
+make full-backlog
+sh scripts/xsh/run scripts/reference/memory.xsh tinysentry prefork
+make stop
+make up
+```
+
+Prepare the Snuba CLI first with `make snuba-prepare` if needed, before
+exporting the mode. For the independent baseline, run `make up` with
+the same exports and inline settings, then sample without the final
+`prefork` argument. Use `make stop` before switching. The ordinary
+`make qualify` and `make full-guest` paths start independent consumers.
+Use `make prefork-test` for the shared suite because the upstream fixture
+itself runs Compose up. The two suites reject a mismatched running mode.
+
+The experiment mounts a checked, patched copy of the web image's Sentry
+initializer and an editable Python module read-only into the events
+consumer. The other thirteen services stay stopped. One parent loads
+Django through Snuba validation, freezes existing GC objects, then checks
+for active threads, database connections and open sockets before forking.
+Each child finishes SDK and service setup and invokes the pinned Click
+consumer callback with its original arguments and a distinct heartbeat
+path. The health check consumes all fourteen files on temporary storage.
+Each child retains its own Kafka group, offset policy and commit-log
+synchronization. Process-spans still starts its own flusher.
+
+The parent waits for a signal. An unexpected child exit fails the group,
+including when the child exits cleanly. TERM or INT requests a coordinated
+stop with a 45-second child deadline. Automatic group restart is disabled
+so failures remain visible. For recovery, inspect the logs, stop the
+profile and run `make prefork-up` again. To revert, stop it and use
+`make up`. The group shares a container and failure domain. The pre-fork
+checks cannot prove every native library is safe to inherit. Keep this
+experiment out of production and retain independent execution as default.
+
+### Shared consumer trial
+
+The [samples](../reference/prefork.json) come from one disconnected
+x86_64 Linux guest with 10 vCPUs, 12 GiB of RAM and no guest swap. The
+host was busy and used swap. The guest loaded all 18 images into empty
+stores and restored the logical database seeds. Both variants used
+inline tasks, a single web worker, one worker in each taskworker service,
+parallel probes and the nine Snuba re-executions.
+
+The shared run came first in this comparison. Both runs used the same
+state, including earlier synthetic traffic. Each started from stopped,
+passed all ten selected upstream tests and verified 40 distinct SDK
+events in three issues after a taskworker pause. The taskworker was
+temporarily unhealthy after the pause. Internal SDK reporting during
+test-user creation still returned HTTP 403. The external SDK requests
+succeeded. These are snapshots from a single sequence on warm state.
+They establish neither sustained throughput nor a memory ceiling.
+
+| After backlog verification | Independent | Shared |
+|---|---:|---:|
+| Running containers | 53 | 40 |
+| Fourteen pipelines including helpers, PSS (KiB) | 3,870,981 | 1,353,844 |
+| Same group, private dirty (KiB) | 3,830,452 | 1,124,812 |
+| All container processes, PSS (KiB) | 9,985,832 | 8,356,858 |
+
+The fourteen forked workers ranged from 69,347 to 92,115 KiB PSS each
+(median 71,976 KiB). These are proportional shares with all workers
+present. They do not predict the marginal cost of one additional worker.
+The parent accounted for 60,294 KiB and the spans flusher for 261,427 KiB.
+The group difference was 2.40 GiB and the stack difference was 1.55 GiB.
+Other services varied too, including 419,504 KiB more ClickHouse PSS
+in the shared sample.
+
+Sending TERM to the events child produced a clean child exit and group
+exit 1. After an explicit group restart, another 40 events passed the
+API checks. INT to the parent through Docker produced exit 130. A
+subsequent ordinary start restored all 53 containers. The guest OOM
+counter stayed at zero. The initial parallel Snuba imports alone can
+still push guest usage above 9 GiB before Django starts. Keep the
+8 GiB guest and sustained recovery gates open.

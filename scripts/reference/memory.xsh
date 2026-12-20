@@ -1,3 +1,4 @@
+use consumers
 use rollup
 
 proc metric(lines: List[Str], key: Str) -> Result[Int, Error] {
@@ -13,7 +14,20 @@ proc sample(project: Str) {
   let selector = f"label=com.docker.compose.project={project}"
   let format = "{{.ID}} {{.Label \"com.docker.compose.service\"}}"
   let rows = (run.text docker --host "unix:///var/run/docker.sock" ps --filter $selector --no-trunc --format $format).trim().lines()
-  guard rows.len() == 28 or rows.len() == 53 else { fail "unexpected running container count" }
+  let shared = args == ["tinysentry", "prefork"]
+  if shared {
+    let profile = json.decode(p"reference/compose/feature-complete.json".read_text()?)?
+    let original = json.get(profile, ["services"], {}).require(Record)?
+    let grouped = consumers.commands(profile)?
+    let expected = [key for key in original.keys() if key not in grouped]
+    let names = [row.split(" ")[1] for row in rows]
+    let id = (run.text docker --host "unix:///var/run/docker.sock" ps --no-trunc -q --filter $selector --filter "label=tinysentry.prefork=true" --filter "health=healthy").trim()
+    guard f"{id} events-consumer" in rows and set.from(names) == set.from([@expected, "events-consumer"]) else {
+      fail "unexpected shared consumer topology"
+    }
+  } else {
+    guard args.len() == 1 and (rows.len() == 28 or rows.len() == 53) else { fail "unexpected running container count" }
+  }
   var processes = 0
   var pss_kib = 0
   var cgroup_bytes = 0
@@ -47,12 +61,13 @@ proc sample(project: Str) {
       processes += pids.len()
       pss_kib += total
       cgroup_bytes += memory
-      yield {service: fields[1], pss_kib: total, cgroup_bytes: memory, cpu_usec: cpu, programs: programs}
+      let service = if shared and fields[1] == "events-consumer" { "shared-consumers" } else { fields[1] }
+      yield {service: service, pss_kib: total, cgroup_bytes: memory, cpu_usec: cpu, programs: programs}
     }
   }
   guard set.from([s.service for s in services]).len() == rows.len() else { fail "duplicate service" }
   print (json.encode({project: project, containers: rows.len(), processes: processes, pss_kib: pss_kib, cgroup_bytes: cgroup_bytes, services: services})?)
 }
 
-exit 2 unless args.len() == 1
+exit 2 unless args.len() == 1 or args == ["tinysentry", "prefork"]
 sample(args[0])

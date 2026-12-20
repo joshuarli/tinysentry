@@ -54,7 +54,9 @@ proc suite(root: Path) {
     startup.check_consumer(p"rust_consumer.py")
   }
   let consumers = if reexec { f":{root}/oci/snuba.json" } else { "" }
-  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}"
+  let shared = args == ["prefork"] or args == ["prefork-up"]
+  let group = if shared { f":{root}/oci/prefork.yaml" } else { "" }
+  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}{group}"
   let paths = e"PATH"?
   let selected = [
     "test_initial_redirect", "test_asset_internal_rewrite", "test_memcached_django_cache",
@@ -66,6 +68,11 @@ proc suite(root: Path) {
   env ({COMPOSE_FILE: files, COMPOSE_PROJECT_NAME: "tinysentry", COMPOSE_PROFILES: "feature-complete",
         DOCKER_HOST: "unix:///var/run/docker.sock", SENTRY_BIND: "127.0.0.1:9000", SENTRY_TEST_HOST: BASE,
         PATH: f"{root}/.work/tmp/pytest-env/bin:{paths}"}) {
+    if args == ["prefork-up"] {
+      run --timeout=420s docker compose up --no-build --pull never --wait --wait-timeout 300
+    }
+    let active = run.text docker ps -q --filter "label=com.docker.compose.project=tinysentry" --filter "label=tinysentry.prefork=true"
+    guard shared == !active.trim().is_empty() else { fail "suite does not match running consumer mode" }
     if args == ["workers"] {
       guard kafka == "default" else { fail "use the default broker for the worker experiment" }
       let heap = run.text docker compose exec -T kafka jcmd 1 VM.flags
@@ -79,9 +86,16 @@ proc suite(root: Path) {
           guard set.from(current) == set.from(initial) else { fail "peer containers changed during measurement" }
         }
       }
-    } else {
+    } else if args != ["prefork-up"] {
       run --timeout=1200s ../pytest-env/bin/pytest -q --tb=no @cases
     }
+    if shared {
+      cd (root) {
+        let _ = run.text sh scripts/xsh/run scripts/reference/memory.xsh tinysentry prefork
+      }
+    }
+    let current = run.text docker ps -q --filter "label=com.docker.compose.project=tinysentry" --filter "label=tinysentry.prefork=true"
+    guard active == current else { fail "consumer mode changed during tests" }
   }
 }
 
@@ -90,10 +104,10 @@ proc main() {
   cd (p".work/tmp/tinysentry") {
     if args == ["setup"] {
       setup()
-    } else if args == ["test"] or args == ["workers"] {
+    } else if args.len() == 1 and args[0] in ["test", "workers", "prefork", "prefork-up"] {
       suite(base)
     } else {
-      fail "expected setup, test or workers"
+      fail "expected setup, test, prefork, prefork-up or workers"
     }
   }?
 }
