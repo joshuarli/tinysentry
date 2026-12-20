@@ -316,6 +316,35 @@ exactly-once execution. Internal SDK error reporting also logged failures
 to reach the loopback endpoint from inside containers. The external
 fixture results do not qualify internal telemetry delivery.
 
+## Whole-guest qualification
+
+Use a dedicated Linux VM with swap disabled and either 12 or 8 GiB of
+RAM assigned to the whole guest. Leave enough disk space for the daemon,
+the archives and restore scratch. Start from the stopped full profile.
+Set the same experiment variables used by the lifecycle commands.
+
+```sh
+TINYSENTRY_GUEST_GIB=12 make full-guest
+```
+
+This starts all 53 services, submits the Python and Node events, checks
+the issues and release searches, stops the stack and checks the same
+data after restart. The command requires an explicit budget. It reads
+Linux `MemTotal` and `SwapTotal` at the start, after readiness and after
+recovery. The hypervisor setting must be checked separately because
+Linux reserves some physical memory. A cgroup limit on a larger guest
+does not satisfy the test.
+
+The command rejects any increase in the guest-wide `oom_kill` counter
+and checks every project container against the pinned service list.
+Containers must report zero restarts, no OOM termination and healthy
+status where a health check exists. The container IDs must survive the
+controlled stop and start. A historical automatic restart also fails
+this check. Use a clean guest per trial. The last JSON line records
+readiness time, total time through recovery and available memory at
+the two checkpoints. These samples do not measure the minimum free
+memory or sustained throughput.
+
 ## Qualification results
 
 The x86_64 Linux guest had 10 vCPUs and 20 GiB RAM. Persistent disk
@@ -384,7 +413,7 @@ versus 224 during seed creation. The restored database contained one
 internal project, one project key and zero users before the tests. The
 Sentry secret, Relay credentials and project key differed from the
 producer's. Both installations used the same guest disk and Docker layer
-cache. A separate fresh daemon remains untested.
+cache. See the [later empty-store trial](#empty-store-and-consumer-trials) for the separate daemon test.
 
 In a single exploratory run on a busy host, timing began after loading
 the archive. Restore finished at 86 seconds and all 53 services were up

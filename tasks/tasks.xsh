@@ -39,6 +39,8 @@ let catalog = task_runner.Catalog(
     @runtime_steps,
     @image_steps,
     @concurrency_steps,
+    task_runner.Step(name: "full-guest", needs: [], resources: ["docker"], effects: [.Network, .Write],
+                     action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/guest.xsh"])),
     task_runner.Step(name: "snuba-prepare", needs: [], resources: ["docker"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/snuba.xsh"])),
     task_runner.Step(name: "kafka-test", needs: [], resources: ["docker"], effects: [.Write],
@@ -62,6 +64,7 @@ let catalog = task_runner.Catalog(
   ],
   tasks: [
     @runtime_tasks,
+    task_runner.Task(name: "full-guest", summary: "qualify SDK persistence under a whole-guest budget", targets: ["full-guest"]),
     task_runner.Task(name: "full-inline", summary: "use inline Arroyo tasks and one web worker", targets: ["full-inline"]),
     task_runner.Task(name: "full-standard", summary: "restore the standard Sentry configuration", targets: ["full-standard"]),
     task_runner.Task(name: "full-pack-upstream", summary: "archive the pinned upstream images", targets: ["full-pack-upstream"]),

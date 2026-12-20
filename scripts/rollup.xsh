@@ -3,7 +3,8 @@
 ## Proportional and private memory for one process in KiB.
 export type Memory = {pss_kib: Int, anon_kib: Int, file_kib: Int, shmem_kib: Int, private_dirty_kib: Int, private_clean_kib: Int}
 
-proc kib(rows: List[Str], field: Str) -> Result[Int, Error] {
+## Read one named KiB field from Linux meminfo or smaps_rollup.
+export proc kib(rows: List[Str], field: Str) -> Result[Int, Error] {
   let prefix = field + ":"
   let matches = [row for row in rows if row.starts_with(prefix)]
   guard matches.len() == 1 and matches[0].ends_with(" kB") else { fail f"missing, duplicate or invalid {field}" }
