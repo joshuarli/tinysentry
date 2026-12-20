@@ -1,0 +1,41 @@
+# Working with this repository
+
+TinySentry is a compact, reproducible single-node distribution of real Sentry.
+The campaign roadmap, gates and exit criteria live in [README.md](README.md);
+this file only records how to work here.
+
+## Commands
+
+Run everything from the repository root.
+
+| Command | What it does |
+|---|---|
+| `make test` | XSH tests for pins, locks, inventory invariants and exclusions (`xsht test`, roots in `xsht-config.ini`) |
+| `make lint` | `xsht check` and `xsht lint` over `scripts/`, `tasks/` and `tests/` |
+| `make reference` | Regenerate `reference/inventory.json` from `reference/pins.json`, `reference/upstream-facts.json` and `reference/licenses.json` |
+| `make reference-check` | Verify the committed inventory is current; fails when regeneration would change it |
+| `make clean` | Remove `.work/tmp` scratch only; never touches tracked files |
+
+`make test`, `make lint`, `make reference` and `make reference-check` delegate to
+the Buildlib task catalog in `tasks/tasks.xsh` via `bootstrap/buildlib-tasks`.
+The first run downloads the pinned XSH runtime and Buildlib module archive and
+needs network access; warm runs are offline.
+
+## Rules
+
+- XSH-first: orchestration, generation and checks are XSH run through the
+  pinned launcher `scripts/xsh/run` or the Buildlib bootstrap. No Python, Node
+  or Bash glue for new logic; shell only for the launchers themselves.
+- Pins are authoritative: `reference/pins.json` names exact upstream commits
+  and tooling releases. Never use a moving `HEAD` from a local checkout.
+- No closed-source or proprietary components: no Seer/AI/ML, private images,
+  credentials or customer data. `reference/licenses.json` records exclusions
+  and review status; a component without a `verified` status is not cleared
+  for redistribution.
+- No publication, visibility change, deployment or work-resource rollout
+  without explicit owner authorization. The repo is private until then.
+- Scratch under `.work/` only; durable evidence in `reference/` and `docs/`.
+  Never commit raw upstream source.
+- Measurements only from real runs on identical Linux hosts. Record
+  `measurements.status: "not-collected"` rather than inventing numbers.
+- Commit verified work with Conventional Commits, one concern per commit.

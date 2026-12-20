@@ -1,0 +1,206 @@
+##! P0 reference invariants: pins, locks, inventory counts and exclusions.
+##!
+##! These tests read committed artifacts only. They never fetch from the
+##! network and never regenerate anything; `make reference-check` covers
+##! regeneration freshness.
+
+proc load_json(file: Path) -> Result[Record, Error] {
+  json.decode(file.read_text()?)?.require(Record)
+}
+
+proc json_str(doc: Record, key: Str) -> Result[Str, Error] {
+  json.get(doc, [key], "").require()
+}
+
+proc json_map(doc: Record, key: Str) -> Result[Record, Error] {
+  json.get(doc, [key], {}).require(Record)
+}
+
+proc json_list(doc: Record, key: Str) -> Result[List[Any], Error] {
+  json.get(doc, [key], []).require()
+}
+
+proc lock_rows(file: Path) -> Result[List[List[Str]], Error] {
+  var out = []
+  for line in file.read_text()?.split("\n") {
+    let trimmed = line.trim()
+    if ! trimmed.is_empty() and ! trimmed.starts_with("#") {
+      out += [trimmed.split(" ")]
+    }
+  }
+
+  Ok(out)
+}
+
+proc runtime_rows(rows: List[List[Str]]) -> List[List[Str]] {
+  [row for row in rows if row.len() == 5 and row[0] in [
+    "aarch64-apple-darwin",
+    "aarch64-unknown-linux-musl",
+    "x86_64-unknown-linux-musl",
+  ]]
+}
+
+test pins_match_upstream_facts {
+  let pins = load_json(p"reference/pins.json")?
+  let facts = load_json(p"reference/upstream-facts.json")?
+  let pins_upstream = json_map(pins, "upstream")?
+  let derived_from = json_map(facts, "derived_from")?
+
+  for repo in ["self-hosted", "sentry", "snuba", "devservices"] {
+    let pin_row = json_map(pins_upstream, repo)?
+    let pin_commit = json_str(pin_row, "commit")?
+    let fact_commit = json_str(derived_from, repo)?
+    assert pin_commit == fact_commit
+    assert pin_commit.byte_len() == 40
+  }
+
+  let self_hosted = json_map(pins_upstream, "self-hosted")?
+  assert json_str(self_hosted, "tag")? == "26.12.1"
+  let devservices = json_map(pins_upstream, "devservices")?
+  assert json_str(devservices, "tag")? == "1.6.1"
+}
+
+test pins_carry_no_placeholder_secret {
+  let text = p"reference/pins.json".read_text()?
+  assert text.find("supersecret") == null
+  assert text.find("LAUNCHPAD_RPC_SHARED_SECRET") == null
+
+  let facts = load_json(p"reference/upstream-facts.json")?
+  let self_hosted = json_map(facts, "self_hosted")?
+  let env_defaults = json_map(self_hosted, "env_defaults")?
+  assert env_defaults.get("LAUNCHPAD_RPC_SHARED_SECRET") is Err(_)
+  let omitted = json_list(self_hosted, "env_defaults_omitted")?
+  assert omitted.len() == 1
+  let first = omitted[0].require(Record)?
+  assert json_str(first, "key")? == "LAUNCHPAD_RPC_SHARED_SECRET"
+
+  let helpers = json_list(self_hosted, "install_helpers")?
+  assert helpers.len() == 2
+  let steps = json_list(self_hosted, "install_steps")?
+  assert steps.len() == 29
+  for step in steps {
+    assert step.require(Str)? != "_logging"
+    assert step.require(Str)? != "_lib"
+  }
+}
+
+test tooling_locks_agree_on_xsh_runtime {
+  let pins = load_json(p"reference/pins.json")?
+  let tooling = json_map(pins, "tooling")?
+  let xsh = json_map(tooling, "xsh")?
+  let xsh_commit = json_str(xsh, "release_commit")?
+
+  let pinned_runtime = lock_rows(p"bootstrap/buildlib-tasks.lock")? |> runtime_rows(_)
+  assert pinned_runtime.len() == 3
+  for row in pinned_runtime {
+    assert row[4] == xsh_commit
+  }
+
+  let xsh_rows = lock_rows(p"scripts/xsh/xsh-runtime.lock")? |> runtime_rows(_)
+  assert xsh_rows.len() == 3
+  assert xsh_rows == pinned_runtime
+}
+
+test buildlib_lock_has_archive_and_modules {
+  let rows = lock_rows(p"bootstrap/buildlib-tasks.lock")?
+  let archives = [row for row in rows if row.len() >= 1 and row[0] == "archive"]
+  assert archives.len() == 1
+  let archive_row = archives[0]
+  assert archive_row[1].find("buildlib-xsh.zip") != null
+  assert archive_row[2] == "273735"
+
+  let pins = load_json(p"reference/pins.json")?
+  let tooling = json_map(pins, "tooling")?
+  let buildlib = json_map(tooling, "buildlib")?
+  assert json_str(buildlib, "archive_sha256")? == archive_row[3]
+  assert json_str(buildlib, "release_tag")? in archive_row[1]
+
+  let modules = [row for row in rows if row.len() == 3 and row[0] == "module"]
+  assert modules.len() == 30
+  for mod_row in modules {
+    assert mod_row[1].ends_with(".xsh")
+    assert mod_row[2].byte_len() == 64
+  }
+
+  assert "task_runner.xsh" in [mod_row[1] for mod_row in modules]
+}
+
+test inventory_profile_counts_and_membership {
+  let inventory = load_json(p"reference/inventory.json")?
+  let services = json_map(inventory, "services")?
+  assert services.keys().len() == 53
+
+  let profiles = json_map(inventory, "profiles")?
+  let feature = json_map(profiles, "feature-complete")?
+  let errors = json_map(profiles, "errors-only")?
+  let unprofiled = json_map(profiles, "unprofiled")?
+  assert json.get(feature, ["service_count"], 0).require(Int)? == 53
+  assert json.get(errors, ["service_count"], 0).require(Int)? == 28
+  assert json.get(unprofiled, ["service_count"], 0).require(Int)? == 28
+
+  let profiled = json_list(feature, "profiled_services")?
+  assert profiled.len() == 25
+  let plain = json_list(feature, "unprofiled_services")?
+  assert plain.len() == 28
+  for name in profiled {
+    let svc = json_map(services, name.require()?)?
+    assert json_list(svc, "profiles")?.len() == 1
+    assert json_list(svc, "present_in")?.len() == 1
+  }
+
+  for name in services.keys() {
+    let svc = json_map(services, name)?
+    assert ! name.starts_with("seer")
+    assert json_str(svc, "role")? != "unknown"
+    let image = json_str(svc, "image")?
+    assert image.find("seer") == null
+    assert image.find("/getsentry/getsentry") == null
+  }
+}
+
+test inventory_images_volumes_ports_and_measurements {
+  let inventory = load_json(p"reference/inventory.json")?
+  let images = json_list(inventory, "images")?
+  assert images.len() == 18
+  let digest_pinned = [img for img in images if json.get(img.require(Record)?, ["digest_pinned"], false).require(Bool)?]
+  assert digest_pinned.len() == 2
+  for img in images {
+    let row = img.require(Record)?
+    assert json.get(row, ["license_status"], "").require(Str)? != "verified"
+  }
+
+  let volumes = json_list(inventory, "named_volumes")?
+  assert volumes.len() == 16
+  let networks = json_list(inventory, "networks")?
+  assert networks.len() == 1
+  assert networks[0].require(Str)? == "default"
+
+  let ports = json_list(inventory, "ports")?
+  assert ports.len() == 1
+  let port = ports[0].require(Record)?
+  assert json_str(port, "service")? == "nginx"
+  assert json.get(port, ["target"], 0).require(Int)? == 80
+  assert json_str(port, "published")? == "9000"
+
+  let measurements = json_map(inventory, "measurements")?
+  assert json_str(measurements, "status")? == "not-collected"
+  assert json_str(measurements, "reason")? != ""
+}
+
+test inventory_license_summary_and_exclusions {
+  let inventory = load_json(p"reference/inventory.json")?
+  let licenses = json_map(inventory, "licenses")?
+  assert json.get(licenses, ["component_count"], 0).require(Int)? == 31
+  let counts = json_map(licenses, "status_counts")?
+  assert json.get(counts, ["verified"], 0).require(Int)? == 10
+  assert json.get(counts, ["review-pending"], 0).require(Int)? == 20
+  assert json.get(counts, ["blocked-unpinned"], 0).require(Int)? == 1
+
+  let source = load_json(p"reference/licenses.json")?
+  let exclusions = json_list(source, "exclusions")?
+  let ids = [exclusion.require(Record)?.get("id")?.require(Str)? for exclusion in exclusions]
+  assert "seer" in ids
+  assert "private-consumer-configs" in ids
+  assert "private-registries-and-credentials" in ids
+  assert "saas-only-features" in ids
+}
