@@ -217,8 +217,8 @@ Downstream north star: cost per successfully completed representative engineerin
 
 Qualify the 8 GiB distribution first. Start with the
 [five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay).
-Target three consecutive passes on an idle host. Investigate Kafka
-assignment loss after I/O stalls. Qualify 20, 30, 50 and 100 mixed
+Target three consecutive passes on an idle host. Trace the [duplicate writes after Taskbroker reassignment](docs/traffic.md#recovery-results)
+to individual activations and verify recovery under load. Qualify 20, 30, 50 and 100 mixed
 envelopes/s in order. The 30,000-item generator passed offline tests.
 Live trials still share guest resources with the sender. Move dispatch
 to a separate generator and measure observer overhead with paired runs.

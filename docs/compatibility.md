@@ -26,7 +26,7 @@ not certify the wider feature. Recheck against each new upstream pin.
 |---|---|---|
 | Errors, grouping, releases | Exercised | Python and Node SDK payloads, fingerprints, event-to-issue lookup and release search. |
 | Mixed SDK workload | Exercised | Five minutes on an 8 GiB guest. Unique error, span trace and log message checks with [live workloads](full.md#live-workloads). |
-| Consumer recovery | Partial | [Active mixed traffic](full.md#relay-connection-reuse) survived one replacement each for the Django and Snuba error consumers. A second exit stops the affected group in idle trials. Pooled crashes and exact offset boundaries under load remain open. |
+| Consumer recovery | Partial | [Active mixed traffic](full.md#relay-connection-reuse) survived one replacement each for the Django and Snuba error consumers. A second exit stops the affected group in idle trials. [Taskbroker reassignment](traffic.md#recovery-results) duplicated downstream records despite successful API readback. Pooled crashes and exact offset boundaries remain open. |
 | Restart and backlog | Exercised | 40 SDK errors during a taskworker pause, identity and issue checks across a controlled stop/start. |
 | UI assets and caches | Exercised | Redirect, asset rewrite, Memcached and Valkey cases. Browser journeys remain open. |
 | Transactions and profiling | Partial | Upstream transaction case queries profiles and spans. Verify individual profile contents and correlation. |

@@ -231,6 +231,46 @@ start times must survive. The recovery JSON record reports both offset samples, 
 and the observed overlap. This recovery exercise does not qualify steady-state throughput
 or exactly-once execution of background jobs.
 
+### Recovery results
+
+A 52-second pause left the worker assigned. The test rejected that run
+and resumed the broker. At 67 seconds with the default 5,000 ms commit
+interval, all 120 requests succeeded and the final API checks passed.
+A periodic storage poll caught duplicates that disappeared after merges.
+Matching the 40 synthetic IDs per family to distinct Kafka offsets found
+40 records each in `ingest-events` and `ingest-transactions`, but **41**
+each in `events` and `transactions`. ClickHouse's asynchronous insert
+log also counted 41 rows per family. Duplication was visible before
+storage, so final API readback alone would have missed it.
+
+In the [same guest](../reference/taskbroker-8g.json), a global 250 ms
+commit interval passed once. Setting it only on taskworker passed once
+and **failed after a clean restart**. The latter trial recovered from
+150 pending tasks to zero. Its 120 API checks passed, yet 40 incoming
+transactions generated 41 downstream records. The same ID appeared at
+offsets 1147 and 1158, 5.265 seconds apart. The shorter interval adds
+commit work without reliably preventing duplicates. Keep the pinned default.
+
+[Taskbroker stages offsets](https://github.com/getsentry/taskbroker/blob/258a4deba7b7e45b0f184984068743ce57b5ebd3/src/kafka/consumer.rs#L742)
+for periodic commits. Its [SQLite store](https://github.com/getsentry/taskbroker/blob/258a4deba7b7e45b0f184984068743ce57b5ebd3/src/store/adapters/sqlite.rs#L485)
+retains work on revocation and [completed tasks are deleted](https://github.com/getsentry/taskbroker/blob/258a4deba7b7e45b0f184984068743ce57b5ebd3/src/grpc/server.rs#L297).
+Redelivery of completed work across reassignment is one possible cause.
+The record counts alone cannot identify which activation ran twice.
+
+Reproduce on a disconnected four-vCPU, 8 GiB guest without swap using
+`TINYSENTRY_CHILD_RECOVERY=once` at startup. The control uses stock compact
+settings. To repeat an interval probe, set only one of
+`TASKBROKER_KAFKA_AUTO_COMMIT_INTERVAL_MS` or
+`TASKBROKER_KAFKA_TOPICS__TASKWORKER__AUTO_COMMIT_INTERVAL_MS` to 250 on
+Taskbroker before startup. For both recovery and sustained runs, the
+`start_offsets` JSON gives partition zero's first offset per topic.
+Use `records` for the count after verification. To diagnose a mismatch,
+read just that range with `kafka-console-consumer` inside Kafka using
+`--partition 0 --offset START --max-messages COUNT --timeout-ms 5000
+--property print.offset=true --property print.timestamp=true`.
+Match the synthetic event IDs from the guest's readback to distinct
+offsets locally. Keep payloads and IDs out of published results.
+
 ## Live candidate probe
 
 Use two independently initialized, isolated installations. Export

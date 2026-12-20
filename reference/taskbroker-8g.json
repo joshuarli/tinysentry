@@ -1,0 +1,261 @@
+{
+  "schema": 1,
+  "profile": "compact",
+  "guest_gib": 8,
+  "vcpus": 4,
+  "swap": false,
+  "host_busy": true,
+  "rate": 1,
+  "seconds": 120,
+  "seed": 0,
+  "scenario": "mixed",
+  "requested_pause_seconds": 67,
+  "session_timeout_ms": 60000,
+  "control": {
+    "commit_ms": 5000,
+    "delivery": {
+      "accepted": 120,
+      "accepted_per_window_milli_rps": 1000,
+      "bytes": 79391,
+      "bytes_per_second": 661,
+      "dispatch_lag_us": {
+        "max": 1078,
+        "p50": 623,
+        "p95": 1019,
+        "p99": 1073
+      },
+      "dispatch_span_us": 119000563,
+      "duration_ms": 119001,
+      "errors": 40,
+      "http_us": {
+        "max": 3488,
+        "p50": 1097,
+        "p95": 1632,
+        "p99": 2936
+      },
+      "items": 120,
+      "logs": 40,
+      "offered": 120,
+      "scenario": "mixed",
+      "seconds": 120,
+      "seed": 0,
+      "target_rps": 1,
+      "transactions": 40
+    },
+    "gate": "duplicate during replay",
+    "api_test": "passed",
+    "kafka_matching_records": {
+      "events": 41,
+      "ingest-events": 40,
+      "transactions": 41,
+      "ingest-transactions": 40
+    },
+    "distinct_ids_per_topic": 40
+  },
+  "global_probe": {
+    "commit_ms": 250,
+    "gate": "passed before automatic topic counts",
+    "trial": {
+      "delivery": {
+        "accepted": 120,
+        "accepted_per_window_milli_rps": 1000,
+        "bytes": 79391,
+        "bytes_per_second": 661,
+        "dispatch_lag_us": {
+          "max": 1088,
+          "p50": 577,
+          "p95": 1050,
+          "p99": 1086
+        },
+        "dispatch_span_us": 119000503,
+        "duration_ms": 119001,
+        "errors": 40,
+        "http_us": {
+          "max": 2513,
+          "p50": 1142,
+          "p95": 1677,
+          "p99": 2331
+        },
+        "items": 120,
+        "logs": 40,
+        "offered": 120,
+        "scenario": "mixed",
+        "seconds": 120,
+        "seed": 0,
+        "target_rps": 1,
+        "transactions": 40
+      },
+      "stored": 120,
+      "queryable": 120,
+      "groups": 13,
+      "peak_pending": 48,
+      "drain_ms": 5493,
+      "through_verification_ms": 138958,
+      "min_sampled_available_kib": 1614196,
+      "guest_io_some_us": 12012020,
+      "guest_write_bytes": 101703680,
+      "pss_kib": 6145843,
+      "cpu_us": 65652979
+    },
+    "offsets": {
+      "overlap": {
+        "after": 41,
+        "before": 11,
+        "during": 68,
+        "pause_to_resume_ms": 68248
+      },
+      "recovered": {
+        "committed": 1811,
+        "end": 1811,
+        "lag": 0
+      },
+      "unassigned": {
+        "committed": 1367,
+        "end": 1517,
+        "lag": 150
+      }
+    }
+  },
+  "taskworker_only": {
+    "commit_ms": 250,
+    "other_commit_ms": 5000,
+    "trials": [
+      {
+        "gate": "passed",
+        "trial": {
+          "delivery": {
+            "accepted": 120,
+            "accepted_per_window_milli_rps": 1000,
+            "bytes": 79391,
+            "bytes_per_second": 661,
+            "dispatch_lag_us": {
+              "max": 1827,
+              "p50": 591,
+              "p95": 1062,
+              "p99": 1158
+            },
+            "dispatch_span_us": 118999960,
+            "duration_ms": 119001,
+            "errors": 40,
+            "http_us": {
+              "max": 2201,
+              "p50": 1160,
+              "p95": 1574,
+              "p99": 2160
+            },
+            "items": 120,
+            "logs": 40,
+            "offered": 120,
+            "scenario": "mixed",
+            "seconds": 120,
+            "seed": 0,
+            "target_rps": 1,
+            "transactions": 40
+          },
+          "stored": 120,
+          "queryable": 120,
+          "groups": 13,
+          "peak_pending": 48,
+          "drain_ms": 4422,
+          "through_verification_ms": 134994,
+          "min_sampled_available_kib": 1516228,
+          "guest_io_some_us": 3458203,
+          "guest_write_bytes": 99704832,
+          "pss_kib": 6145839,
+          "cpu_us": 66053137
+        },
+        "offsets": {
+          "overlap": {
+            "after": 41,
+            "before": 11,
+            "during": 68,
+            "pause_to_resume_ms": 68099
+          },
+          "records": {
+            "events": 40,
+            "ingest-events": 40,
+            "ingest-transactions": 40,
+            "transactions": 40
+          },
+          "recovered": {
+            "committed": 2332,
+            "end": 2332,
+            "lag": 0
+          },
+          "unassigned": {
+            "committed": 1871,
+            "end": 2033,
+            "lag": 162
+          }
+        }
+      },
+      {
+        "gate": "extra transaction",
+        "api_test": "passed",
+        "delivery": {
+          "accepted": 120,
+          "accepted_per_window_milli_rps": 1000,
+          "bytes": 79391,
+          "bytes_per_second": 661,
+          "dispatch_lag_us": {
+            "max": 25107,
+            "p50": 647,
+            "p95": 1072,
+            "p99": 23081
+          },
+          "dispatch_span_us": 119000645,
+          "duration_ms": 119002,
+          "errors": 40,
+          "http_us": {
+            "max": 86579,
+            "p50": 1174,
+            "p95": 3170,
+            "p99": 68043
+          },
+          "items": 120,
+          "logs": 40,
+          "offered": 120,
+          "scenario": "mixed",
+          "seconds": 120,
+          "seed": 0,
+          "target_rps": 1,
+          "transactions": 40
+        },
+        "offsets": {
+          "overlap": {
+            "after": 41,
+            "before": 11,
+            "during": 68,
+            "pause_to_resume_ms": 68772
+          },
+          "records": {
+            "events": 40,
+            "ingest-events": 40,
+            "ingest-transactions": 40,
+            "transactions": 41
+          },
+          "recovered": {
+            "committed": 10800,
+            "end": 10800,
+            "lag": 0
+          },
+          "unassigned": {
+            "committed": 10361,
+            "end": 10511,
+            "lag": 150
+          }
+        },
+        "transactions": {
+          "start": 1144,
+          "end_exclusive": 1185,
+          "distinct_ids": 40,
+          "repeated_id_offsets": [
+            1147,
+            1158
+          ],
+          "append_gap_ms": 5265
+        }
+      }
+    ]
+  }
+}

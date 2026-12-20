@@ -108,6 +108,7 @@ proc main() {
   let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed, sustain)?
   let initial = traffic.sample()?
   guard !(sustain or recovery) or initial.services.len() == 23 else { fail "requires compact execution" }
+  if sustain or recovery { print --flush (json.encode({start_offsets: baseline.ends})?) }
   let trial = traffic.send(events, rate, key, mixed, recovery)?
   let receipts = trial.receipts
   let accepted = [r for r in receipts if r.status == 200].len()
@@ -164,6 +165,7 @@ proc main() {
   if recovery or sustain {
     let current = traffic.assignments()?
     let counts = traffic.volume(baseline, current)?
+    if sustain { print --flush (json.encode({records: counts})?) }
     if recovery {
       let outage = trial.outage.require(traffic.Interruption)?
       let overlap = traffic.overlap(receipts, outage)?
