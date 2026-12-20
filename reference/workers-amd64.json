@@ -1,0 +1,72 @@
+[
+  {
+    "pair": 0,
+    "processes": 8,
+    "pss_kib": 1630276,
+    "total_pss_kib": 15657448,
+    "workers": 4
+  },
+  {
+    "pair": 0,
+    "processes": 5,
+    "pss_kib": 802453,
+    "total_pss_kib": 14733426,
+    "workers": 1
+  },
+  {
+    "pair": 1,
+    "processes": 5,
+    "pss_kib": 798706,
+    "total_pss_kib": 14722974,
+    "workers": 1
+  },
+  {
+    "pair": 1,
+    "processes": 8,
+    "pss_kib": 1630489,
+    "total_pss_kib": 15551260,
+    "workers": 4
+  },
+  {
+    "pair": 2,
+    "processes": 8,
+    "pss_kib": 1636603,
+    "total_pss_kib": 15558362,
+    "workers": 4
+  },
+  {
+    "pair": 2,
+    "processes": 5,
+    "pss_kib": 800580,
+    "total_pss_kib": 14723642,
+    "workers": 1
+  },
+  {
+    "pair": 3,
+    "processes": 5,
+    "pss_kib": 798765,
+    "total_pss_kib": 14722396,
+    "workers": 1
+  },
+  {
+    "pair": 3,
+    "processes": 8,
+    "pss_kib": 1630633,
+    "total_pss_kib": 15549535,
+    "workers": 4
+  },
+  {
+    "pair": 4,
+    "processes": 8,
+    "pss_kib": 1629175,
+    "total_pss_kib": 15550298,
+    "workers": 4
+  },
+  {
+    "pair": 4,
+    "processes": 5,
+    "pss_kib": 800579,
+    "total_pss_kib": 14730666,
+    "workers": 1
+  }
+]

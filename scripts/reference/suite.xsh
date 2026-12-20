@@ -8,6 +8,36 @@ proc setup() {
   run pnpm --dir _integration-test/nodejs install --frozen-lockfile --ignore-scripts
 }
 
+proc peers() -> Result[List[Str], Error] {
+  let rows = run.text docker compose ps --format "{{.Service}} {{.ID}}"
+  let ids = [row for row in rows.trim().lines() if !row.starts_with("taskworker ")]
+  guard ids.len() == 52 else { fail "expected all other full-profile services" }
+  Ok(ids)
+}
+
+proc worker_sample(root: Path, pair: Int, workers: Int) {
+  env ({SENTRY_TASKWORKER_CONCURRENCY: f"{workers}"}) {
+    run --timeout=180s docker compose up --no-deps --force-recreate --no-build --pull never --wait --wait-timeout 145 taskworker
+  }
+  let command = run.text docker inspect --format "{{json .Config.Cmd}}" tinysentry-taskworker-1
+  guard f"--concurrency={workers}" in json.decode(command)?.require(List[Str])? else { fail "wrong concurrency" }
+  time.sleep(8s)
+  let snapshot = run.text sh fp"{root}/scripts/xsh/run" fp"{root}/scripts/reference/memory.xsh" tinysentry
+  let data = json.decode(snapshot)?
+  let services = json.get(data, ["services"], []).require(List[Record])?
+  guard services.len() == 53 else { fail "incomplete stack" }
+  for service in services {
+    if json.get(service, ["service"], "").require(Str)? == "taskworker" {
+      let pss = json.get(service, ["pss_kib"], null).require(Int)?
+      let programs = json.get(service, ["programs"], []).require(List[Record])?
+      let total = json.get(data, ["pss_kib"], null).require(Int)?
+      print --flush (json.encode({pair: pair, workers: workers, processes: programs.len(), pss_kib: pss, total_pss_kib: total})?)
+      return
+    }
+  }
+  fail "taskworker missing"
+}
+
 proc suite(root: Path) {
   guard p".initialized".read_text()? == "feature-complete\n" else { fail "requires full-init" }
   guard p".env.custom".read_text()? == "COMPOSE_PROFILES=feature-complete\nSENTRY_BIND=127.0.0.1:9000\n" else {
@@ -28,7 +58,22 @@ proc suite(root: Path) {
   env ({COMPOSE_FILE: files, COMPOSE_PROJECT_NAME: "tinysentry", COMPOSE_PROFILES: "feature-complete",
         DOCKER_HOST: "unix:///var/run/docker.sock", SENTRY_BIND: "127.0.0.1:9000", SENTRY_TEST_HOST: BASE,
         PATH: f"{root}/.work/tmp/pytest-env/bin:{paths}"}) {
-    run --timeout=1200s ../pytest-env/bin/pytest -q --tb=no @cases
+    if args == ["workers"] {
+      guard kafka == "default" else { fail "use the default broker for the worker experiment" }
+      let heap = run.text docker compose exec -T kafka jcmd 1 VM.flags
+      guard "-XX:MaxHeapSize=1073741824" in heap else { fail "restore the default Kafka heap first" }
+      let initial = peers()?
+      for pair in range(5) {
+        let order = if pair % 2 == 0 { [4, 1] } else { [1, 4] }
+        for workers in order {
+          worker_sample(root, pair, workers)
+          let current = peers()?
+          guard set.from(current) == set.from(initial) else { fail "peer containers changed during measurement" }
+        }
+      }
+    } else {
+      run --timeout=1200s ../pytest-env/bin/pytest -q --tb=no @cases
+    }
   }
 }
 
@@ -37,10 +82,10 @@ proc main() {
   cd (p".work/tmp/tinysentry") {
     if args == ["setup"] {
       setup()
-    } else if args == ["test"] {
+    } else if args == ["test"] or args == ["workers"] {
       suite(base)
     } else {
-      fail "expected setup or test"
+      fail "expected setup, test or workers"
     }
   }?
 }

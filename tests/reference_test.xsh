@@ -316,3 +316,18 @@ test isolated_kafka_trials_are_paired_and_complete {
     assert json.get(row, ["pss_kib"], 0).require(Int)? > 0
   }
 }
+
+test full_worker_trials_keep_the_expected_pair_order {
+  let rows = json.decode(p"reference/workers-amd64.json".read_text()?)?.require(List[Record])?
+  assert rows.len() == 10
+  for index in range(10) {
+    let row = rows[index]
+    let pair = json.get(row, ["pair"], -1).require(Int)?
+    assert index == 2 * pair + index % 2
+    let workers = if (pair + index) % 2 == 1 { 1 } else { 4 }
+    assert json.get(row, ["workers"], 0).require(Int)? == workers
+    assert json.get(row, ["processes"], 0).require(Int)? >= workers
+    let pss = json.get(row, ["pss_kib"], 0).require(Int)?
+    assert pss > 0 and pss < json.get(row, ["total_pss_kib"], 0).require(Int)?
+  }
+}

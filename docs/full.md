@@ -106,6 +106,17 @@ at a time and keep it set for all lifecycle and integration commands.
 Unset it and run `make up` to return to the default. These experiments
 require workload, backlog and recovery checks before adoption.
 
+On a disposable full installation with the default broker, run
+`make worker-test` as root in the guest. The experiment **recreates
+taskworker ten times**. Keep other workloads idle. Each pair compares
+four children with one, alternating which runs first. After Compose
+reports healthy, the probe checks the requested concurrency and waits
+eight seconds before reading PSS. It checks that the other 52 container
+IDs remain unchanged. Discard incomplete runs and any run with a
+service restart. The last trial leaves concurrency at one. Use
+`SENTRY_TASKWORKER_CONCURRENCY=1 make full-test` to test that configuration
+and `make up` with the variable unset to restore the default.
+
 ## Qualification results
 
 The x86_64 Linux guest had 10 vCPUs and 20 GiB RAM. Persistent disk
@@ -187,6 +198,26 @@ so the exit check alone cannot establish complete task delivery.
 The 30-second readiness target remains open. All ten upstream tests
 then passed offline using cached Python and Node dependencies. The
 post-suite PSS sample was 15,731,466 KiB across 143 processes.
+
+## Full-profile taskworker comparison
+
+The [five pairs](../reference/workers-amd64.json) ran after the offline
+suite, on the same x86_64 guest with all 53 services. The broker kept
+its 1 GiB heap. The other 52 container IDs remained unchanged and the
+ending restart counters were all zero. This measures recently started
+workers on an otherwise idle stack. The host was busy.
+
+| Median over five trials | Four children | One child |
+|---|---:|---:|
+| Taskworker processes | 8 | 5 |
+| Taskworker PSS (KiB) | 1,630,489 | 800,579 |
+| Whole stack PSS (KiB) | 15,551,260 | 14,723,642 |
+
+Taskworker PSS fell by 50.8–51.1% within pairs. The corresponding
+whole-stack medians were 14.83 and 14.04 GiB. The smaller setting
+passed the ten upstream tests and preserved four more SDK events,
+grouping and release queries across restart. The smaller setting remains
+opt-in pending sustained load, queue delay and backlog recovery tests.
 
 ## Isolated Kafka comparison
 
