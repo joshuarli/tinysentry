@@ -29,8 +29,47 @@ proc record_observation(key: Str, identity: Str) {
   print "observer retrieved the synthetic benchmark event"
 }
 
+proc live(key: Str, origin: Str) {
+  let destination = p".work/tmp/live-destination.json"
+  let result = p".work/tmp/live-result.json"
+  if args == ["live-destination"] {
+    destination.write_atomic(json.encode({identity: origin, key: key})?)
+    run chmod 600 $destination
+    return
+  }
+  if args == ["live-check"] {
+    let data = json.decode(result.read_text()?)?.require(Record)?
+    guard json.get(data, ["observer"], null).require(Str)? == origin and
+          json.get(data, ["candidate"], null).require(Str)? != origin else { fail "wrong observer" }
+    verify(data, "test_live_probe")
+    return
+  }
+  if result.exists() { result.remove() }
+  let target = json.decode(destination.read_text()?)?
+  let identity = json.get(target, ["identity"], null).require(Str)?
+  let public_key = json.get(target, ["key"], null).require(Str)?
+  guard rx"^[0-9a-f]{64}$".matches(identity) and identity != origin and public_key != key and
+        rx"^[a-f0-9]{32}$".matches(public_key) else { fail "requires a separate observer project" }
+  let revision = e"TINYSENTRY_REVISION"?
+  guard rx"^[0-9a-f]{40}$".matches(revision) else { fail "expected full candidate revision" }
+  let gateway = (run.text docker --host unix:///var/run/docker.sock inspect --format "{{range .NetworkSettings.Networks}}{{.Gateway}}{{end}}" tinysentry-web-1).trim()
+  guard rx"^172\.(1[6-9]|2[0-9]|3[01])\.[0-9]{1,3}\.1$".matches(gateway) else { fail "requires the isolated Compose bridge" }
+  guard traffic.sample()?.services.len() == 23 else { fail "requires compact candidate" }
+  let tags = {revision: revision, trial: (run.text openssl rand -hex 16).trim(), runtime: "compact",
+              scenario: "django-orm", configuration: hash.digest_file(p"oci/compact.yaml", "sha256")?.hex()}
+  let request = json.encode({dsn: f"http://{public_key}@{gateway}:19000/1", tags: tags})?
+  let script = p"tests/fixtures/live_observer.py".read_text()?
+  let out = fs.temp_sibling(result)?
+  defer out.remove()
+  let argv = ["docker", "--host", "unix:///var/run/docker.sock", "exec", "-i", "tinysentry-web-1", "python", "-B", "-c", script]
+  let command = process.command_argv("docker", argv, stdin: bytes.from_text(request), stdout: out, timeout: 120s, accept: [0])
+  let _ = process.run(command)?
+  let probe = json.decode(out.read_text()?.trim().lines()[-1])?.require(Record)?
+  result.write_atomic(json.encode({observer: identity, candidate: origin, probe: probe})?)
+}
+
 proc main() {
-  guard args.len() == 1 and args[0] in ["traffic", "observe", "sustain"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
+  guard args.len() == 1 and args[0] in ["traffic", "observe", "sustain", "live-destination", "live-probe", "live-check"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
     fail "requires a disposable full guest and TINYSENTRY_DISPOSABLE=1"
   }
   let binding = run.text docker --host unix:///var/run/docker.sock port tinysentry-nginx-1 80/tcp
@@ -40,6 +79,10 @@ proc main() {
   let query = "SELECT public_key FROM sentry_projectkey WHERE project_id = 1"
   let key = (run.text docker --host unix:///var/run/docker.sock exec tinysentry-postgres-1 psql -XAt -U postgres -d postgres -c $query).trim()
   guard rx"^[0-9a-f]{32}$".matches(key) else { fail "expected a single local project key" }
+  if args[0].starts_with("live-") {
+    live(key, origin)
+    return
+  }
   if args == ["observe"] {
     record_observation(key, origin)
     return

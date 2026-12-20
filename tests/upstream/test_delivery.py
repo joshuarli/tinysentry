@@ -1,6 +1,7 @@
 """Check the application's response to a completed synthetic trial."""
 
 import json
+import re
 import time
 from concurrent.futures import ThreadPoolExecutor
 from itertools import batched
@@ -110,3 +111,45 @@ def test_observer(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     assert event["eventID"] == event_id
     for field, value in expected.items():
         assert event["context"][field] == value
+
+
+def test_live_probe(client_login: tuple[httpx.Client, httpx.Response]) -> None:
+    client, _ = client_login
+    probe = json.loads(Path(".work/tmp/expected.json").read_text())["probe"]
+    trace = probe["trace"]
+    event_id = probe["error"]
+    profiler, chunk = probe["profiler"], probe["chunk"]
+    for identifier in (trace, event_id, profiler, chunk):
+        assert re.fullmatch("[0-9a-f]{32}", identifier)
+    event = poll_for_response(
+        f"{API}/projects/sentry/internal/events/{event_id}/", client
+    ).json()
+    assert event["eventID"] == event_id
+    assert event["metadata"]["value"] == "synthetic observer probe"
+    assert event["contexts"]["trace"]["trace_id"] == trace
+    tags = {tag["key"]: tag["value"] for tag in event["tags"]}
+    assert set(probe["tags"]) == {"revision", "trial", "runtime", "scenario", "configuration"}
+    assert probe["tags"]["runtime"] == "compact"
+    assert probe["tags"]["scenario"] == "django-orm"
+    for name, size in (("trial", 32), ("revision", 40), ("configuration", 64)):
+        assert re.fullmatch(rf"[a-f0-9]{{{size}}}", probe["tags"][name])
+    assert probe["tags"].items() <= tags.items()
+    lookup, queries = probe["spans"]
+    assert lookup != queries
+    expected = {(lookup, "internal project lookup"), (queries, "database round trips")}
+    poll_for_response(
+        f"{API}/organizations/sentry/events/?project=1&statsPeriod=1h&query=trace%3A{trace}"
+        "&dataset=spans&field=id&field=trace&field=span.description&field=span.duration",
+        client,
+        lambda body: expected <= {
+            (row["id"], row["span.description"])
+            for row in json.loads(body)["data"]
+            if row["trace"] == trace and row["span.duration"] > 0
+        },
+    )
+    profile = poll_for_response(
+        f"{API}/projects/sentry/internal/profiling/raw_chunks/{profiler}/{chunk}/", client
+    ).json()
+    assert profile["chunk_id"] == chunk
+    assert profile["profiler_id"] == profiler
+    assert profile["profile"]["samples"]

@@ -161,6 +161,37 @@ stops can leave data in flight and do not produce a passing report.
 The sender shares the guest's CPU and memory budget. Keep this result
 separate from any future experiment with an isolated generator.
 
+## Live candidate probe
+
+Use two independently initialized, isolated installations. Export
+`TINYSENTRY_DISPOSABLE=1` in each. Keep all descriptors private. Establish
+a temporary tunnel from the candidate web container's private Docker
+gateway on port 19000 to the observer's loopback nginx port 9000. Bind
+only to that bridge in the disposable VM. Keep public ingress closed and
+do not connect the observer back to the candidate.
+
+1. Run `make live-destination` on the observer. Transfer
+   `.work/tmp/live-destination.json` privately to the same candidate path.
+2. On the compact candidate run
+   `TINYSENTRY_REVISION=$(git rev-parse HEAD) make live-probe` from the
+   clean source checkout. A staged guest without Git needs the full
+   source revision supplied by the caller.
+3. Transfer `.work/tmp/live-result.json` back to the observer at the same
+   path. Run `make live-check`. Close the tunnel and discard both private
+   handoffs after verification.
+
+The one-shot Django process in the running web image uses an explicit
+observer DSN. It exports at most one error, span batch and profile chunk.
+No test application runs during envelope replay. The observer checks the
+error's trace ID, trial, revision, compact overlay digest, profile name
+and scenario, both database spans with positive durations and a nonempty
+profile by profiler and chunk IDs. The profile includes a synthetic 200 ms
+sampling window. This measures real ORM and PostgreSQL operations in the
+probe only. It leaves long-running workers and their DSNs unchanged.
+Same-instance routing was rejected. The separate standard observer
+verified the compact probe twice. Keep this outside timed replay until
+paired instrumentation overhead is measured.
+
 ## Observe a completed trial
 
 Copy the candidate's private `.work/tmp/traffic.json` to
@@ -249,7 +280,7 @@ then passed a mixed smoke run at 1/s for twelve seconds. A separate
 observer retrieved the compact summary. An attempt to observe a local
 report on its originating installation was rejected.
 
-The observer check covers a single post-run event. The internal SDK
+The original summary check covers a single post-run event. The internal SDK
 still logged 403 responses during the application tests. The web
 container logged Django CSRF rejections for `/api/1/envelope/` while
 the nginx listener returned 200 for replay. The internal project DSN

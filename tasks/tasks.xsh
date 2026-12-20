@@ -29,6 +29,11 @@ let image_steps = [task_runner.Step(
   action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/images.xsh", action])
 ) for action in ["pack", "load", "pack-upstream", "load-upstream"]]
 
+let observer_steps = [task_runner.Step(
+  name: action, needs: [], resources: ["docker"], effects: [.Network, .Write],
+  action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/benchmark.xsh", action])
+) for action in ["live-destination", "live-probe", "live-check"]]
+
 let concurrency_steps = [task_runner.Step(
   name: "full-" + mode, needs: [], resources: ["docker"], effects: [.Write],
   action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/concurrency.xsh", mode])
@@ -39,6 +44,7 @@ let catalog = task_runner.Catalog(
     @runtime_steps,
     @image_steps,
     @concurrency_steps,
+    @observer_steps,
     task_runner.Step(name: "capture-traffic", needs: [], resources: [], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/capture.xsh"])),
     task_runner.Step(name: "traffic", needs: [], resources: ["docker"], effects: [.Network, .Write],
@@ -110,6 +116,9 @@ let catalog = task_runner.Catalog(
     task_runner.Task(name: "traffic", summary: "measure and reconcile captured traffic", targets: ["traffic"]),
     task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at 10 or 100 envelopes per second", targets: ["sustain"]),
     task_runner.Task(name: "observe", summary: "verify a trial summary on a separate observer", targets: ["observe"]),
+    task_runner.Task(name: "live-destination", summary: "prepare a private observer project descriptor", targets: ["live-destination"]),
+    task_runner.Task(name: "live-probe", summary: "trace one Django operation to the isolated observer", targets: ["live-probe"]),
+    task_runner.Task(name: "live-check", summary: "verify the probe error, spans and profile", targets: ["live-check"]),
     task_runner.Task(name: "standard-population", summary: "exercise real SDK behavior on standard", targets: ["standard-population"]),
     task_runner.Task(name: "compact-population", summary: "exercise real SDK behavior on compact", targets: ["compact-population"]),
     task_runner.Task(name: "compare-population", summary: "compare standard and compact observations", targets: ["compare-population"]),

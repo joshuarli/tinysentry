@@ -1,5 +1,6 @@
 RUNTIME_TASKS = editable-test full-pack-upstream full-load-upstream prefork-up prefork-test compact-up compact-stop compact-test compact-guest compact-prime compact-first compact-mixed compact-parity snuba-prepare full-inline full-standard full-backlog full-guest full-pack full-load kafka-test worker-test full-init full-seed full-restore full-test errors-init up stop status qualify reference-up reference-stop reference-qualify envelopes
 RUNTIME_TASKS += compact-population standard-population compare-population traffic sustain observe capture-traffic
+RUNTIME_TASKS += live-destination live-probe live-check
 .PHONY: dev-trace $(RUNTIME_TASKS) test lint reference reference-check clean help
 
 # The lint/test closure is the task graph in tasks/tasks.xsh, run by the pinned
