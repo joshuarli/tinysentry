@@ -2,7 +2,7 @@
 
 A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
-Status: planned, 2026-12-19. No performance targets or compatibility claims have been validated yet.
+Status: P0 reference qualification in progress, 2026-12-19. Pinned baseline, service graph and license inventory are committed in `reference/`; measurements and fixtures are not yet collected, and no performance targets or compatibility claims have been validated yet.
 
 ## Mission
 
@@ -89,13 +89,13 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 
 ### P0 — Reference qualification
 
-- [ ] Establish fleet-compliant XSH/buildlib bootstrap, task graph, test gates and repository conventions; record any upstream blockers.
-- [ ] Pin the full self-hosted parity matrix and license/source inventory; explicitly exclude closed-source components.
+- [x] Establish fleet-compliant XSH/buildlib bootstrap, task graph, test gates and repository conventions; record any upstream blockers. — `bootstrap/buildlib-tasks` + `tasks/tasks.xsh`, `make test`/`lint`/`reference*`; upstream blockers in `reference/pins.json` and [docs/p0-reference.md](docs/p0-reference.md).
+- [x] Pin the full self-hosted parity matrix and license/source inventory; explicitly exclude closed-source components. — `reference/pins.json`, `reference/licenses.json` (31 components: 10 verified, 20 review-pending, 1 blocked-unpinned); Seer, private configs and SaaS-only features excluded.
 
-- [ ] Pin upstream release and devservices revisions; inventory resolved services, processes, images, volumes, topics, tasks, migrations, hard dependencies and feature gates.
-- [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation.
+- [x] Pin upstream release and devservices revisions; inventory resolved services, processes, images, volumes, topics, tasks, migrations, hard dependencies and feature gates. — self-hosted `26.12.1` (`30b769c5…`), devservices `1.6.1` (`c7a55c15…`); 53 feature-complete / 28 errors-only services, 18 images, 16 volumes, 1 network, 1 exposed port in `reference/inventory.json` (generated from `reference/compose/*.json` and `reference/upstream-facts.json` by `scripts/reference/inventory.xsh`).
+- [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation. — blocked: no authorized Linux host with a Docker daemon; `measurements.status: "not-collected"` in the inventory, no invented numbers.
 - [ ] Build deterministic SDK/API/CLI fixtures and record observable outputs, including asynchronous ingestion and post-processing, issue grouping, queries, task/alert behavior, migrations and relevant test suites.
-- [ ] Benchmark cold acquisition separately from cached startup, restart and steady-state operation; report repeated trials, p50/p95, resource limits and failure counts.
+- [ ] Benchmark cold acquisition separately from cached startup, restart and steady-state operation; report repeated trials, p50/p95, resource limits and failure counts. — blocked with the measurement item above.
 - Exit: pinned reproducible baseline, service graph and compatibility test harness; clear blockers, no invented measurements.
 
 ### P1 — Minimal real distribution
