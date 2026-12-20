@@ -56,3 +56,21 @@ test unknown_snuba_services_fail_closed {
   let changed = services.set("snuba-replacer", {command: ["new-command", "--health-check-file", "/tmp/health.txt"]})
   assert consumers.snuba({services: changed}) is Err(_)
 }
+
+test bounded_child_recovery {
+  if (run.text uname -s).trim() == "Linux" {
+    let root = p".".resolve()?
+    for policy in ["off", "once"] {
+      let result = env ({TINYSENTRY_CHILD_RECOVERY: policy, PYTHONPATH: f"{root}"}) {
+        run.capture --text --timeout=10s python3 -B -S tests/fixtures/consumer_exit.py
+      }?
+      assert !result.status.ok and "exited unexpectedly" in result.stderr
+      let lines = result.stdout.lines()
+      let waiting = [line for line in lines if "-waiting pid=" in line]
+      let attempts = [line for line in lines if line.starts_with("started ") and "-fault pid=" in line]
+      assert waiting.len() == 1
+      let expected = if policy == "once" { 2 } else { 1 }
+      assert attempts.len() == expected
+    }
+  }
+}

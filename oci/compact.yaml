@@ -1,4 +1,7 @@
 services:
+  events-consumer:
+    environment:
+      TINYSENTRY_CHILD_RECOVERY: "${TINYSENTRY_CHILD_RECOVERY:-off}"
   taskworker:
     depends_on:
       taskbroker:
@@ -10,6 +13,7 @@ services:
       tinysentry.snuba: "shared"
     command: ["python3", "/opt/group.py"]
     environment:
+      TINYSENTRY_CHILD_RECOVERY: "${TINYSENTRY_CHILD_RECOVERY:-off}"
       MALLOC_CONF: "narenas:2,dirty_decay_ms:100,muzzy_decay_ms:100"
     tmpfs: ["/tmp:mode=1777"]
     volumes:

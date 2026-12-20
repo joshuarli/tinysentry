@@ -28,34 +28,60 @@ def read_commands(count: int) -> dict[str, list[str]]:
     return commands
 
 
-def fork_worker(commands: dict[str, list[str]]) -> list[str]:
-    gc.collect()
-    gc.freeze()
+def check_parent() -> None:
     if len(os.listdir("/proc/self/task")) != 1:
         raise RuntimeError("threads active before fork")
     for fd in Path("/proc/self/fd").iterdir():
         if int(fd.name) > 2 and fd.is_socket():
             raise RuntimeError("socket open before fork")
 
+
+def fork_worker(commands: dict[str, list[str]]) -> list[str]:
+    gc.collect()
+    gc.freeze()
+    recovery = os.environ.pop("TINYSENTRY_CHILD_RECOVERY", "off")
+    if recovery not in ("off", "once"):
+        raise ValueError("expected off or once for child recovery")
+    replaced: set[str] = set()
     children: dict[int, str] = {}
     stops = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP, signal.SIGQUIT}
     signals = stops | {signal.SIGCHLD}
     mask = signal.pthread_sigmask(signal.SIG_BLOCK, signals)
     try:
-        for name, args in commands.items():
-            if stops.intersection(signal.sigpending()):
+        pending = list(reversed(commands))
+        while True:
+            while pending and not stops.intersection(signal.sigpending()):
+                name = pending.pop()
+                Path(f"/tmp/{name}.health").unlink(missing_ok=True)
+                check_parent()
+                pid = os.fork()
+                if not pid:
+                    children.clear()
+                    if recovery == "once":
+                        os.setpgid(0, 0)
+                    signal.pthread_sigmask(signal.SIG_SETMASK, mask)
+                    return commands[name]
+                children[pid] = name
+                print(f"started {name} pid={pid}", flush=True)
+            reason = signal.sigwait(signals)
+            if reason in stops:
                 break
-            pid = os.fork()
-            if not pid:
-                children.clear()
-                signal.pthread_sigmask(signal.SIG_SETMASK, mask)
-                return args
-            children[pid] = name
-            print(f"started {name} pid={pid}", flush=True)
-        while (reason := signal.sigwait(signals)) == signal.SIGCHLD:
-            pid, status = os.waitpid(-1, os.WNOHANG)
-            if pid in children:
-                raise RuntimeError(f"{children.pop(pid)} exited unexpectedly ({status})")
+            while children:
+                pid, status = os.waitpid(-1, os.WNOHANG)
+                if not pid:
+                    break
+                name = children.pop(pid)
+                if recovery == "off" or name in replaced:
+                    raise RuntimeError(f"{name} exited unexpectedly ({status})")
+                try:
+                    os.killpg(pid, 0)
+                except ProcessLookupError:
+                    pass
+                else:
+                    raise RuntimeError(f"{name} left a live process group")
+                print(f"replacing {name} pid={pid} status={status}", flush=True)
+                replaced.add(name)
+                pending.append(name)
         print(f"stopping consumers on {reason.name}", file=sys.stderr)
     finally:
         for pid in children:
