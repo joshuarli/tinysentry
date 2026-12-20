@@ -1,6 +1,17 @@
 # TinySentry
 
-A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
+TinySentry explores how to run the self-hosted Sentry stack on a single machine for low-volume workloads and disposable development environments.
+
+> [!WARNING]
+> **Strictly experimental. Do not use in production.** Run TinySentry only in an isolated, disposable environment with synthetic data. Resets can destroy data, and restored snapshots can reuse credentials and instance identities.
+
+**Personal project.** I work at Sentry. I maintain TinySentry in my personal capacity and speak only for myself. TinySentry is unofficial. My employment does not imply that Sentry sponsors, endorses, or supports this project. Nothing here represents a commitment by Sentry. All trademarks belong to their respective owners.
+
+**No warranty or support.** TinySentry and its documentation are provided **as is**, without warranties or conditions of any kind, express or implied, to the fullest extent permitted by law. No maintenance, security updates, or support are promised. You assume the risks of using or redistributing TinySentry.
+
+**Limitation of liability.** To the fullest extent permitted by law, neither the author nor any contributor is liable for any damages arising from the use of, or inability to use, TinySentry, including data loss, credential exposure, service interruptions, or financial losses. Sections 7–9 of the [Apache License 2.0](LICENSE) govern these terms for TinySentry's independently authored tooling. Third-party components retain their own licenses.
+
+## Current results
 
 See the [architecture scorecard, behavioral matrix and release gates](docs/compatibility.md). The [checkout CLI](docs/full.md#compact-lifecycle) selects standard or compact execution on a dedicated guest. [Prepared reset](docs/full.md#prepared-guest-reset) reached a median of 21.02 seconds through SDK issue verification across five resets of the same instance. Two exceeded 30 seconds.
 
