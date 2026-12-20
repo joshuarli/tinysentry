@@ -1,4 +1,5 @@
 use parity
+use seed
 
 const BASE = "http://127.0.0.1:9000"
 const PROJECT = "projects/sentry/internal"
@@ -8,13 +9,16 @@ proc compose(candidate: Bool) -> Result[List[Str], Error] {
   let root = if candidate { ".work/tmp/tinysentry" } else { ".work/tmp/self-hosted" }
   let project = if candidate { "tinysentry" } else { "sentry-self-hosted" }
   let settings = fp"{root}/.env.custom".read_text()?
-  let full = !candidate and settings == SETTINGS.replace("errors-only", with: "feature-complete")
+  let full = settings == SETTINGS.replace("errors-only", with: "feature-complete")
   guard full or settings == SETTINGS else { fail "unexpected profile or bind address" }
   let expected = if full { 53 } else { 28 }
-  let overlay = if candidate { ["-f", "oci/errors.json"] } else { [] }
+  let overlay = if !candidate { [] } else if full { ["-f", "oci/errors.json", "-f", "oci/full.json"] } else { ["-f", "oci/errors.json"] }
+  let kafka = env.get_or("TINYSENTRY_KAFKA", "default")?
+  guard kafka == "default" or (candidate and kafka == "small") else { fail "unexpected Kafka configuration" }
+  let experiment = if kafka == "small" { ["-f", "oci/kafka.json"] } else { [] }
   let argv = ["--host", "unix:///var/run/docker.sock", "compose", "-p", project, "--project-directory", root,
               "--env-file", f"{root}/.env", "--env-file", f"{root}/.env.custom",
-              "-f", f"{root}/docker-compose.yml", @overlay]
+              "-f", f"{root}/docker-compose.yml", @overlay, @experiment]
   let resolved = run.text docker @argv config --format json
   let spec = json.decode(resolved)?
   let services = json.get(spec, ["services"], {}).require(Map[Any])?
@@ -28,7 +32,8 @@ proc compose(candidate: Bool) -> Result[List[Str], Error] {
   }
   if candidate {
     let volumes = json.get(spec, ["volumes"], {}).require(Map[Any])?
-    guard volumes.len() == 15 else { fail "incomplete candidate volume set" }
+    let expected_volumes = if full { 16 } else { 15 }
+    guard volumes.len() == expected_volumes else { fail "incomplete candidate volume set" }
     for {key, value} in volumes {
       guard json.get(value, ["name"], "").require(Str)? == f"tinysentry_{key}" else {
         fail f"unexpected volume mapping for {key}"
@@ -186,7 +191,8 @@ proc qualify(dc: List[Str], candidate: Bool) {
   if candidate {
     let rows = run.text docker @dc ps --all --format "{{.Service}} {{.State}} {{.ExitCode}}"
     let statuses = rows.trim().lines()
-    guard statuses.len() == 28 else { fail "expected 28 stopped services" }
+    let expected = if "oci/full.json" in dc { 53 } else { 28 }
+    guard statuses.len() == expected else { fail f"expected {expected} stopped services" }
     for line in statuses {
       guard parity.stopped(line) else { fail f"unexpected service exit: {line}" }
     }
@@ -196,23 +202,31 @@ proc qualify(dc: List[Str], candidate: Bool) {
   print "all four events and three issues persisted"
 }
 
-proc acquire() {
+proc acquire(settings: Str, offline: Bool) {
   p".work/tmp".mkdir()
   guard !p".work/tmp/tinysentry".exists() else { fail "candidate already exists, refusing to initialize over it" }
   let pins = json.decode(p"reference/pins.json".read_text()?)?
   let commit = json.get(pins, ["upstream", "self-hosted", "commit"], "").require(Str)?
   let plugin = json.get(pins, ["third_party_sources", "sentry-nodestore-s3", "observed_commit"], "").require(Str)?
-  let archive = fs.temp_sibling(p".work/tmp/source.tar.gz")?
-  defer archive.remove()
-  let url = f"https://codeload.github.com/getsentry/self-hosted/tar.gz/{commit}"
-  run curl -q --proto "=https" --max-time 120 -fsS -o $archive $url
-  guard hash.digest_file(archive, "sha256")?.hex() == "8ee947969b610b58985095e3058fb48b3af22c2fd142dc12638280c40235073c" else {
-    fail "unexpected self-hosted source archive"
+  let archive = fp".work/tmp/{commit}.tar.gz"
+  let digest = "8ee947969b610b58985095e3058fb48b3af22c2fd142dc12638280c40235073c"
+  if !archive.exists() {
+    guard !offline else { fail "missing cached source archive" }
+    let partial = fs.temp_sibling(archive)?
+    let url = f"https://codeload.github.com/getsentry/self-hosted/tar.gz/{commit}"
+    run curl -q --proto "=https" --max-time 120 -fsS -o $partial $url
+    guard hash.digest_file(partial, "sha256")?.hex() == digest else {
+      partial.remove()
+      fail "unexpected self-hosted source archive"
+    }
+    partial.rename(to: archive)
+  } else if hash.digest_file(archive, "sha256")?.hex() != digest {
+    fail "unexpected cached self-hosted source archive"
   }
   let root = p".work/tmp/tinysentry"
   run mkdir -m 700 $root
   run tar -xzf $archive --strip-components=1 -C $root
-  fp"{root}/.env.custom".write(SETTINGS)
+  fp"{root}/.env.custom".write(settings)
   let recipe = fp"{root}/sentry/Dockerfile"
   let source = recipe.read_text()?
   let zip = f"{plugin}.zip#sha256=0d5d1a6f5b4e0d370214a23ccca87a9d2b0d88215b2abaaec47184513cc9dca2"
@@ -220,7 +234,7 @@ proc acquire() {
   recipe.write(source.replace("archive/main.zip", with: "archive/" + zip))
 }
 
-proc initialize(dc: List[Str]) {
+proc initialize(dc: List[Str], profile: Str, action: Str) {
   let volumes = run.text docker --host "unix:///var/run/docker.sock" volume ls -q --filter "name=^tinysentry_"
   guard volumes.trim().is_empty() else { fail "initialization requires empty tinysentry volumes" }
   let images = run.text docker @dc config --images
@@ -229,11 +243,16 @@ proc initialize(dc: List[Str]) {
     guard "@sha256:" in image else { fail "unpinned image" }
     let cached = run.capture --text docker --host "unix:///var/run/docker.sock" image inspect --format "{{.Id}}" $image
     if !cached.status.ok {
+      guard action != "restore" else { fail f"missing cached image {image}" }
       run docker --host "unix:///var/run/docker.sock" pull $image
     }
   }
-  run docker @dc build web clickhouse
-  run docker @dc build sentry-cleanup
+  if action == "restore" {
+    seed.check()
+  } else {
+    run docker @dc build web clickhouse
+    run docker @dc build sentry-cleanup
+  }
   let root = p".work/tmp/tinysentry"
   for name in ["sentry/sentry.conf", "relay/config", "symbolicator/config"] {
     let suffix = if name == "sentry/sentry.conf" { "py" } else { "yml" }
@@ -251,15 +270,22 @@ proc initialize(dc: List[Str]) {
   run docker @dc up --wait --wait-timeout 180 --pull never --no-build seaweedfs postgres pgbouncer
   run docker @dc exec -T seaweedfs mkdir -p /data/idx
   input(["docker", @dc, "exec", "-T", "seaweedfs", "weed", "shell"], "s3.bucket.create -name=nodestore\n")
+  if profile == "feature-complete" {
+    input(["docker", @dc, "exec", "-T", "seaweedfs", "weed", "shell"], "s3.bucket.create -name=profiles\n")
+  }
   run docker @dc run --rm --pull never -T snuba-api bootstrap --force
+  if action in ["seed", "restore"] {
+    seed.restore(dc, action == "seed")
+  }
   run docker @dc run --rm --pull never -T web upgrade --noinput --create-kafka-topics
-  fp"{root}/.initialized".write_atomic("errors-only\n")
+  fp"{root}/.initialized".write_atomic(profile + "\n")
 }
 
 proc main() {
-  if args == ["errors", "init"] {
-    acquire()
-    initialize(compose(true)?)
+  if args == ["errors", "init"] or (args.len() == 2 and args[0] == "full" and args[1] in ["init", "seed", "restore"]) {
+    let profile = if args[0] == "full" { "feature-complete" } else { "errors-only" }
+    acquire(SETTINGS.replace("errors-only", with: profile), args[1] == "restore")
+    initialize(compose(true)?, profile, args[1])
     return
   }
   guard args.len() == 2 and args[0] in ["reference", "errors"] else {
@@ -268,9 +294,12 @@ proc main() {
   let candidate = args[0] == "errors"
   if candidate and args[1] in ["up", "qualify"] {
     let marker = p".work/tmp/tinysentry/.initialized"
-    guard marker.exists() and marker.read_text()? == "errors-only\n" else {
+    guard marker.exists() else {
       fail "incomplete initialization, see docs/errors.md before retrying"
     }
+    let settings = p".work/tmp/tinysentry/.env.custom".read_text()?
+    let profile = if settings == SETTINGS { "errors-only" } else { "feature-complete" }
+    guard marker.read_text()? == profile + "\n" else { fail "profile does not match initialization" }
   }
   let dc = compose(candidate)?
   match args[1] {

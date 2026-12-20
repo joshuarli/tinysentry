@@ -1,4 +1,4 @@
-RUNTIME_TASKS = errors-init up stop status qualify reference-up reference-stop reference-qualify envelopes
+RUNTIME_TASKS = full-init full-seed full-restore full-test errors-init up stop status qualify reference-up reference-stop reference-qualify envelopes
 .PHONY: $(RUNTIME_TASKS) test lint reference reference-check clean help
 
 # The lint/test closure is the task graph in tasks/tasks.xsh, run by the pinned

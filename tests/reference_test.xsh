@@ -242,3 +242,64 @@ test errors_overlay_pins_images_and_isolates_external_storage {
     }
   }
 }
+
+test full_overlay_extends_the_locked_errors_profile {
+  let original = json_map(load_json(p"reference/compose/feature-complete.json")?, "services")?
+  let base = json_map(load_json(p"oci/errors.json")?, "services")?
+  let extra = json_map(load_json(p"oci/full.json")?, "services")?
+  assert extra.keys().len() == 25
+  assert set.from([@base.keys(), @extra.keys()]) == set.from(original.keys())
+  for name in extra.keys() {
+    assert name not in base.keys()
+    let source = json_str(json_map(original, name)?, "image")?
+    let service = json_map(extra, name)?
+    let image = json_str(service, "image")?
+    assert json_str(json_map(service, "logging")?, "driver")? == "local"
+    if source == "sentry-self-hosted-local" {
+      assert image == json_str(json_map(base, "web")?, "image")?
+    } else {
+      assert image.split("@")[0] == source.split(":")[0]
+      assert rx"@sha256:[0-9a-f]{64}$".matches(image)
+    }
+  }
+}
+
+test full_attribution_matches_services_and_totals {
+  let original = json_map(load_json(p"reference/compose/feature-complete.json")?, "services")?
+  let data = json_map(load_json(p"reference/qualification.json")?, "candidate_full")?
+  let summary = json_map(data, "attribution")?
+  let rows = p"reference/full-services.jsonl".read_lines()?
+  let pss = json.get(summary, ["pss_kib"], []).require(List[Int])?
+  let memory = json.get(summary, ["cgroup_bytes"], []).require(List[Int])?
+  assert rows.len() == 53
+  var cpu = 0
+  var first = 0
+  var last = 0
+  var first_bytes = 0
+  var last_bytes = 0
+  let names = collect {
+    for line in rows {
+      let row = json.decode(line)?.require(Record)?
+      let pair = json.get(row, ["pss_kib"], []).require(List[Int])?
+      let bytes_used = json.get(row, ["cgroup_bytes"], []).require(List[Int])?
+      assert pair.len() == 2 and bytes_used.len() == 2
+      first += pair[0]
+      last += pair[1]
+      first_bytes += bytes_used[0]
+      last_bytes += bytes_used[1]
+      let elapsed = json.get(row, ["cpu_usec"], -1).require(Int)?
+      assert elapsed >= 0
+      cpu += elapsed
+      var program_pss = 0
+      for program in json_list(row, "programs")? {
+        program_pss += json.get(program, ["pss_kib"], -1).require(Int)?
+      }
+      assert program_pss == pair[1]
+      yield json_str(row, "service")?
+    }
+  }
+  assert set.from(names) == set.from(original.keys())
+  assert [first, last] == pss
+  assert [first_bytes, last_bytes] == memory
+  assert cpu == json.get(summary, ["cpu_usec"], -1).require(Int)?
+}

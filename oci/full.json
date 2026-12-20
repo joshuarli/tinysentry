@@ -1,0 +1,154 @@
+{
+  "services": {
+    "ingest-feedback-events": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "ingest-monitors": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "ingest-occurrences": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "launchpad-taskworker": {
+      "image": "ghcr.io/getsentry/launchpad@sha256:bbaf104598d146dbac9808a7c0028fa395c5d92430eb2504798448d75aa1fd2c",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "metrics-consumer": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "monitors-clock-tasks": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "monitors-clock-tick": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "post-process-forwarder-issue-platform": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "post-process-forwarder-transactions": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "process-spans": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-eap-items-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-issue-occurrence-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-metrics-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-outcomes-accepted-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-profiling-functions-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-profiling-profile-chunks-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-profiling-profiles-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-replays-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-subscription-consumer-metrics": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-subscription-consumer-transactions": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-transactions-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "transactions-consumer": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "uptime-checker": {
+      "image": "ghcr.io/getsentry/uptime-checker@sha256:201c268729e4d1d129ad1a3faca7fab184dd3b3ba0b8476a72c28ca9f8e4d7cd",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "uptime-results": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "vroom": {
+      "image": "ghcr.io/getsentry/vroom@sha256:bcedb4a5c9c920ad4c3ca77d45192b484a7441c841e4381bd321779de98795a5",
+      "logging": {
+        "driver": "local"
+      }
+    }
+  }
+}

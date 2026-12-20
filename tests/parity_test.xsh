@@ -13,13 +13,13 @@ test recorded_issues_survive_restart {
   let pins = json.decode(p"reference/pins.json".read_text()?)?
   let revision = json.get(pins, ["upstream", "self-hosted", "commit"], "").require(Str)?
   assert json.get(evidence, ["self_hosted"], "").require(Str)? == revision
-  for profile in ["reference_errors", "reference_errors_after_full", "candidate_errors", "candidate_offline", "candidate_fresh"] {
+  for profile in ["reference_errors", "reference_errors_after_full", "candidate_errors", "candidate_offline", "candidate_fresh", "candidate_full"] {
     let before = json.get(evidence, [profile, "before_restart"], []).require(List[Str])?
     let after = json.get(evidence, [profile, "after_restart"], []).require(List[Str])?
     assert parity.grouped(before)
     assert before == after
   }
-  for profile in ["reference_errors_after_full", "candidate_fresh"] {
+  for profile in ["reference_errors_after_full", "candidate_fresh", "candidate_full"] {
     assert json.get(evidence, [profile, "release"], "").require(Str)? == "tinysentry@1.0.0"
     assert json.get(evidence, [profile, "release_search_count"], []).require(List[Int])? == [3, 3]
     assert json.get(evidence, [profile, "control_search_count"], []).require(List[Int])? == [0, 0]
@@ -45,4 +45,38 @@ test shutdown_rejects_forced_or_incomplete_stops {
   assert !parity.stopped("symbolicator exited 137")
   assert !parity.stopped("web running 0")
   assert !parity.stopped("postgres exited 1")
+}
+
+test profile_changes_require_fresh_initialization { |ctx|
+  let root = test.temp_dir(ctx, name: "mismatch")?
+  let launcher = p"scripts/xsh/run".resolve()?
+  let script = p"scripts/reference/runtime.xsh".resolve()?
+  cd (root) {
+    run mkdir -p .work/tmp/tinysentry
+    p".work/tmp/tinysentry/.initialized".write("errors-only\n")
+    p".work/tmp/tinysentry/.env.custom".write("COMPOSE_PROFILES=feature-complete\nSENTRY_BIND=127.0.0.1:9000\n")
+    let result = run.capture --text sh $launcher $script errors up
+    assert !result.status.ok
+    assert "profile does not match initialization" in result.stderr
+  }?
+}
+
+test restore_rejects_missing_or_corrupt_sources_offline { |ctx|
+  let root = test.temp_dir(ctx, name: "offline")?
+  let launcher = p"scripts/xsh/run".resolve()?
+  let script = p"scripts/reference/runtime.xsh".resolve()?
+  let pins = p"reference/pins.json".read_text()?
+  let revision = json.get(json.decode(pins)?, ["upstream", "self-hosted", "commit"], "").require(Str)?
+  cd (root) {
+    run mkdir reference
+    p"reference/pins.json".write(pins)
+    let missing = run.capture --text sh $launcher $script full restore
+    assert !missing.status.ok
+    assert "missing cached source archive" in missing.stderr
+    fp".work/tmp/{revision}.tar.gz".write("invalid")
+    let damaged = run.capture --text sh $launcher $script full restore
+    assert !damaged.status.ok
+    assert "unexpected cached self-hosted source archive" in damaged.stderr
+    assert !p".work/tmp/tinysentry".exists()?
+  }?
 }

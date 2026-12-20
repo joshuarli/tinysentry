@@ -42,6 +42,19 @@ the Buildlib task catalog in `tasks/tasks.xsh` via `bootstrap/buildlib-tasks`.
 The first run downloads the pinned XSH runtime, xsht and Buildlib module archive and
 needs network access; warm runs are offline.
 
+The [full-profile runbook](docs/full.md) covers `make full-init`,
+`make full-seed`, `make full-restore` and the upstream `make full-test`
+workload. Never publish generated instance configuration or database dumps.
+
+## CI
+
+Verify runs lint, tests and the inventory check. GitHub-hosted Ubuntu is
+the default. For a private push to main, the repository variable
+`TINYSENTRY_VERIFY_RUNNER` can select a dedicated one-job runner by label.
+Set it only when that runner is available and remove it after the run.
+Pull requests and public repositories always use the hosted default.
+Keep runner identities generic and avoid including host details in logs.
+
 ## Rules
 
 - XSH-first: orchestration, generation and checks are XSH run through the

@@ -5,6 +5,9 @@ use task_runner
 let root = process.script_path()?.resolve()?.parent().parent()
 
 let actions = [
+  ["full-seed", "full", "seed"],
+  ["full-restore", "full", "restore"],
+  ["full-init", "full", "init"],
   ["errors-init", "errors", "init"],
   ["up", "errors", "up"],
   ["stop", "errors", "stop"],
@@ -23,6 +26,8 @@ let runtime_tasks = [task_runner.Task(name: row[0], summary: row[1] + " " + row[
 let catalog = task_runner.Catalog(
   steps: [
     @runtime_steps,
+    task_runner.Step(name: "full-test", needs: [], resources: ["docker"], effects: [.Network, .Write],
+                     action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/suite.xsh", "test"])),
     task_runner.Step(name: "envelopes", needs: [], resources: ["receiver"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/envelopes.xsh"])),
     task_runner.Step(name: "xsh-test", needs: [], resources: ["xsh-cache"], effects: [.Write],
@@ -38,6 +43,7 @@ let catalog = task_runner.Catalog(
   ],
   tasks: [
     @runtime_tasks,
+    task_runner.Task(name: "full-test", summary: "run upstream integration tests", targets: ["full-test"]),
     task_runner.Task(name: "envelopes", summary: "check real SDK envelopes locally", targets: ["envelopes"]),
     task_runner.Task(name: "test", summary: "run the XSH test suite", targets: ["xsh-test"]),
     task_runner.Task(name: "lint", summary: "type-check and lint the XSH sources", targets: ["xsh-lint"]),

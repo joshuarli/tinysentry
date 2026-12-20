@@ -21,3 +21,11 @@ run = [
   "pnpm --dir .work/tmp/js install --frozen-lockfile --ignore-scripts",
   'ln -sf "$(command -v node)" .work/tmp/js/node',
 ]
+
+[tasks.full-deps]
+description = "Install the pinned self-hosted integration test dependencies after full-init"
+tools = { uv = "0.13.13", node = "22.22.0", pnpm = "10.34.10" }
+run = [
+  "sh scripts/xsh/run scripts/reference/suite.xsh setup",
+  'ln -sf "$(command -v node)" .work/tmp/pytest-env/bin/node',
+]

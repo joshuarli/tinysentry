@@ -2,7 +2,7 @@
 
 A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
-P0 reference qualification and the first P1 errors-only workload are in progress. On x86_64 Linux, the installer-free candidate ingested real Python and Node errors and preserved all four events and three issues through restart. [Run the experiment](docs/errors.md) or [inspect the evidence and gaps](docs/p0-reference.md#behavioral-coverage-on-26121).
+The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. Behavioral parity, offline full provisioning and resource targets remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
 
 Use `mise run setup` for developer tooling. The core gates are `make test`, `make lint` and `make reference-check`. For SDK checks run `mise run sdk-setup` and `make envelopes` with Sentry CLI installed. The Docker targets require a dedicated disposable Linux VM.
 
@@ -103,6 +103,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 
 ### P1 — Minimal real distribution
 
+- [x] Boot all 53 services through XSH and qualify the initial full-profile API, cache, asset and restart workload. See [results](docs/full.md#qualification-results).
 - [x] Implement the first errors-only OCI overlay and XSH lifecycle using upstream software. The [runbook](docs/errors.md) describes the remaining reproducibility limits.
 - [x] Initialize from zero images and volumes, migrate, query by release, restart and verify persistence. Exercise cached startup with outbound networking disabled in a separate guest run.
 - [ ] Qualify readiness under load, log rotation, in-flight shutdown and diagnostics for interrupted initialization.
@@ -112,6 +113,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 
 ### P2 — Fast state and development loop
 
+- [x] Create and restore a content-addressed PostgreSQL migration dump before default project creation. Verify migration state, reject corrupt inputs and run the integration workload.
 - [ ] Implement immutable runtime and migration-complete seed artifacts with synthetic data only; qualify snapshot/restore/reset under faults.
 - [ ] Separate app source, dependency environment and mutable state; support source overlays, selective rebuilds and migration invalidation.
 - [ ] Prove no network required for cached startup and representative integration tests; exercise missing and corrupt artifact failures.
@@ -184,4 +186,4 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Close the remaining package pin and retention gaps and qualify in-flight shutdown. Measure matched cold, cached and steady-state workloads before changing the service graph. Reuse the same SDK and persistence checks for ctrs and native Linux experiments.
+Repeat the full workload on an isolated host. Verify fresh offline restore with distinct instance keys, then compare Kafka heap and taskworker concurrency independently. Profile shared Python initialization before changing the service graph. Keep full self-hosted parity as the release gate.
