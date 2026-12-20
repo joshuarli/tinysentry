@@ -19,7 +19,7 @@ proc main() {
   guard running.trim().is_empty() else { fail "stop the full instance before changing concurrency" }
   let target = if args == ["compact"] { compact.current } else if args == ["inline"] { inline } else { source }
   if args == ["compact"] {
-    let _ = run.text sqlite3 -init /dev/null -batch -bail -nofollow ":memory:" "CREATE TABLE probe(n INTEGER) STRICT;"
+    run sqlite3 -init /dev/null -batch -bail -nofollow ":memory:" "CREATE TABLE probe(n INTEGER) STRICT;"
   } else if current == compact.current {
     receipts.configure(receipts.database()?, p"patches/taskbroker/remove-receipts.sql")
   }

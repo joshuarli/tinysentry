@@ -18,8 +18,10 @@ DROP TRIGGER IF EXISTS tinysentry_skip_replay;
 
 CREATE TRIGGER tinysentry_record_retirement
 AFTER DELETE ON inflight_taskactivations
-WHEN OLD.status IN ('Processing', 'Complete')
+WHEN OLD.status NOT IN ('Unspecified', 'Pending', 'Claimed', 'Failure', 'Retry', 'Delay')
 BEGIN
+    SELECT CASE WHEN OLD.status NOT IN ('Processing', 'Complete')
+        THEN RAISE(ABORT, 'unexpected Taskbroker retirement status') END;
     INSERT INTO tinysentry_receipts(id, partition, offset, taskname)
     VALUES (OLD.id, OLD.partition, OLD.offset, OLD.taskname);
     DELETE FROM tinysentry_receipts WHERE sequence <= last_insert_rowid() - 65536;

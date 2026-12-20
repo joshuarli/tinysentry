@@ -15,12 +15,22 @@ test retirement_blocks_only_identical_redelivery { |ctx|
   run sqlite3 $db "BEGIN; DELETE FROM inflight_taskactivations;"
   let snapshot = "SELECT count(*) FROM inflight_taskactivations; SELECT count(*) FROM tinysentry_receipts;"
   assert (run.text sqlite3 $db $snapshot).trim() == "1\n0"
-  run sqlite3 $db $done
+  run sqlite3 $db "CREATE TRIGGER inject BEFORE INSERT ON tinysentry_receipts BEGIN SELECT RAISE(ABORT,'injected receipt failure'); END;"
+  let failed = run.capture --text sqlite3 -bail $db $done
+  assert !failed.status.ok and "injected receipt failure" in failed.stderr
+  assert (run.text sqlite3 $db $snapshot).trim() == "1\n0"
+  run sqlite3 $db "DROP TRIGGER inject; UPDATE inflight_taskactivations SET status='Unknown';"
+  let unknown = run.capture --text sqlite3 -bail $db $done
+  assert !unknown.status.ok and "unexpected Taskbroker retirement status" in unknown.stderr
+  run sqlite3 $db "UPDATE inflight_taskactivations SET status='Processing';" $done
   receipts.configure(db, patch)
   let batch = insert + "('b',0,12,'save','Processing')," + first + ",('c',0,13,'save','Pending') ON CONFLICT(id) DO NOTHING;"
   run sqlite3 $db $batch
   assert (run.text sqlite3 $db "SELECT id FROM inflight_taskactivations ORDER BY id; SELECT replays FROM tinysentry_receipts;").trim() == "b\nc\n1"
   run sqlite3 $db "UPDATE inflight_taskactivations SET status='Pending' WHERE id='b'; DELETE FROM inflight_taskactivations;"
+  run sqlite3 $db "INSERT INTO inflight_taskactivations VALUES ('a',0,11,'process','Pending');"
+  assert (run.text sqlite3 $db $snapshot).trim() == "1\n1"
+  run sqlite3 $db $done
   let attempts = insert + "('a',0,14,'save','Processing'),('retry',0,11,'save','Processing');"
   run sqlite3 $db $attempts
   assert (run.text sqlite3 $db $snapshot).trim() == "2\n1"
