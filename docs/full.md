@@ -35,10 +35,17 @@ user feedback, metrics and logs. The checks for nonempty datasets do
 not validate every field. The separate SDK workload verifies event IDs,
 grouping, release search and persistence across restart.
 
-## Cache PostgreSQL migrations
+## Cache PostgreSQL and ClickHouse migrations
 
 Use `make full-seed` in place of `make full-init` to build and exercise
-the migration cache. This creates a fresh database in the dedicated
+the migration cache. Snuba first creates its topics and schema. Before
+consumers start, the initializer checks for the pinned 49 tables, 234
+logical migration rows and zero reported data rows outside the migration
+table. It uses ClickHouse native `BACKUP DATABASE` to export the default
+database. These checks apply only at this fresh initialization boundary.
+Never capture a running deployment.
+
+The initializer then creates a fresh database in the dedicated
 PostgreSQL container and runs the pinned Sentry upgrade with repair and
 post-upgrade hooks disabled. It checks migration records and rejects
 users, projects or project keys before exporting a logical dump. The
@@ -46,8 +53,8 @@ temporary database is dropped after export. Restore runs as one transaction
 in the empty target database. The normal upgrade checks migrations again,
 runs repair and creates the default project and Kafka topics.
 
-Keep the local cache private. It is not a distributable backup. The
-SHA-256 index binds a dump to the pinned sources, both base overlays,
+Keep the local cache private. It is not a distributable backup. Each
+SHA-256 index binds an archive to the pinned sources, both base overlays,
 initialization code and local image IDs. Integrity checks assume a trusted
 local producer and index. The dump excludes the instance configuration
 and Relay identity. Keys are generated separately on each initialization.
@@ -56,9 +63,31 @@ A fresh disposable installation with the same Docker image cache, pinned
 source archive under `.work/tmp` and `.work/tmp/pg-seeds` can use
 `make full-restore`. Keep the bootstrap caches too. Restore refuses a
 missing or incompatible dump, an existing instance directory or existing
-project volumes. It skips image builds and still bootstraps Snuba and
-Kafka. Never copy live database directories. Dispose of partial attempts
-with their guest. There is no general backup, upgrade or reset command.
+project volumes. It skips image builds and runs ClickHouse native `RESTORE`
+into an empty database. It verifies the restored schema counts and runs
+Snuba bootstrap to reconcile migrations and create Kafka topics. A fresh
+broker has no consumer offsets to preserve. Regenerate older
+PostgreSQL-only caches with `make full-seed`. Never copy live database
+directories. Dispose of partial attempts with their guest. There is no general backup, upgrade or reset command.
+
+### Archive local builds
+
+Run `make full-pack` on the trusted seed producer. It checks the migration
+cache against the installed images, then writes a Docker archive for web,
+ClickHouse and cleanup in `.work/tmp/pg-seeds`. The printed SHA-256 names
+the archive. Record it independently. Keep the image archive, both database
+files and their indexes private and together. The archive contains third-party software whose
+redistribution has not been cleared.
+
+On a disposable guest with matching architecture and the pinned upstream
+images already cached, place the five files in a mode 0700
+`.work/tmp/pg-seeds` directory. Supply the trusted digest without the
+`.tar` suffix as `TINYSENTRY_RUNTIME` and run `make full-load` before
+`make full-restore`. Load checks the archive digest and refuses to
+replace any of the three local tags. It rechecks the loaded IDs against
+both database indexes. Discard the guest if the check fails. The archive does
+not include source, tool caches, external image pins or live volumes.
+Skip packing and loading when the original local images are available.
 
 ## Resource experiments
 
@@ -125,10 +154,39 @@ bytes tracked in `system.metrics`. At one point PostgreSQL reported four
 idle client backends and Valkey reported 146 connected clients. These
 counts do not establish redundant pools.
 
-The guest disappeared during the smaller Kafka experiment. No result
-from that attempt counts toward the performance gates. The first seed
-restore occurred during initialization. A second offline installation,
-instance-key isolation and the time to first queryable issue remain open.
+The first guest disappeared during the smaller Kafka experiment. No
+result from that attempt counts toward the performance gates.
+
+## Offline restore
+
+A new x86_64 Linux guest with 10 vCPUs and 24 GiB of RAM started with
+zero Docker images and volumes. After acquisition and seed creation,
+the runtime archive held 765,990,400 bytes. The PostgreSQL dump held
+1,476,510 bytes and the ClickHouse backup held 62,583 bytes. These
+figures exclude upstream image and tool caches.
+
+After removing all project containers, volumes and the three local
+image tags, the guest rebooted with QEMU user networking restricted.
+Both DNS and a direct outbound connection failed. The three reloaded
+image IDs matched. The restore retained 775 PostgreSQL migration records,
+with no pending migrations. Snuba logged zero completed migration steps
+versus 224 during seed creation. The restored database contained one
+internal project, one project key and zero users before the tests. The
+Sentry secret, Relay credentials and project key differed from the
+producer's. Both installations used the same guest disk and Docker layer
+cache. A separate fresh daemon remains untested.
+
+In a single exploratory run on a busy host, timing began after loading
+the archive. Restore finished at 86 seconds and all 53 services were up
+at 146 seconds. At 164 seconds both SDKs had submitted their events and
+the API had verified all four events, three issues and release queries.
+This bounds the time to the first queryable issue from above. The same
+IDs survived restart at 280 seconds. All services exited with status
+0 or 143. Taskworker logged an SDK connection failure during shutdown,
+so the exit check alone cannot establish complete task delivery.
+The 30-second readiness target remains open. All ten upstream tests
+then passed offline using cached Python and Node dependencies. The
+post-suite PSS sample was 15,731,466 KiB across 143 processes.
 
 ## Isolated Kafka comparison
 

@@ -273,7 +273,13 @@ proc initialize(dc: List[Str], profile: Str, action: Str) {
   if profile == "feature-complete" {
     input(["docker", @dc, "exec", "-T", "seaweedfs", "weed", "shell"], "s3.bucket.create -name=profiles\n")
   }
+  if action == "restore" {
+    seed.restore_clickhouse(dc)
+  }
   run docker @dc run --rm --pull never -T snuba-api bootstrap --force
+  if action == "seed" {
+    seed.capture_clickhouse(dc)
+  }
   if action in ["seed", "restore"] {
     seed.restore(dc, action == "seed")
   }

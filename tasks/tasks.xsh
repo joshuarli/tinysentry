@@ -23,9 +23,15 @@ let runtime_steps = [task_runner.Step(
 ) for row in actions]
 let runtime_tasks = [task_runner.Task(name: row[0], summary: row[1] + " " + row[2], targets: [row[0]]) for row in actions]
 
+let image_steps = [task_runner.Step(
+  name: "full-" + action, needs: [], resources: ["docker"], effects: [.Write],
+  action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/images.xsh", action])
+) for action in ["pack", "load"]]
+
 let catalog = task_runner.Catalog(
   steps: [
     @runtime_steps,
+    @image_steps,
     task_runner.Step(name: "kafka-test", needs: [], resources: ["docker"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/kafka.xsh"])),
     task_runner.Step(name: "full-test", needs: [], resources: ["docker"], effects: [.Network, .Write],
@@ -45,6 +51,8 @@ let catalog = task_runner.Catalog(
   ],
   tasks: [
     @runtime_tasks,
+    task_runner.Task(name: "full-pack", summary: "archive the three local images", targets: ["full-pack"]),
+    task_runner.Task(name: "full-load", summary: "load and verify the local images", targets: ["full-load"]),
     task_runner.Task(name: "kafka-test", summary: "compare Kafka heap settings with ordered replay", targets: ["kafka-test"]),
     task_runner.Task(name: "full-test", summary: "run upstream integration tests", targets: ["full-test"]),
     task_runner.Task(name: "envelopes", summary: "check real SDK envelopes locally", targets: ["envelopes"]),

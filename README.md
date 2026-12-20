@@ -2,7 +2,7 @@
 
 A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
-The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. Behavioral parity, offline full provisioning and resource targets remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
+The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. A second full installation restored both databases offline from a trusted local cache. Behavioral parity and resource targets remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
 
 Use `mise run setup` for developer tooling. The core gates are `make test`, `make lint` and `make reference-check`. For SDK checks run `mise run sdk-setup` and `make envelopes` with Sentry CLI installed. The Docker targets require a dedicated disposable Linux VM.
 
@@ -114,6 +114,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 ### P2 — Fast state and development loop
 
 - [x] Create and restore a content-addressed PostgreSQL migration dump before default project creation. Verify migration state, reject corrupt inputs and run the integration workload.
+- [x] Reload local builds and restore PostgreSQL and ClickHouse offline after removing project volumes. Verify distinct instance keys and restart persistence.
 - [ ] Implement immutable runtime and migration-complete seed artifacts with synthetic data only; qualify snapshot/restore/reset under faults.
 - [ ] Separate app source, dependency environment and mutable state; support source overlays, selective rebuilds and migration invalidation.
 - [ ] Prove no network required for cached startup and representative integration tests; exercise missing and corrupt artifact failures.
@@ -186,4 +187,4 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Repeat the full workload on an isolated host. Verify fresh offline restore with distinct instance keys, then compare Kafka heap and taskworker concurrency independently. Profile shared Python initialization before changing the service graph. Keep full self-hosted parity as the release gate.
+Reproduce offline provisioning on a fresh daemon with no shared layer cache. Separate health-check waits from work on the path to the first queryable issue. Profile shared Python initialization before changing the service graph. Keep full self-hosted parity as the release gate.

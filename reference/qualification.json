@@ -78,6 +78,38 @@
       "smaller_kafka_heap": "interrupted"
     }
   },
+  "candidate_full_offline": {
+    "services": 53,
+    "initialization": "full-restore",
+    "guest_network": "restricted",
+    "upstream_tests_passed": 10,
+    "docker_cache": "same daemon, no project volumes, three local image tags removed",
+    "runtime_archive_bytes": 765990400,
+    "runtime_archive_sha256": "a9924b525874f10fc7b6802a9523752059a24e31dc0b5c3c1a950e2ee49a63b8",
+    "restored_image_ids_equal": true,
+    "postgres_dump_bytes": 1476510,
+    "postgres_dump_sha256": "07f7ad74fe356e4bca88a8c0ec894e0c2e109f99ecf0ee931012106ba40e8658",
+    "clickhouse_backup_bytes": 62583,
+    "clickhouse_backup_sha256": "3a7d4f1c75d080392d42ad1f91c4715122a28a5f21b88c5f13ef884aa0c849f8",
+    "restored_migration_records": 775,
+    "pending_migrations": 0,
+    "clickhouse_tables": 49,
+    "clickhouse_logical_migrations": 234,
+    "snuba_finished_steps_seed_restore": [224, 0],
+    "distinct_instance_material": ["sentry_secret", "relay_credentials", "project_key"],
+    "before_restart": ["1", "1", "2", "3"],
+    "after_restart": ["1", "1", "2", "3"],
+    "release": "tinysentry@1.0.0",
+    "release_search_count": [3, 3],
+    "control_search_count": [0, 0],
+    "exit_137": [],
+    "exploratory_elapsed_seconds_after_load": {
+      "restore": 86,
+      "up": 146,
+      "issues_and_release_verified": 164,
+      "restart_and_recheck": 280
+    }
+  },
   "reference_full": {
     "services": 53,
     "source": "_integration-test/test_01_basics.py",

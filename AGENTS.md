@@ -43,8 +43,8 @@ The first run downloads the pinned XSH runtime, xsht and Buildlib module archive
 needs network access; warm runs are offline.
 
 The [full-profile runbook](docs/full.md) covers `make full-init`,
-`make full-seed`, `make full-restore` and the upstream `make full-test`
-workload. Never publish generated instance configuration or database dumps.
+`make full-seed`, `make full-pack`, `make full-load`, `make full-restore` and the upstream `make full-test`
+workload. Never publish generated instance configuration, local image archives or database dumps.
 
 ## CI
 
