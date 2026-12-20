@@ -143,13 +143,34 @@ test unassigned_taskworker_fails_even_with_zero_lag {
   let header = "GROUP             TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID\n"
   let rows = header + [f"{pair}  0  42 42 0 client host id" for pair in pairs].join("\n")
   let worker = "\ntaskworker  taskworker  0 13 13 0 active host id"
-  traffic.check_assignments(rows + worker)
+  let healthy = traffic.check_assignments(rows + worker)?
   let stalled = "taskworker      taskworker      0          48983           49267           284             -               -               -"
-  assert traffic.check_assignments(rows + "\n\n" + header + stalled) is Err(_)
+  let snapshot = rows + "\n\n" + header + stalled
+  assert traffic.check_assignments(snapshot) is Err(_)
+  assert traffic.check_assignments(rows + worker, true) is Err(_)
+  assert traffic.check_assignments(snapshot.replace("284", with: "285"), true) is Err(_)
+  let missing = traffic.check_assignments(snapshot, true)?
+  assert missing.lag == 284
+  assert traffic.recovered(missing, healthy) is Err(_)
+  assert traffic.recovered(healthy, healthy) is Err(_)
+  traffic.recovered(missing, {committed: 49267, end: 49269, lag: 2})
   assert traffic.check_assignments(rows.replace("CONSUMER-ID", with: "OWNER") + worker) is Err(_)
   assert traffic.check_assignments(rows + worker + " unexpected") is Err(_)
   assert traffic.check_assignments(rows.replace(header, with: "") + worker) is Err(_)
   assert traffic.check_assignments(rows) is Err(_)
   assert traffic.check_assignments(rows + worker + worker) is Err(_)
   assert traffic.check_assignments(rows + worker.replace("active host id", with: "- - -")) is Err(_)
+}
+
+test require_traffic_during_fault_and_after_confirmed_resume {
+  let outage = traffic.Interruption(paused_ns: 20, sampled_ns: 60, resumed_ns: 75,
+                                       offsets: {committed: 10, end: 12, lag: 2})
+  let early = traffic.Receipt(sent_ns: 1, done_ns: 10, late_us: 0, status: 200)
+  let frozen = traffic.Receipt(sent_ns: 30, done_ns: 40, late_us: 0, status: 200)
+  let late = traffic.Receipt(sent_ns: 80, done_ns: 90, late_us: 0, status: 200)
+  let uncertain = traffic.Receipt(sent_ns: 70, done_ns: 85, late_us: 0, status: 200)
+  let _ = traffic.overlap([early, frozen, late], outage)?
+  assert traffic.overlap([early, frozen, uncertain], outage) is Err(_)
+  assert traffic.overlap([early, uncertain, late], outage) is Err(_)
+  assert traffic.overlap([frozen, late], outage) is Err(_)
 }

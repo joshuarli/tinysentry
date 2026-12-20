@@ -201,6 +201,30 @@ Use `docker exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server
 localhost:9092 --describe --all-groups` inside the guest to diagnose.
 These endpoint samples cannot detect every transient reassignment.
 
+## Recover Taskbroker under load
+
+Use only a dedicated, disposable compact guest with the population suite
+already passing. Run `TINYSENTRY_DISPOSABLE=1 make recover-taskbroker`.
+Keep the seed, rate, scenario and duration unset. This command temporarily
+freezes the running Taskbroker container, disrupting all task delivery.
+If the harness itself is killed, check `docker ps --filter status=paused`
+and run `docker unpause tinysentry-taskbroker-1` in that guest if necessary.
+
+Replay schedules 90 envelopes at one per second. Ten seconds into the
+run, a separate lane pauses Taskbroker for 52 seconds plus the assignment
+query. The query must find the taskworker partition unassigned, with
+positive lag, while the other checked partitions retain owners. The
+harness resumes the original container on normal and error returns.
+The run needs successful requests before the pause, entirely inside it,
+and after confirmed resume. Requests straddling a boundary still need
+full reconciliation but do not count towards those three checks.
+After full storage and API reconciliation the partition must have an
+owner and its committed offset must reach at least the log end sampled
+while frozen. New tasks can arrive after that sample. Container IDs and
+start times must survive. The final JSON record reports the two offset
+samples. This recovery exercise does not qualify steady-state throughput
+or exactly-once execution of background jobs.
+
 ## Live candidate probe
 
 Use two independently initialized, isolated installations. Export

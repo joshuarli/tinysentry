@@ -68,13 +68,8 @@ proc live(key: Str, origin: Str) {
   result.write_atomic(json.encode({observer: identity, candidate: origin, probe: probe})?)
 }
 
-proc assignments() {
-  let groups = run.text --timeout=30s docker --host unix:///var/run/docker.sock exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server localhost:9092 --describe --all-groups --timeout 10000
-  traffic.check_assignments(groups)
-}
-
 proc main() {
-  guard args.len() == 1 and args[0] in ["traffic", "observe", "sustain", "live-destination", "live-probe", "live-check"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
+  guard args.len() == 1 and args[0] in ["traffic", "recover-taskbroker", "observe", "sustain", "live-destination", "live-probe", "live-check"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
     fail "requires a disposable full guest and TINYSENTRY_DISPOSABLE=1"
   }
   let binding = run.text docker --host unix:///var/run/docker.sock port tinysentry-nginx-1 80/tcp
@@ -94,9 +89,10 @@ proc main() {
   }
   let report = p".work/tmp/traffic.json"
   if report.exists() { report.remove() }
+  let recovery = args == ["recover-taskbroker"]
   let sustain = args == ["sustain"]
   let rate = env.get_or("TINYSENTRY_RPS", if sustain { "10" } else { "1" })? as Int
-  let seconds = env.get_or("TINYSENTRY_SECONDS", if sustain { "300" } else { "10" })? as Int
+  let seconds = env.get_or("TINYSENTRY_SECONDS", if sustain { "300" } else if recovery { "90" } else { "10" })? as Int
   let seed_value = env.get_or("TINYSENTRY_SEED", "0")? as Int
   let nonce = (run.text openssl rand -hex 16).trim()
   let scenario = env.get_or("TINYSENTRY_SCENARIO", "mixed")?
@@ -107,11 +103,12 @@ proc main() {
     let cpus = run.text getconf _NPROCESSORS_ONLN
     guard cpus.trim() == "4" else { fail "sustain requires four guest CPUs" }
   }
-  assignments()
+  guard !recovery or (rate == 1 and seconds == 90 and mixed and seed_value == 0) else { fail "recovery requires 90 mixed requests at 1/s, seed 0" }
+  let _ = traffic.assignments()?
   let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed, sustain)?
   let initial = traffic.sample()?
-  guard !sustain or initial.services.len() == 23 else { fail "sustain requires compact execution" }
-  let trial = traffic.send(events, rate, key, mixed)?
+  guard !(sustain or recovery) or initial.services.len() == 23 else { fail "requires compact execution" }
+  let trial = traffic.send(events, rate, key, mixed, recovery)?
   let receipts = trial.receipts
   let accepted = [r for r in receipts if r.status == 200].len()
   let late = [r.late_us for r in receipts]
@@ -191,8 +188,16 @@ proc main() {
                  min_available_kib: available[0], http_p99_us: json.get(delivery, ["http_us", "p99"], null).require(Int)?,
                  lookup_p99_us: json.get(result, ["lookup_us", "p99"], null).require(Int)?}
   if sustain {
-    assignments()
+    let _ = traffic.assignments()?
     traffic.qualify(backlog, drain_ms, available[0], lookups.len(), rate)
+  }
+  if recovery {
+    let outage = trial.outage.require(traffic.Interruption)?
+    let overlap = traffic.overlap(receipts, outage)?
+    let current = traffic.assignments()?
+    traffic.recovered(outage.offsets, current)
+    print (json.encode({overlap: overlap, unassigned: outage.offsets, recovered: current})?)
+    return
   }
   report.write_atomic(json.encode({origin: origin, duration_ms: duration, offered: receipts.len(), accepted: accepted, metrics: metrics})?)
 }

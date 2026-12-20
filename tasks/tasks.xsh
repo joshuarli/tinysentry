@@ -47,6 +47,8 @@ let catalog = task_runner.Catalog(
     @observer_steps,
     task_runner.Step(name: "capture-traffic", needs: [], resources: [], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/capture.xsh"])),
+    task_runner.Step(name: "recover-taskbroker", needs: [], resources: ["docker"], effects: [.Network, .Write],
+                     action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/benchmark.xsh", "recover-taskbroker"])),
     task_runner.Step(name: "traffic", needs: [], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/benchmark.xsh", "traffic"])),
     task_runner.Step(name: "sustain", needs: [], resources: ["docker"], effects: [.Network, .Write],
@@ -113,6 +115,7 @@ let catalog = task_runner.Catalog(
   tasks: [
     @runtime_tasks,
     task_runner.Task(name: "capture-traffic", summary: "capture synthetic SDK envelopes offline", targets: ["capture-traffic"]),
+    task_runner.Task(name: "recover-taskbroker", summary: "pause Taskbroker and verify assignment recovery during replay", targets: ["recover-taskbroker"]),
     task_runner.Task(name: "traffic", summary: "measure and reconcile captured traffic", targets: ["traffic"]),
     task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at 10, 20, 30, 50 or 100 envelopes per second", targets: ["sustain"]),
     task_runner.Task(name: "observe", summary: "verify a trial summary on a separate observer", targets: ["observe"]),

@@ -4,6 +4,9 @@ use rollup
 const SENDERS = 16
 const SUSTAINED_RATES = [10, 20, 30, 50, 100]
 
+## Committed and end offsets must explain the reported lag on the pinned partition.
+export type Offsets = {committed: Int, end: Int, lag: Int}
+
 ## One scheduled envelope and its application-level expectations.
 export type Event = {kind: Str, id: Str, expected: Map[Str], body: Str}
 ## Monotonic dispatch and completion times. Status zero means transport failure.
@@ -153,8 +156,11 @@ export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lo
 ## Keep storage observations local until after the timed drain.
 export type Observation = {at: Int, rows: List[Str], available: Int}
 
+## Timestamps bound the period known to be frozen and the first confirmed resume.
+export type Interruption = {paused_ns: Int, sampled_ns: Int, resumed_ns: Int, offsets: Offsets}
+
 ## A replay's HTTP receipts and periodic storage observations.
-export type Trial = {receipts: List[Receipt], samples: List[Observation]}
+export type Trial = {receipts: List[Receipt], samples: List[Observation], outage: Interruption?}
 
 ## Allow one in-flight response per sender at a sampling boundary.
 export proc capacity_probe(index: Int, stored_count: Int, available: Int, rate: Int) {
@@ -183,16 +189,18 @@ proc observe(prefix: Str, mixed: Bool, start: Int, count: Int, rate: Int) -> Res
 }
 
 ## Each sender owns every sixteenth deadline. Restore ledger order for comparison.
-export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Result[Trial, Error] {
+export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool, recovery = false) -> Result[Trial, Error] {
   let count = events.len()
   let prefix = events[0].id[..16]
   let start = time.monotonic()? + 500000000
-  let lanes = range(SENDERS + 1) |> par-map(jobs: SENDERS + 1) { |slot|
+  let jobs = if recovery { SENDERS + 2 } else { SENDERS + 1 }
+  let lanes = range(jobs) |> par-map(jobs:) { |slot|
+    let outage: Interruption? = if slot == SENDERS + 1 { interrupt_broker(start)? } else { null }
     let samples: List[Observation] = if slot == SENDERS { observe(prefix, mixed, start, count, rate)? } else { [] }
     let receipts = collect {
       for n in range((count + SENDERS - 1) / SENDERS) {
         let index = n * SENDERS + slot
-        break when slot == SENDERS or index >= count
+        break when slot >= SENDERS or index >= count
         let reply = post(key, events[index].body, start + index * 1000000000 / rate)?
         guard count <= 5000 or (reply.status == 200 and reply.late_us <= 100000) else {
           fail f"capacity request {index + 1}: HTTP {reply.status}, dispatch lag {reply.late_us} us"
@@ -200,10 +208,10 @@ export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Resul
         yield reply
       }
     }
-    {receipts: receipts, samples: samples}
+    {receipts: receipts, samples: samples, outage: outage}
   } |> collect()
   let receipts = [lanes[i % SENDERS].receipts[i / SENDERS] for i in range(count)]
-  Ok({receipts: receipts, samples: lanes[SENDERS].samples})
+  Ok({receipts: receipts, samples: lanes[SENDERS].samples, outage: lanes[-1].outage})
 }
 
 ## Container and guest counters bracket dispatch through the storage check.
@@ -252,12 +260,13 @@ export proc sample() -> Result[Sample, Error] {
       available: available, written: stats[6] as Int * 512, io_some_us: io[-1][6..] as Int})
 }
 
-## Require active owners for the pinned single-partition ingestion paths.
-export proc check_assignments(description: Str) {
+## Only a paused Taskbroker should lack its taskworker assignment.
+export proc check_assignments(description: Str, paused = false) -> Result[Offsets, Error] {
   let required = ["taskworker/taskworker", "ingest-occurrences/ingest-occurrences", "ingest-consumer/ingest-events",
                   "ingest-consumer/ingest-transactions", "snuba-consumers/events", "transactions_group/transactions", "eap_items_group/snuba-items"]
   let header = ["GROUP", "TOPIC", "PARTITION", "CURRENT-OFFSET", "LOG-END-OFFSET", "LAG", "CONSUMER-ID", "HOST", "CLIENT-ID"]
   var found = []
+  var worker = []
   var seen_header = false
   for row in description.lines() {
     let fields = [value for value in row.split(" ") if value != ""]
@@ -270,12 +279,73 @@ export proc check_assignments(description: Str) {
     guard seen_header and fields.len() == header.len() else { fail "unexpected Kafka assignment row" }
     let path = fields[0] + "/" + fields[1]
     continue when path not in required
-    guard fields[2] == "0" and fields[6] != "-" and path not in found else {
-      fail f"invalid or unassigned Kafka partition for {path}"
+    let task = path == "taskworker/taskworker"
+    let unassigned = fields[6] == "-"
+    guard fields[2] == "0" and unassigned == (task and paused) and path not in found else {
+      fail f"unexpected Kafka partition or owner for {path}"
     }
+    if task { worker = fields }
     found = [@found, path]
   }
   for path in required {
     guard path in found else { fail f"missing Kafka partition for {path}" }
   }
+  offsets(worker)
+}
+
+proc offsets(row: List[Str]) -> Result[Offsets, Error] {
+  guard rx"^[0-9]+$".matches(row[3]) and rx"^[0-9]+$".matches(row[4]) and rx"^[0-9]+$".matches(row[5]) else {
+    fail "taskworker needs an established offset"
+  }
+  let committed = row[3] as Int
+  let end = row[4] as Int
+  let lag = row[5] as Int
+  guard committed >= 0 and lag >= 0 and end - committed == lag else { fail "inconsistent taskworker offsets" }
+  Ok({committed: committed, end: end, lag: lag})
+}
+
+## Confirm the broker consumed through the entire observed outage.
+export proc recovered(stalled: Offsets, current: Offsets) {
+  guard stalled.lag > 0 and current.committed >= stalled.end else { fail "taskworker backlog did not recover" }
+}
+
+## Query all required assignments through the guest's pinned Kafka CLI.
+export proc assignments(paused = false) -> Result[Offsets, Error] {
+  let groups = run.text --timeout=30s docker --host unix:///var/run/docker.sock exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server localhost:9092 --describe --all-groups --timeout 10000
+  check_assignments(groups, paused)
+}
+
+proc resume_broker(id: Str) {
+  let _ = run.text --timeout=30s docker --host unix:///var/run/docker.sock unpause $id
+}
+
+proc interrupt_broker(start: Int) -> Result[Interruption, Error] {
+  let broker = run.text docker --host unix:///var/run/docker.sock ps -q --no-trunc --filter label=com.docker.compose.project=tinysentry --filter label=com.docker.compose.service=taskbroker
+  let id = broker.trim()
+  guard rx"^[a-f0-9]{64}$".matches(id) else { fail "expected one local taskbroker" }
+  let remaining = start + 10000000000 - time.monotonic()?
+  guard remaining > 0 else { fail "late fault injection" }
+  time.sleep((remaining + 999999) / 1000000 * 1ms)
+  let frozen = freeze_broker(id)?
+  Ok({paused_ns: frozen.paused_ns, sampled_ns: frozen.sampled_ns, resumed_ns: time.monotonic()?, offsets: frozen.offsets})
+}
+
+type Frozen = {paused_ns: Int, sampled_ns: Int, offsets: Offsets}
+
+proc freeze_broker(id: Str) -> Result[Frozen, Error] {
+  let _ = run.text --timeout=30s docker --host unix:///var/run/docker.sock pause $id
+  defer resume_broker(id)
+  let paused = time.monotonic()?
+  time.sleep(52s)
+  let checkpoint = assignments(true)?
+  Ok({paused_ns: paused, sampled_ns: time.monotonic()?, offsets: checkpoint})
+}
+
+## Require acknowledged work before, during and after the interruption.
+export proc overlap(receipts: List[Receipt], outage: Interruption) -> Result[Record, Error] {
+  let before = [r for r in receipts if r.status == 200 and r.done_ns <= outage.paused_ns].len()
+  let during = [r for r in receipts if r.status == 200 and r.sent_ns >= outage.paused_ns and r.done_ns <= outage.sampled_ns].len()
+  let after = [r for r in receipts if r.status == 200 and r.sent_ns >= outage.resumed_ns].len()
+  guard before > 0 and during > 0 and after > 0 else { fail "traffic did not span taskbroker interruption" }
+  Ok({before: before, during: during, after: after, pause_to_resume_ms: (outage.resumed_ns - outage.paused_ns) / 1000000})
 }
