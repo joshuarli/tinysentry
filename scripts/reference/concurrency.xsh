@@ -12,10 +12,10 @@ proc main() {
   }
   let inline = source + "\nKAFKA_CONSUMER_FORCE_DISABLE_MULTIPROCESSING = True\nSENTRY_WEB_OPTIONS['workers'] = 1\n"
   let compact = profiles.compact_config(inline)?
-  guard file.read_text()? in [source, inline, compact] else { fail "refusing to replace customized configuration" }
+  guard file.read_text()? in [source, inline, compact.previous, compact.current] else { fail "refusing to replace customized configuration" }
   let running = run.text docker --host "unix:///var/run/docker.sock" ps --quiet --filter "label=com.docker.compose.project=tinysentry"
   guard running.trim().is_empty() else { fail "stop the full instance before changing concurrency" }
-  let target = if args == ["compact"] { compact } else if args == ["inline"] { inline } else { source }
+  let target = if args == ["compact"] { compact.current } else if args == ["inline"] { inline } else { source }
   file.write_atomic(target)
   run chmod 644 $file
 }

@@ -133,6 +133,8 @@ proc suite(root: Path) {
       }
       result.rename(to: snapshot)
     } else if args == ["compact-parity"] {
+      let offline = fp"{root}/tests/fixtures/offline_worker.py".read_text()?
+      run --timeout=120s docker compose exec -T taskworker python -B -c $offline
       env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test:{root}/tests/upstream", PYTHONDONTWRITEBYTECODE: "1"}) {
         let parity_cases = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py"]]
         run --timeout=600s ../pytest-env/bin/pytest -q --tb=no -p conftest -p population_snapshot --noconftest -p no:cacheprovider @parity_cases

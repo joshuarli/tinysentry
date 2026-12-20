@@ -3,8 +3,10 @@ use profiles
 test compact_skips_external_metadata_without_changing_other_settings {
   let original = "FIRST = False\nSENTRY_AIR_GAP = False\nLAST = False\n"
   let compact = profiles.compact_config(original)?
-  assert compact == "FIRST = False\nSENTRY_AIR_GAP = True\nLAST = False\n"
-  assert profiles.compact_config(compact) is Err(_)
+  assert compact.previous == "FIRST = False\nSENTRY_AIR_GAP = True\nLAST = False\n"
+  assert compact.current == compact.previous + "SENTRY_BEACON = False\n"
+  assert profiles.compact_config(compact.current) is Err(_)
+  assert profiles.compact_config(compact.previous) is Err(_)
   assert profiles.compact_config(original + original) is Err(_)
   assert profiles.compact_config("# SENTRY_AIR_GAP = False\n") is Err(_)
 }

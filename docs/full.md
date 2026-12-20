@@ -812,12 +812,13 @@ make compact-stop
 For normal experimental use, `make compact-up` starts the stopped
 instance and `make compact-test` runs the ten integration tests.
 Both startup targets select the existing inline consumer and single web
-worker configuration. Compact also enables upstream `SENTRY_AIR_GAP`
-so the scheduled model metadata task returns without external requests.
-The pinned scheduler runs it every half hour. A DNS timeout can occupy
-the single task worker for much of a minute. The flag does not enforce
-network isolation. Block outbound traffic separately. Both startup
-targets refuse customized Sentry configuration. Keep
+worker configuration. Compact enables upstream `SENTRY_AIR_GAP` and
+sets `SENTRY_BEACON = False`. The half-hourly model metadata fetch and
+hourly installation beacon have separate guards. Either can occupy the
+single worker waiting on DNS in a disconnected guest. Beacon-based
+update checks are unavailable in compact mode. Block outbound traffic
+separately. Both startup targets recognize the previous generated
+air-gap configuration and refuse customized Sentry configuration. Keep
 `make compact-stop` paired with this profile so the task broker stays
 available during worker shutdown. The command checks the pinned set of
 23 services after Compose stops them. Each must appear exactly once in
@@ -985,7 +986,9 @@ zero restarts.
 
 ### Live workloads
 
-Run `make compact-parity` on an isolated, running 8 GiB compact guest
+The compact parity gate runs both scheduled tasks in a fresh interpreter
+in the taskworker container and checks that neither reaches its external
+request helpers. Run `make compact-parity` on an isolated, running 8 GiB compact guest
 after `mise run full-deps`. The upstream fixture creates or updates the
 test administrator. The suite checks that the project keys endpoint
 returns 401 for an anonymous request and 200 while signed in. All probes
