@@ -18,6 +18,15 @@
     "after_restart": ["1", "1", "2", "3"],
     "exit_137": ["sentry-cleanup", "symbolicator-cleanup", "symbolicator"]
   },
+  "reference_errors_after_full": {
+    "services": 28,
+    "network": "qemu-user-restrict",
+    "before_restart": ["1", "1", "2", "3"],
+    "after_restart": ["1", "1", "2", "3"],
+    "release": "tinysentry@1.0.0",
+    "release_search_count": [3, 3],
+    "control_search_count": [0, 0]
+  },
   "candidate_errors": {
     "services": 28,
     "before_restart": ["2", "2", "1", "3"],

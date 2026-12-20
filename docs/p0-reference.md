@@ -171,7 +171,7 @@ requires the live run.
 | Native SDK submission and event detail | Python and Node | Python and Node | Python error |
 | Equal fingerprints coalesce and controls stay distinct | Passed | Passed | Unverified |
 | Issues still resolve by ID after stop and start | Passed | Passed | Unverified |
-| Release lookup before and after restart | Unverified | Passed | Unverified |
+| Release lookup and issue search before and after restart | Passed after full run | Passed | Unverified |
 | Transactions, profile and span queries | Outside profile | Outside profile | Passed |
 | Node feedback, metrics and log queries | Outside profile | Outside profile | Passed |
 | Initial redirect, frontend asset and running cleanup jobs | Unverified | Unverified | Passed |
@@ -181,6 +181,15 @@ The original errors-only run constructed a loopback DSN from the project
 key. The full suite exposed a missing public DSN until the URL prefix was
 set and the web service restarted. The fixture now requires the public
 DSN returned by Sentry and checks its host, project and key.
+
+For the second reference run, we restored `COMPOSE_PROFILES=errors-only`
+after stopping the full profile and reused its volumes and configured
+URL prefix. We booted with outbound networking disabled and ran
+`make reference-up` and `make reference-qualify`. Both sides of the
+restart returned issues 1, 1, 2, 3 in fixture order. The release search
+returned those three distinct issues and the control returned none.
+This run also exercised the release endpoint. The initial errors-only
+reference run did not check releases.
 
 The independent clean install began with zero Docker images and zero
 volumes on another guest. TinySentry fetched the sources and images,
