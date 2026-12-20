@@ -54,6 +54,11 @@ def test_events(client_login: tuple[httpx.Client, httpx.Response]) -> None:
         assert len(set(groups.values())) == len(groups)
         list(pool.map(check_issue, groups.values()))
 
+    def dataset_rows(body: str) -> list[dict[str, str | None]]:
+        rows = json.loads(body)["data"]
+        assert len(rows) < 100, "unexpected full page for at most 25 synthetic traces"
+        return rows
+
     for kind in ("transaction", "log"):
         entries = [entry for entry in expected if entry["kind"] == kind]
         for batch in batched(entries, 25):
@@ -74,7 +79,7 @@ def test_events(client_login: tuple[httpx.Client, httpx.Response]) -> None:
                     client,
                     lambda body: wanted <= {
                         (span["trace"], span["id"], span["parent_span"])
-                        for span in json.loads(body)["data"]
+                        for span in dataset_rows(body)
                     },
                 )
             else:
@@ -84,7 +89,7 @@ def test_events(client_login: tuple[httpx.Client, httpx.Response]) -> None:
                     f"{endpoint}&dataset=ourlogs&field=trace&field=message&field=sentry.item_id",
                     client,
                     lambda body: messages <= {
-                        (log["trace"], log["message"]) for log in json.loads(body)["data"]
+                        (log["trace"], log["message"]) for log in dataset_rows(body)
                     },
                 )
             timings.append((time.monotonic_ns() - started) // 1000)

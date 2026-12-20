@@ -128,7 +128,10 @@ export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lo
   guard drain_ms >= 0 and drain_ms <= 10000 else { fail "storage drain exceeded ten seconds" }
   guard available_kib >= 524288 else { fail "less than 512 MiB available" }
   guard lookups == 1080 else { fail "expected 1000 error and 80 dataset lookups" }
-  for point in backlog {
+  for index, point in backlog {
+    let elapsed = json.get(point, ["elapsed_ms"], null).require(Int)?
+    let boundary = (index + 1) * 10000
+    guard elapsed >= boundary - 1000 and elapsed <= boundary + 1000 else { fail "missed backlog observation" }
     var total = 0
     for kind in ["error", "transaction", "log"] {
       let count = json.get(point, ["pending", kind], null).require(Int)?

@@ -124,7 +124,8 @@ and 1,000 logs to survive storage and API verification. The verifier
 performs 1,080 item lookups and checks 253 distinct issue groups.
 Container identities and start times must remain stable through readback.
 Restarts, OOM kills or less than 512 MiB sampled available RAM fail the run.
-Each of 30 samples must have at most 100 acknowledged envelopes pending
+Each of 30 probes must start within one second of its ten-second boundary.
+Each sample must have at most 100 acknowledged envelopes pending
 across all families. Storage must be confirmed within ten seconds of the
 last HTTP response, including polling time.
 

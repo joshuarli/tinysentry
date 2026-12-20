@@ -82,13 +82,15 @@ test backlog_counts_only_acknowledged_items_by_family {
 }
 
 test sustained_gate_rejects_pressure_and_missing_checks {
-  let edge: Record = {pending: {error: 40, transaction: 30, log: 30}}
-  let samples = [edge for _ in range(30)]
+  let edge = {error: 40, transaction: 30, log: 30}
+  let samples: List[Record] = [{elapsed_ms: (i + 1) * 10000, pending: edge} for i in range(30)]
   traffic.qualify(samples, 10000, 524288, 1080)
   assert traffic.qualify(samples, 10001, 524288, 1080) is Err(_)
   assert traffic.qualify(samples, 9999, 524287, 1080) is Err(_)
   assert traffic.qualify(samples, 9999, 524288, 1079) is Err(_)
   assert traffic.qualify(samples[1..], 9999, 524288, 1080) is Err(_)
-  let spike: Record = {pending: {error: 40, transaction: 31, log: 30}}
+  let late: Record = {elapsed_ms: 301001, pending: edge}
+  assert traffic.qualify([@samples[..29], late], 9999, 524288, 1080) is Err(_)
+  let spike: Record = {elapsed_ms: 300000, pending: {error: 40, transaction: 31, log: 30}}
   assert traffic.qualify([@samples[1..], spike], 9999, 524288, 1080) is Err(_)
 }
