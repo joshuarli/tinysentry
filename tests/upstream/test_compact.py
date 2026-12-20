@@ -60,6 +60,7 @@ def test_mixed(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     )
     events: dict[str, str] = {}
     traces: set[str] = set()
+    start = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     started = time.monotonic()
     for index in range(61):
         time.sleep(max(0, started + index * 5 - time.monotonic()))
@@ -77,7 +78,8 @@ def test_mixed(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     assert len(events) == len(traces) == 61
     groups = {issue(client, key, value) for key, value in events.items()}
     assert len(groups) == 1
-    endpoint = f"{API}/organizations/sentry/events/?project=1&statsPeriod=1h&per_page=100"
+    end = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
+    endpoint = f"{API}/organizations/sentry/events/?project=1&start={start}&end={end}&per_page=100"
     poll_for_response(
         f"{endpoint}&dataset=spans&field=trace&field=id",
         client,

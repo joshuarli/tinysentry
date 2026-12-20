@@ -995,7 +995,11 @@ submits a transaction, log and error, including both endpoints of the
 interval. It checks the 61 unique errors, common fingerprint grouping,
 trace IDs in the spans dataset and unique messages in the logs dataset.
 Run alone on a disposable instance. The tests use the upstream local
-administrator fixture and query the latest 100 results per dataset.
+administrator fixture and query up to 100 results per dataset between
+the start of this run and readback. The former one-hour window timed
+out on spans after a second workload populated the same guest, even
+though ClickHouse had 61 distinct new traces. Keep the guest clock
+stable during the test.
 The final readback verifies eventual visibility. It cannot establish
 per-event tail latency.
 
