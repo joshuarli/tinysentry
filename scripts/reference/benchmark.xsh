@@ -133,13 +133,18 @@ proc main() {
   guard [d for d in late if d > 100000].is_empty() else { fail "sender missed schedule by over 100 ms" }
   let first_at = time.monotonic()?
   let first = traffic.stored(nonce[..16], mixed)?
+  var poll_ns = time.monotonic()? - first_at
+  var polls = 1
   var rows = first
   var last_pending = first
   for _ in range(60) {
     break when rows.len() >= events.len()
     last_pending = rows
     time.sleep(1s)
+    let poll_start = time.monotonic()?
     rows = traffic.stored(nonce[..16], mixed)?
+    poll_ns += time.monotonic()? - poll_start
+    polls += 1
   }
   let drained = time.monotonic()?
   let expected = [f"{event.kind}:{event.id}" for event in events]
@@ -170,7 +175,8 @@ proc main() {
   for {value} in usage { cpu += value }
   guard after.io_some_us >= initial.io_some_us else { fail "I/O pressure counter reset" }
   let result = {schema: 2, guest_io_some_us: after.io_some_us - initial.io_some_us, delivery: delivery, stored: rows.len(), pending_first_poll: events.len() - first.len(),
-                backlog: backlog, drain_ms: drain_ms,
+                backlog: backlog, drain_ms: drain_ms, storage_polls: polls, storage_poll_ms: poll_ns / 1000000,
+                before_first_poll_ms: (first_at - finished[-1]) / 1000000,
                 pending_before_confirmation: traffic.backlog(events, receipts, last_pending, drained)?.pending,
                 min_sampled_available_kib: available[0],
                 queryable: verified.len(), groups: set.from([event.expected.get("group")? for event in events if event.kind == "error"]).len(),

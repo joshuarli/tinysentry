@@ -180,6 +180,13 @@ stops can leave data in flight and do not produce a passing report.
 The sender shares the guest's CPU and memory budget. Keep this result
 separate from any future experiment with an isolated generator.
 
+The drain gate still includes the whole interval after the final HTTP
+response. `before_first_poll_ms` measures time until the first poll
+begins, `storage_polls` counts post-dispatch queries up to confirmation
+and `storage_poll_ms` sums their wall time including Docker execution.
+Writes can complete during a poll. Subtracting poll time would understate
+ingestion latency.
+
 The guest requires Linux PSI. `guest_io_some_us` counts wall time with
 at least one task stalled on I/O from the initial through the post-drain
 sample. This includes unrelated guest activity. `pending_before_confirmation`
@@ -312,6 +319,21 @@ assignment and reduced lag to zero. The new preflight then blocked
 dispatch on the still-unassigned ingest-occurrences partition.
 Child replacement alone cannot establish processing health. Requalify
 under stable host conditions before moving to 20/s.
+
+After manually restarting both consumer groups, compact passed all five
+population cases in 50.36 seconds. The next run failed during an HTTP
+dataset read with a corresponding nginx 499. A repeat passed in 70.75
+seconds with unchanged timeouts. Both successes matched the independent
+standard snapshot on all four payloads, their grouping and 12 facts.
+These results show manual recovery. No automatic broker repair was tested.
+
+Two post-recovery T2 runs verified three of three items in 19.029 and
+19.010 seconds from first send. The former waited 10.953 seconds for
+storage confirmation despite finding all rows on the first poll. After
+adding poll timings, the latter took 5.571 seconds for confirmation across
+six polls totaling 570 ms of query wall time. Only the transaction
+remained pending at the last incomplete poll. This small trial cannot
+identify the bottleneck in the earlier five-minute runs.
 
 ## First replay observations
 
