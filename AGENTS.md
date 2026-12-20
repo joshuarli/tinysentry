@@ -4,6 +4,24 @@ TinySentry is a compact, reproducible single-node distribution of real Sentry.
 The campaign roadmap, gates and exit criteria live in [README.md](README.md);
 this file only records how to work here.
 
+## Public information only
+
+Treat every commit and CI run as public, even while the repository is
+private. Use public sources and synthetic data only. Public names such as
+Seer may identify exclusions. Do not describe private implementations,
+configurations, deployments or relationships.
+
+- Never include private repository names or links, internal hostnames or
+  addresses, infrastructure topology, local user paths, customer data,
+  credentials, private benchmarks or internal communications.
+- Apply this rule to source, documentation, generated inventories, fixtures,
+  commit messages, branch names, logs, screenshots and CI artifacts.
+- Review the staged diff and generated output before committing. Replace
+  private examples with synthetic ones. Omit anything whose public status
+  is uncertain.
+- If private information enters history, stop publication and notify the
+  owner privately. Deleting it from the latest revision leaves older copies.
+
 ## Commands
 
 Run everything from the repository root. Use `mise run setup` for developer
@@ -36,7 +54,7 @@ needs network access; warm runs are offline.
   and review status; a component without a `verified` status is not cleared
   for redistribution.
 - No publication, visibility change, deployment or work-resource rollout
-  without explicit owner authorization. The repo is private until then.
+  without explicit owner authorization.
 - Scratch under `.work/` only; durable evidence in `reference/` and `docs/`.
   Never commit raw upstream source.
 - Measurements only from real runs on identical Linux hosts. Record
