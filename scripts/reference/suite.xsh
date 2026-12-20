@@ -1,3 +1,5 @@
+use consumers
+use parity
 use profiles
 use startup
 
@@ -65,7 +67,7 @@ proc suite(root: Path) {
   if reexec {
     startup.check_consumer(p"rust_consumer.py")
   }
-  let consumers = if reexec { f":{root}/oci/snuba.json" } else { "" }
+  let snuba_overlay = if reexec { f":{root}/oci/snuba.json" } else { "" }
   let compact = args[0] in COMPACT
   guard !compact or (!reexec and kafka == "default") else { fail "compact mode owns the Snuba and Kafka settings" }
   let small = if compact { f":{root}/oci/compact.yaml" } else { "" }
@@ -77,7 +79,7 @@ proc suite(root: Path) {
     run chmod 644 nginx-compact.conf
   }
   let group = if shared { f":{root}/oci/prefork.yaml" } else { "" }
-  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}{group}{small}"
+  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{snuba_overlay}{group}{small}"
   let paths = e"PATH"?
   let selected = [
     "test_initial_redirect", "test_asset_internal_rewrite", "test_memcached_django_cache",
@@ -91,6 +93,10 @@ proc suite(root: Path) {
         PATH: f"{root}/.work/tmp/pytest-env/bin:{paths}"}) {
     if args == ["compact-stop"] {
       run --timeout=300s docker compose stop --timeout 90
+      let profile = json.decode(fp"{root}/reference/compose/feature-complete.json".read_text()?)?
+      let expected = consumers.topology(profile, true)?
+      let rows = run.text docker compose ps --all --format "{{.Service}} {{.State}} {{.ExitCode}}" @expected
+      parity.shutdown(expected, rows.trim().lines())
       return
     }
     if start {

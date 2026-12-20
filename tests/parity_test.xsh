@@ -80,3 +80,16 @@ test restore_rejects_missing_or_corrupt_sources_offline { |ctx|
     assert !p".work/tmp/tinysentry".exists()?
   }?
 }
+
+test compact_stop_checks_every_service_once {
+  let names = ["web", "taskworker", "launchpad-taskworker"]
+  let clean = ["taskworker exited 0", "web exited 143", "launchpad-taskworker exited 0"]
+  parity.shutdown(names, clean)
+  for worker in ["taskworker", "launchpad-taskworker"] {
+    let rest = [row for row in clean if !row.starts_with(worker + " ")]
+    assert parity.shutdown(names, rest) is Err(_)
+    assert parity.shutdown(names, [@rest, f"{worker} exited 137"]) is Err(_)
+    assert parity.shutdown(names, [@rest, "web exited 0"]) is Err(_)
+    assert parity.shutdown(names, [@rest, "extra exited 0"]) is Err(_)
+  }
+}

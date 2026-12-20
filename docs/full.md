@@ -819,8 +819,13 @@ the single task worker for much of a minute. The flag does not enforce
 network isolation. Block outbound traffic separately. Both startup
 targets refuse customized Sentry configuration. Keep
 `make compact-stop` paired with this profile so the task broker stays
-available during worker shutdown. To restore independent execution on a
-sufficiently large host, stop the compact profile and run
+available during worker shutdown. The command checks the pinned set of
+23 services after Compose stops them. Each must appear exactly once in
+the exited state with code 0 or 143. A missing service, partial
+installation or forced exit fails the command even when no containers
+are running. Inspect `./tinysentry status` and the affected service logs
+before restarting. To restore independent execution on a sufficiently
+large host, stop the compact profile and run
 `make full-standard` before `make up`.
 
 ### Execution and checks
