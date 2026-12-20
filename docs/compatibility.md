@@ -43,6 +43,11 @@ not certify the wider feature. Recheck against each new upstream pin.
 
 ## Development checks
 
+Run the [synthetic traffic and comparison gates](traffic.md) on disposable
+standard and compact guests before accepting a new execution architecture.
+Application comparisons cover messages and issue grouping. The live cases
+also check attachment metadata, nested spans, logs and three metric names.
+
 Use trusted public Sentry and Snuba checkouts at the commits in
 [`pins.json`](../reference/pins.json). Keep them outside the disposable
 guest and TinySentry scratch. With the pytest environment installed by

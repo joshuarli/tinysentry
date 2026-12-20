@@ -1,0 +1,236 @@
+{
+  "schema": 1,
+  "scenario": "mixed",
+  "target_rps": 10,
+  "seconds": 30,
+  "seed": 0,
+  "vcpu": 4,
+  "host_busy": true,
+  "swap": false,
+  "measurements": [
+    {
+      "profile": "compact",
+      "guest_gib": 8,
+      "trial": 1,
+      "result": {
+        "available_kib": 1689652,
+        "cpu_us": 43693631,
+        "cpu_us_per_item": 145645,
+        "delivery": {
+          "accepted": 300,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 198491,
+          "bytes_per_second": 6616,
+          "dispatch_lag_us": {
+            "max": 4196,
+            "p50": 619,
+            "p95": 1055,
+            "p99": 1185
+          },
+          "dispatch_span_us": 29900282,
+          "duration_ms": 29901,
+          "errors": 100,
+          "http_us": {
+            "max": 5389,
+            "p50": 1242,
+            "p95": 2021,
+            "p99": 3034
+          },
+          "items": 300,
+          "logs": 100,
+          "offered": 300,
+          "scenario": "mixed",
+          "seconds": 30,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 100
+        },
+        "groups": 28,
+        "guest_write_bytes": 126500864,
+        "lookup_us": {
+          "max": 157058,
+          "p50": 39257,
+          "p95": 92422,
+          "p99": 103412
+        },
+        "pending_first_poll": 70,
+        "pss_kib": 6406889,
+        "queryable": 300,
+        "schema": 1,
+        "stored": 300,
+        "stored_milli_rps": 7718,
+        "through_storage_ms": 38869,
+        "through_verification_ms": 64595,
+        "verified_milli_rps": 4644
+      }
+    },
+    {
+      "profile": "compact",
+      "guest_gib": 8,
+      "trial": 2,
+      "result": {
+        "available_kib": 1624336,
+        "cpu_us": 43421254,
+        "cpu_us_per_item": 144737,
+        "delivery": {
+          "accepted": 300,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 198491,
+          "bytes_per_second": 6616,
+          "dispatch_lag_us": {
+            "max": 2875,
+            "p50": 643,
+            "p95": 1047,
+            "p99": 1518
+          },
+          "dispatch_span_us": 29900386,
+          "duration_ms": 29901,
+          "errors": 100,
+          "http_us": {
+            "max": 10742,
+            "p50": 1231,
+            "p95": 2580,
+            "p99": 4497
+          },
+          "items": 300,
+          "logs": 100,
+          "offered": 300,
+          "scenario": "mixed",
+          "seconds": 30,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 100
+        },
+        "groups": 28,
+        "guest_write_bytes": 138252288,
+        "lookup_us": {
+          "max": 696594,
+          "p50": 74749,
+          "p95": 287435,
+          "p99": 472705
+        },
+        "pending_first_poll": 29,
+        "pss_kib": 6247784,
+        "queryable": 300,
+        "schema": 1,
+        "stored": 300,
+        "stored_milli_rps": 8214,
+        "through_storage_ms": 36521,
+        "through_verification_ms": 81770,
+        "verified_milli_rps": 3668
+      }
+    },
+    {
+      "profile": "standard",
+      "guest_gib": 20,
+      "trial": 1,
+      "result": {
+        "available_kib": 4497420,
+        "cpu_us": 33959323,
+        "cpu_us_per_item": 113197,
+        "delivery": {
+          "accepted": 300,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 198491,
+          "bytes_per_second": 6616,
+          "dispatch_lag_us": {
+            "max": 1526,
+            "p50": 589,
+            "p95": 1063,
+            "p99": 1175
+          },
+          "dispatch_span_us": 29900040,
+          "duration_ms": 29901,
+          "errors": 100,
+          "http_us": {
+            "max": 6113,
+            "p50": 1258,
+            "p95": 2473,
+            "p99": 3854
+          },
+          "items": 300,
+          "logs": 100,
+          "offered": 300,
+          "scenario": "mixed",
+          "seconds": 30,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 100
+        },
+        "groups": 28,
+        "guest_write_bytes": 113442816,
+        "lookup_us": {
+          "max": 186009,
+          "p50": 39468,
+          "p95": 87869,
+          "p99": 110104
+        },
+        "pending_first_poll": 23,
+        "pss_kib": 15838983,
+        "queryable": 300,
+        "schema": 1,
+        "stored": 300,
+        "stored_milli_rps": 8452,
+        "through_storage_ms": 35492,
+        "through_verification_ms": 62513,
+        "verified_milli_rps": 4799
+      }
+    },
+    {
+      "profile": "standard",
+      "guest_gib": 20,
+      "trial": 2,
+      "result": {
+        "available_kib": 4414876,
+        "cpu_us": 36789130,
+        "cpu_us_per_item": 122630,
+        "delivery": {
+          "accepted": 300,
+          "accepted_per_window_milli_rps": 10000,
+          "bytes": 198491,
+          "bytes_per_second": 6616,
+          "dispatch_lag_us": {
+            "max": 2206,
+            "p50": 599,
+            "p95": 1061,
+            "p99": 1095
+          },
+          "dispatch_span_us": 29900121,
+          "duration_ms": 29901,
+          "errors": 100,
+          "http_us": {
+            "max": 10826,
+            "p50": 1272,
+            "p95": 2307,
+            "p99": 3683
+          },
+          "items": 300,
+          "logs": 100,
+          "offered": 300,
+          "scenario": "mixed",
+          "seconds": 30,
+          "seed": 0,
+          "target_rps": 10,
+          "transactions": 100
+        },
+        "groups": 28,
+        "guest_write_bytes": 67219456,
+        "lookup_us": {
+          "max": 844443,
+          "p50": 80844,
+          "p95": 317506,
+          "p99": 555020
+        },
+        "pending_first_poll": 26,
+        "pss_kib": 15903420,
+        "queryable": 300,
+        "schema": 1,
+        "stored": 300,
+        "stored_milli_rps": 8163,
+        "through_storage_ms": 36749,
+        "through_verification_ms": 82284,
+        "verified_milli_rps": 3645
+      }
+    }
+  ]
+}

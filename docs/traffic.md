@@ -1,0 +1,158 @@
+# Synthetic traffic and application parity
+
+Use separate disposable Linux VMs with fresh full installations and no
+outbound network access. Keep all generated data private. The load target
+is fixed to the internal project on the guest's loopback nginx listener.
+Each guest needs rootful Docker, cgroup v2, a virtio disk named `vda`,
+no swap and the integration environment from `mise run full-deps`.
+Run one trial at a time in a checkout. The upstream test fixture sets a
+known administrator password. Never point these tasks at a shared service.
+
+## Compare two implementations
+
+Use the [full installation procedure](full.md) with identical software pins.
+Run `make standard-population` on the standard guest and
+`make compact-population` on the compact guest. Export
+`TINYSENTRY_DISPOSABLE=1` in each guest first and keep the startup settings
+for that guest, including any child recovery setting.
+
+The cases exercise anonymous and authenticated access, logout, cron incident
+creation and resolution, source mapping, exceptions with shared and unique
+fingerprints, an attachment, nested spans, a structured log and three metric
+types. Each side checks the API against the synthetic inputs. Copy only
+`.work/tmp/standard-population.json` and `.work/tmp/compact-population.json`
+into the same private checkout under `.work/tmp/` after both commands
+succeed. Run `make compare-population`. The comparator matches cases and
+messages, allowing group IDs to differ only when the mapping is one-to-one.
+It detects both unexpected merging and unexpected splitting.
+
+The snapshots cover the four exception cases. Other assertions run
+independently on each guest. Kafka commit behavior, ClickHouse storage,
+process isolation and failure recovery require their own infrastructure
+tests. A development implementation can run the application cases against
+a different topology without claiming those infrastructure guarantees.
+
+## Capture once
+
+The [v1 corpus](../reference/traffic-v1.json) comes from the pinned
+Python and Node SDKs. To regenerate it in the source checkout, run
+`mise run sdk-setup` and `make capture-traffic`. Both SDKs use local
+capture transports. XSH selects the synthetic exception, application
+frame, mechanism, SDK metadata, payload detail, transaction and span
+operations and log fields. Review the diff before committing a new capture.
+Never substitute production traffic.
+
+The entries are normalized templates, so they omit host context, credentials,
+absolute paths, thread data and original timing. Replay prepares every
+envelope before the timer starts. It assigns a fresh trial namespace,
+event IDs, fingerprints, trace and span IDs and synthetic timestamps.
+Transactions use a one-second duration and one child span. The log for each
+complete triple refers to that child. The error has its own grouping key.
+No fixture application or SDK transport runs during the timed replay.
+The Python API tests start after the storage check.
+
+## Measure ingestion
+
+After the population gate creates the local test account, run one rung.
+
+```sh
+export TINYSENTRY_DISPOSABLE=1
+TINYSENTRY_RPS=1 TINYSENTRY_SECONDS=12 TINYSENTRY_SEED=0 make traffic
+```
+
+The generator schedules one item per envelope at absolute monotonic
+deadlines with up to 16 concurrent requests. The default `mixed` scenario
+cycles error, transaction and log, stopping at the requested count.
+Use at least three envelopes. Set `TINYSENTRY_SCENARIO=errors` to isolate
+the four exception shapes, short and larger payloads and shared and unique
+groups. The seed controls their order. Keep the genuine SDK cases and the
+[five-minute mixed workload](full.md#live-workloads) as separate checks.
+
+The ladder accepts 1, 10, 100, 500, 1000 and 5000 requests per second.
+The default is 1 for 10 seconds. Each trial is bounded to 300 seconds and
+5000 envelopes. These are input limits. The high rungs permit brief bursts
+only. Stop escalating after a failure, schedule slip, growing backlog,
+or resource pressure. Never extrapolate sustainable throughput from a burst.
+
+- The first JSON record shows the requested rate and interval, actual count
+  dispatched, HTTP 200 count, payload bytes, dispatch span, dispatch lag
+  and HTTP latency. Quantiles use nearest rank. The nominal window includes
+  one interval after the final scheduled dispatch. The sender rejects any
+  lag over 100 ms or incomplete acceptance.
+- The second record requires exact ClickHouse ID membership and row count
+  twice for errors, transactions and logs. It uses event IDs for errors
+  and transactions and the unique trace ID for each log. The API checks
+  every exception, issue group, transaction's child and parent span IDs,
+  and log body and trace ID. They do not count duplicate child spans.
+  The first storage poll estimates outstanding rows after the last HTTP
+  response. The later checks cannot detect duplicates that arrive after
+  verification or prove crash durability.
+- Rates in milli-RPS divide counts by the stated interval. Storage and
+  verification times start at the first send. Verification includes
+  sequential API reads and polling. Lookup latency covers each item query
+  through success. It is distinct from submission-to-visibility latency.
+- Container CPU counters and guest disk sectors cover dispatch through
+  storage polling, including background work. PSS and available RAM are
+  endpoint samples. The generator shares the guest. Use isolated senders,
+  repeated interleaved trials, equal budgets and sustained queue observations
+  before attributing differences to a candidate.
+
+## Observe a completed trial
+
+Copy the candidate's private `.work/tmp/traffic.json` to
+`.work/tmp/observe.json` in a separately initialized observer that passed
+its population gate. Run `TINYSENTRY_DISPOSABLE=1 make observe` there.
+The handoff includes a digest of the candidate Relay identity, duration
+and two counts. The observer checks for a different identity and sends
+one synthetic event locally. It verifies the values by event ID without
+exporting a second report. There is no automatic forwarding or retry loop.
+The handoff happens outside the timed interval. Keep independent measurements
+even when the observer is unavailable.
+
+## First replay observations
+
+Both guests ran concurrently on a busy x86_64 KVM host with four
+vCPUs each, no swap and outbound access blocked. Standard used 20 GiB
+and compact used 8 GiB with one child replacement permitted. Both started
+from independent offline restores. The guest budgets differ. These short
+observations cannot establish a speed ratio or maximum sustainable RPS.
+
+The [mixed trial records](../reference/replay.json) cover two runs per
+profile at 10 envelopes/s for 30 seconds with seed 0. Each sent 198,491
+payload bytes across 100 errors, 100 transactions with one child span
+each and 100 logs. Each guest stored and returned all 300 items on both
+runs, with 28 distinct issue groups. No duplicate error or transaction
+IDs or repeated log trace IDs appeared in the two storage checks.
+The replay guests did not contain the SDK capture programs.
+
+| Profile | Trial | HTTP p99 (ms) | Missing at first poll | Storage confirmed (s) | Lookup p99 (ms) | Verification complete (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Compact | 1 | 3.03 | 70 | 38.87 | 103.4 | 64.60 |
+| Compact | 2 | 4.50 | 29 | 36.52 | 472.7 | 81.77 |
+| Standard | 1 | 3.85 | 23 | 35.49 | 110.1 | 62.51 |
+| Standard | 2 | 3.68 | 26 | 36.75 | 555.0 | 82.28 |
+
+Times start at the first send. The first poll follows the final response.
+Sequential readback made up a substantial share of the loop and varied
+between trials. Storage confirmation includes the polling interval.
+Missing rows at that first poll are a snapshot of pending work. They
+do not establish a sustained queue growth rate.
+
+Before those runs each guest completed error-only trials at 1 and 10
+envelopes/s for ten seconds, then 100/s for five seconds. Both returned
+all 500 errors in the burst. Compact still had 399 pending on first poll
+and confirmed storage at 37.87 seconds. Standard had 405 pending and
+confirmed storage at 16.54 seconds. Escalation stopped there. Each guest
+then passed a mixed smoke run at 1/s for twelve seconds. A separate
+observer retrieved the compact summary. An attempt to observe a local
+report on its originating installation was rejected.
+
+The observer check covers a single post-run event. The internal SDK
+still logged 403 responses during the application tests. The web
+container logged Django CSRF rejections for `/api/1/envelope/` while
+the nginx listener returned 200 for replay. The internal project DSN
+falls back to the installation URL, which uses loopback. Inside the
+web container that address reaches Django directly. Keep CSRF checks
+intact. Live internal reporting needs a separate routable observer,
+explicit SDK configuration, filtering and a bounded export budget.
+The offline handoff makes no change to internal SDK configuration.

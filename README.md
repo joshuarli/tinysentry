@@ -13,6 +13,13 @@ TinySentry explores how to run the self-hosted Sentry stack on a single machine 
 
 ## Current results
 
+The [synthetic traffic lab](docs/traffic.md) runs the same SDK cases on
+standard and compact installations, compares issue grouping, drives a
+bounded open-loop replay of captured errors, transactions and logs and
+checks application results through the API.
+An optional separate observer records one summary after a trial. Maximum
+sustainable mixed throughput remains unmeasured.
+
 See the [architecture scorecard, behavioral matrix and release gates](docs/compatibility.md). The [checkout CLI](docs/full.md#compact-lifecycle) selects standard or compact execution on a dedicated guest. [Prepared reset](docs/full.md#prepared-guest-reset) reached a median of 21.02 seconds through SDK issue verification across five resets of the same instance. Two exceeded 30 seconds.
 
 The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. A disconnected guest restored all runtime images and both databases with empty Docker and containerd stores. A [12 GiB guest](docs/full.md#12-gib-trials) with swap disabled passed the SDK and restart workload using staged Snuba startup, inline tasks and reduced concurrency. The opt-in [8 GiB experiment](docs/full.md#8-gib-experiment) ran all 53 roles in 23 containers without guest swap. It passed ten upstream tests and recovered a 40-event SDK backlog on both sides of a restart. Sustained throughput and exhaustive behavioral parity remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
@@ -204,8 +211,10 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Qualify the 8 GiB distribution first. Keep `make compact-parity` as a
-regression gate and extend the [behavioral matrix](docs/compatibility.md)
+Qualify the 8 GiB distribution first. Measure how much mixed traffic each
+candidate can sustain while preserving application results. Keep
+`make compact-parity` as a regression gate and extend the
+[behavioral matrix](docs/compatibility.md)
 with Replay, native symbolication and alert delivery. Compare compact and
 independent consumers across offset commits, pooled failures and shutdown.
 Extend the [editable checkout tests](docs/compatibility.md#development-checks)
