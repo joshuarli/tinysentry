@@ -94,7 +94,7 @@ let catalog = task_runner.Catalog(
     task_runner.Task(name: "editable-test", summary: "exercise isolated source overlays", targets: ["editable-test"]),
     task_runner.Task(name: "compact-prime", summary: "prepare the local integration account", targets: ["compact-prime"]),
     task_runner.Task(name: "compact-first", summary: "resolve a fresh SDK error to its issue", targets: ["compact-first"]),
-    task_runner.Task(name: "compact-parity", summary: "verify cron recovery and source maps", targets: ["compact-parity"]),
+    task_runner.Task(name: "compact-parity", summary: "verify login, cron recovery and source maps", targets: ["compact-parity"]),
     task_runner.Task(name: "compact-mixed", summary: "verify five minutes of mixed SDK traffic", targets: ["compact-mixed"]),
     task_runner.Task(name: "compact-guest", summary: "qualify the shared full profile in an 8 GiB guest", targets: ["compact-guest"]),
     task_runner.Task(name: "full-guest", summary: "qualify SDK persistence under a whole-guest budget", targets: ["full-guest"]),

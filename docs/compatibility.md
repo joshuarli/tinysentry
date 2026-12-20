@@ -13,7 +13,7 @@ describes how to repeat the experiments.
 | Standard OCI | 53 independent services, ten upstream integration cases, SDK grouping and restart | Compatibility control. Needs more than the compact guest budget. |
 | Compact OCI | 21 independent containers plus 14 Django and 18 Snuba commands under two parents | Experimental. Each parent shares preloaded memory via fork. The web and Snuba APIs remain independent. |
 | Whole guest | [Two 8 GiB runs](../reference/guest-8g.json), four vCPUs, no guest swap, 6.05–6.06 GiB post-workload process PSS after restart | Earlier full-profile PSS was about 14.9 GiB under different conditions. No controlled savings percentage. 6 GiB and 4 GiB guests remain open. |
-| Offline restore | Empty image store, verified archives, PostgreSQL dump, ClickHouse schema backup, new instance credentials | Private caches. Image import, logical restore and application startup have separate costs. |
+| Offline restore | Verified archives, PostgreSQL dump and ClickHouse schema backup. [Two offline installations](full.md#two-offline-installations-from-one-disk) generated distinct application identities. | The private disk retains OS and Docker identities. Cross-owner provisioning remains open. |
 | [Prepared reset](full.md#prepared-guest-reset) | Median 21.02 s through SDK issue verification across five resets of one prepared guest | Three below 30 s. First load took 55.83 s. No new identity on reset. |
 | Development | Offline dependency resolution, module overlays and four upstream tests from editable checkouts | Multi-service tests, workspace persistence across resets and isolated databases remain open. |
 
@@ -31,12 +31,12 @@ not certify the wider feature. Recheck against each new upstream pin.
 | UI assets and caches | Exercised | Redirect, asset rewrite, Memcached and Valkey cases. Browser journeys remain open. |
 | Transactions and profiling | Partial | Upstream transaction case queries profiles and spans. Verify individual profile contents and correlation. |
 | Logs, metrics, feedback | Partial | Upstream ingestion and dataset queries. Existing rows can satisfy some upstream predicates. |
-| Authentication | Partial | Local fixture login and authenticated API calls. Session expiry, logout and recovery remain open. |
+| Authentication | Partial | The [login test](../tests/upstream/test_login.py) observed 401, 200 and 401 for the same project keys endpoint before login, after login and after logout. Session expiry and account recovery remain open. |
 | Authorization | Partial | Anonymous project key lookup returned HTTP 401 and the fixture login retrieved the DSN. Cross-project denial, role changes and token scopes remain open. |
 | Replay | Open | Upload, segment retrieval, linkage and deletion. |
-| Symbolication and source maps | Open | JavaScript upload and frame assertions in `make compact-parity` await a live run. Native fixtures remain open. |
+| Symbolication and source maps | Partial | The [JavaScript test](../tests/upstream/test_maps.py) uploaded release files and verified the original file, function, line, column and source context. Native symbolication remains open. |
 | Alerts and task side effects | Open | Verify delivery in an isolated sink and check retries and duplicate suppression. |
-| Uptime and cron monitors | Open | Cron failure and recovery in `make compact-parity` await a live run. Also verify missed deadlines, incidents and uptime transitions. |
+| Uptime and cron monitors | Partial | The [cron test](../tests/upstream/test_cron.py) verified both SDK check-in IDs, the environment status and an active incident that cleared on recovery. Missed deadlines and uptime transitions remain open. |
 | Retention | Partial | Cleanup jobs run. Verify expiry boundaries, deletion and preservation of recent data. |
 | Backup and restore | Partial | Migration seeds restore. Recover populated databases, blobs, identities and offsets together. |
 | Upgrades | Open | Migrate a populated prior release and exercise rollback or recovery. |
@@ -114,7 +114,9 @@ No upstream adoption is assumed.
 
 ## Publication
 
-Review a source release separately. Enumerate the exact tracked files
+The [source notices](../THIRD_PARTY_NOTICES.md) identify the upstream
+material and terms for the current source tree. Review each new source
+release separately. Enumerate the exact tracked files
 and reachable history proposed for publication, check authorship and
 rights for patches, fixtures and generated metadata, and reproduce the
 build from documented public inputs in a clean environment. Exclude

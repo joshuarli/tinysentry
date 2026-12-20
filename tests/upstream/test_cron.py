@@ -41,7 +41,9 @@ def test_cron_failure_and_recovery(
             endpoint,
             client,
             lambda body: any(
-                env["name"] == "production" and env["status"] == status
+                env["name"] == "production"
+                and env["status"] == status
+                and (env["activeIncident"] is not None) == (status == "error")
                 for env in json.loads(body)["environments"]
             ),
         )

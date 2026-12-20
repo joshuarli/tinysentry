@@ -109,7 +109,8 @@ proc suite(root: Path) {
       }
     } else if args == ["compact-parity"] {
       env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test", PYTHONDONTWRITEBYTECODE: "1"}) {
-        run --timeout=600s ../pytest-env/bin/pytest -q --tb=no -p conftest --noconftest -p no:cacheprovider fp"{root}/tests/upstream/test_cron.py" fp"{root}/tests/upstream/test_maps.py"
+        let parity_cases = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py"]]
+        run --timeout=600s ../pytest-env/bin/pytest -q --tb=no -p conftest --noconftest -p no:cacheprovider @parity_cases
       }
     } else if args[0] in PROBES {
       let fixture = p"_integration-test/test_compact.py"

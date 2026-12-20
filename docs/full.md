@@ -135,6 +135,49 @@ image ID. Dispose of the guest if any import or restore step fails.
 This procedure covers runtime images only. Build inputs and permission
 to redistribute third-party software remain separate concerns.
 
+### Two offline installations from one disk
+
+Two x86_64 guests initialized separately from one read-only disk. Each
+had four vCPUs, 8 GiB, no swap and outbound access blocked. The disk
+contained the verified images, migration seeds, source and test tools.
+It had no TinySentry installation, Docker containers or volumes. Neither
+guest restored a memory checkpoint.
+
+Both restores reported 775 Django migrations. Before test account setup,
+each database had zero users, one project key and zero releases. The
+Sentry signing key, Relay UUID, Relay public key and project public key
+differed in all four comparisons. Within each installation the UUID
+stayed the same across the switch to compact execution.
+
+Use a private lab with a single owner for this procedure.
+
+1. Follow the empty-store procedure above through `make full-load`.
+   Stage the frozen integration dependencies before disconnecting. Stop
+   before `make full-restore`. Shut down the guest and make the disk
+   read-only.
+2. Create two separate qcow2 overlays with that disk as their backing
+   file. Boot each with its own isolated network and no outbound access.
+   Check that `docker volume ls -q` and `docker ps -aq` return nothing
+   and `.work/tmp/tinysentry` is absent in each checkout.
+3. In each guest run `TINYSENTRY_STARTUP=parallel make full-restore`,
+   `make stop`, then `./tinysentry identity`. Start compact execution
+   with `TINYSENTRY_CHILD_RECOVERY=once` exported for startup and tests.
+4. Compare the UUIDs and private, locally computed SHA-256 fingerprints
+   of the generated `system.secret-key` line in `sentry/config.yml`,
+   `public_key` in `relay/credentials.json` and the single
+   `sentry_projectkey.public_key` for project 1. Keep both the values
+   and fingerprints out of logs and published results.
+5. Run `make compact-parity` twice on the first guest and
+   `make compact-test` on the second. Check PostgreSQL for
+   `sentry_monitor.slug LIKE 'cron-%'` and
+   `sentry_release.version LIKE 'maps-%'`. Both tables had matching
+   rows only on the first guest. All four parity cases passed on both
+   runs and all ten upstream cases passed on the second guest.
+
+The disk still carries operating system and Docker identities, SSH
+configuration and third-party binaries. This checks application identity
+generation only. Never distribute this disk or share it across owners.
+
 ## Resource experiments
 
 Run `sh scripts/xsh/run scripts/reference/memory.xsh tinysentry` as root
@@ -923,11 +966,19 @@ zero restarts.
 
 Run `make compact-parity` on an isolated, running 8 GiB compact guest
 after `mise run full-deps`. The upstream fixture creates or updates the
-test administrator. The cron probe submits a failed check-in followed by
-a successful one and waits for each ID and environment transition.
+test administrator. The suite checks that the project keys endpoint
+returns 401 for an anonymous request and 200 while signed in. All probes
+share the upstream login. Session teardown logs out and requires 401
+from the previously authenticated client. The cron probe submits a failed
+check-in followed by a successful one and waits for each ID, environment
+transition and the corresponding opening and closing of an incident.
 The source map probe uploads a synthetic release, script and map, then
-resolves a JavaScript frame by event ID. Both probes leave data behind,
-including a scheduled monitor. Discard the test guest after use. Keep
+resolves a JavaScript frame by event ID. The minified frame must point
+inside the function. The fixture maps the throw at line 1, column 14 to
+`originalFunction` at line 2, column 3 of `original.js`. The start of
+the declaration is outside the named scope and can retain the minified
+function name. These probes leave data behind, including a scheduled
+monitor. Discard the test guest after use. Keep
 this workload separate from empty-state and timing trials.
 
 Install the upstream integration dependencies first. From a running compact

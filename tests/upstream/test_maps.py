@@ -21,16 +21,18 @@ def test_javascript_source_map(client_login: tuple[httpx.Client, httpx.Response]
         f"{API}/organizations/sentry/releases/",
         json={"version": release, "projects": ["internal"]},
         headers=headers,
+        timeout=30,
     )
     assert response.status_code == 201, response.text
 
+    throw_line = "  throw new Error('synthetic');"
     source_map = json.dumps({
         "version": 3,
         "file": "app.min.js",
         "sources": ["original.js"],
-        "sourcesContent": ["function originalFunction() { throw new Error('synthetic'); }"],
+        "sourcesContent": ["function originalFunction() {\n" + throw_line + "\n}"],
         "names": ["originalFunction"],
-        "mappings": "AAAAA",
+        "mappings": "AAAA,SAASA,IACP",
     })
     files = {
         "~/app.min.js": "function a(){throw new Error('synthetic')}\n//# sourceMappingURL=app.min.js.map",
@@ -42,6 +44,7 @@ def test_javascript_source_map(client_login: tuple[httpx.Client, httpx.Response]
             data={"name": name},
             files={"file": (name.rsplit("/", 1)[-1], contents)},
             headers=headers,
+            timeout=30,
         )
         assert response.status_code == 201, response.text
 
@@ -57,7 +60,7 @@ def test_javascript_source_map(client_login: tuple[httpx.Client, httpx.Response]
                 "abs_path": "https://example.invalid/app.min.js",
                 "function": "a",
                 "lineno": 1,
-                "colno": 1,
+                "colno": 14,
                 "in_app": True,
             }]},
         }]},
@@ -71,4 +74,5 @@ def test_javascript_source_map(client_login: tuple[httpx.Client, httpx.Response]
     frame = exception["data"]["values"][0]["stacktrace"]["frames"][0]
     assert frame["filename"].endswith("original.js"), frame
     assert frame["function"] == "originalFunction", frame
-    assert frame["lineNo"] == 1, frame
+    assert (frame["lineNo"], frame["colNo"]) == (2, 3), frame
+    assert [2, throw_line] in frame["context"], frame
