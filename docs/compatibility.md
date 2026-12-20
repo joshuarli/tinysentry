@@ -14,6 +14,7 @@ describes how to repeat the experiments.
 | Compact OCI | 21 independent containers plus 14 Django and 18 Snuba commands under two parents | Experimental. Each parent shares preloaded memory via fork. The web and Snuba APIs remain independent. |
 | Whole guest | [Two 8 GiB runs](../reference/guest-8g.json), four vCPUs, no guest swap, 6.05–6.06 GiB post-workload process PSS after restart | Earlier full-profile PSS was about 14.9 GiB under different conditions. No controlled savings percentage. 6 GiB and 4 GiB guests remain open. |
 | Offline restore | Empty image store, verified archives, PostgreSQL dump, ClickHouse schema backup, new instance credentials | Private caches. Image import, logical restore and application startup have separate costs. |
+| [Prepared reset](full.md#prepared-guest-reset) | Median 21.02 s through SDK issue verification across five resets of one prepared guest | Three below 30 s. First load took 55.83 s. No new identity on reset. |
 | Development | Offline dependency resolution and editable modules in both application images | Full source checkouts, multi-service tests, workspace persistence and isolated reset remain open. |
 
 ## Behavioral matrix
@@ -31,7 +32,7 @@ not certify the wider feature. Recheck against each new upstream pin.
 | Transactions and profiling | Partial | Upstream transaction case queries profiles and spans. Verify individual profile contents and correlation. |
 | Logs, metrics, feedback | Partial | Upstream ingestion and dataset queries. Existing rows can satisfy some upstream predicates. |
 | Authentication | Partial | Local fixture login and authenticated API calls. Session expiry, logout and recovery remain open. |
-| Authorization | Open | Cross-project denial, role changes and token scopes. |
+| Authorization | Partial | Anonymous project key lookup returned HTTP 401 and the fixture login retrieved the DSN. Cross-project denial, role changes and token scopes remain open. |
 | Replay | Open | Upload, segment retrieval, linkage and deletion. |
 | Symbolication and source maps | Open | Upload known artifacts and verify resolved frames for native and JavaScript failures. |
 | Alerts and task side effects | Open | Verify delivery in an isolated sink and check retries and duplicate suppression. |

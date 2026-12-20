@@ -2,7 +2,7 @@
 
 A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
-See the [architecture scorecard, behavioral matrix and release gates](docs/compatibility.md).
+See the [architecture scorecard, behavioral matrix and release gates](docs/compatibility.md). The [checkout CLI](docs/full.md#compact-lifecycle) selects standard or compact execution on a dedicated guest. [Prepared reset](docs/full.md#prepared-guest-reset) reached a median of 21.02 seconds through SDK issue verification across five resets of the same instance. Two exceeded 30 seconds.
 
 The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. A disconnected guest restored all runtime images and both databases with empty Docker and containerd stores. A [12 GiB guest](docs/full.md#12-gib-trials) with swap disabled passed the SDK and restart workload using staged Snuba startup, inline tasks and reduced concurrency. The opt-in [8 GiB experiment](docs/full.md#8-gib-experiment) ran all 53 roles in 23 containers without guest swap. It passed ten upstream tests and recovered a 40-event SDK backlog on both sides of a restart. Sustained throughput and exhaustive behavioral parity remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
 

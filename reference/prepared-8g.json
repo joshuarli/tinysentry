@@ -1,0 +1,68 @@
+{
+  "kind": "exploratory",
+  "guest": {
+    "arch": "x86_64",
+    "vcpus": 4,
+    "budget_gib": 8,
+    "swap_kib": 0,
+    "containers": 23,
+    "outbound_network": false
+  },
+  "qemu": "11.1.4",
+  "checkpoint_gib": 7.58,
+  "prepare": {
+    "logical_restore_s": 115,
+    "stop_and_stage_s": 11,
+    "compact_up_s": 37,
+    "prime_s": 29,
+    "observed_checkpoint_wait_s": 5909.68
+  },
+  "unique_first_error_ids": 6,
+  "rows_after_each_probe": 1,
+  "automatic_restarts": 0,
+  "oom_kills": 0,
+  "runs": [
+    {
+      "reset": 0,
+      "qemu_start_ms": 43250,
+      "guest_workload_ms": 8049,
+      "elapsed_ms": 55830,
+      "qemu_read_bytes_after_probe": 6737375232
+    },
+    {
+      "reset": 1,
+      "qemu_start_ms": 9480,
+      "guest_workload_ms": 6934,
+      "elapsed_ms": 19310,
+      "qemu_read_bytes_after_probe": 1933312
+    },
+    {
+      "reset": 2,
+      "qemu_start_ms": 10630,
+      "guest_workload_ms": 8863,
+      "elapsed_ms": 20720,
+      "qemu_read_bytes_after_probe": 495616
+    },
+    {
+      "reset": 3,
+      "qemu_start_ms": 25270,
+      "guest_workload_ms": 9928,
+      "elapsed_ms": 37050,
+      "qemu_read_bytes_after_probe": 2308210688
+    },
+    {
+      "reset": 4,
+      "qemu_start_ms": 31250,
+      "guest_workload_ms": 6900,
+      "elapsed_ms": 40900,
+      "qemu_read_bytes_after_probe": 832720896
+    },
+    {
+      "reset": 5,
+      "qemu_start_ms": 13120,
+      "guest_workload_ms": 6685,
+      "elapsed_ms": 21020,
+      "qemu_read_bytes_after_probe": 915660800
+    }
+  ]
+}

@@ -945,3 +945,67 @@ children again exhausted the budget. Both groups exited with status 1,
 21 containers stayed up and both APIs stayed healthy. The trial used
 idle faults. It does not establish delivery guarantees at an offset
 commit boundary.
+
+## Prepared guest reset
+
+The [timing record](../reference/prepared-8g.json) covers a single,
+private developer instance. A fresh logical restore into empty volumes
+produced a different Sentry secret, Relay identity and project key from
+the preceding installation. Restoring a memory checkpoint **reuses that
+instance's identity**. Never share the disk, run two copies concurrently,
+reuse it across tenants or publish a checkpoint. Treat all guest memory
+as secret. Reset discards every write since preparation.
+
+| Launch | QEMU startup (s) | Whole wake through verified SDK issue (s) |
+|---|---:|---:|
+| First load | 43.25 | 55.83 |
+| Reset 1 | 9.48 | 19.31 |
+| Reset 2 | 10.63 | 20.72 |
+| Reset 3 | 25.27 | 37.05 |
+| Reset 4 | 31.25 | 40.90 |
+| Reset 5 | 13.12 | 21.02 |
+
+Three of five subsequent resets finished under 30 seconds. Their
+median across all five was 21.02 seconds. Each of the six launches
+left exactly one stored error, with six distinct IDs across launches.
+The guest had no swap, no kernel OOM kills and no automatic container
+restarts. API checks included login, project DSN lookup, SDK submission,
+event payload and issue membership. The ten unmodified upstream cases
+passed separately after reset 5.
+
+The host was busy. QEMU process disk reads sampled after verification
+ranged from under 1 MiB to over 6 GiB. Cache residency was uncontrolled.
+The observations support a fast cached path. They do not establish an
+absolute latency guarantee or time to create a new identity.
+
+### Reproduction boundary
+
+1. Use a disposable x86_64 KVM guest with four vCPUs, 8 GiB, no swap
+   and a writable qcow2 disk. Use QEMU 11.1.4, q35, host CPU, virtio
+   disk and NIC, and a private monitor socket. Stage all tools and test
+   dependencies before blocking outbound access. Keep SSH available.
+2. With the verified images cached, time `make full-restore` using
+   parallel startup. Stop the standard profile and stage the test
+   environment. Enable one child replacement, start the compact
+   profile and run `make compact-prime`. The measured times were 115,
+   11, 37 and 29 seconds respectively. Verify empty error storage,
+   service health and the absence of attached clients. Sync the disk.
+3. From the monitor issue `stop`, `savevm prepared` and `info snapshots`.
+   Confirm the checkpoint before exiting QEMU. The VM state was
+   7.58 GiB. The interval to confirmed completion was about 98 minutes
+   under heavy I/O contention. A separate migration-file attempt failed
+   during disk handoff and was discarded.
+4. Start the host monotonic timer just before launching a new QEMU
+   process with the same arguments and `-loadvm prepared`. Include
+   daemon startup, SSH availability, guest UTC clock correction from the
+   host and `make compact-first` in the guest. Stop the host timer after
+   the command returns successfully. The guest timer covers only the
+   workload and validation. Never subtract it from the wake result.
+5. Check `errors_local` for one distinct new event and inspect container
+   restart counters. Exit the disposable VM and repeat step 4 to discard
+   its copy-on-write changes. Rebuild from logical seeds when the pins,
+   guest hardware, dependencies or instance owner change.
+
+The earlier unprimed trial took 40.24 seconds including user creation.
+Its guest clock lagged after resume, so all six later trials include
+clock correction. Workload and host conditions differ between trials.
