@@ -211,8 +211,16 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Qualify the 8 GiB distribution first. Measure how much mixed traffic each
-candidate can sustain while preserving application results. Keep
+Qualify the 8 GiB distribution first. Start with the
+[five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay).
+Target three consecutive passes on an idle host. Then aim for 100 mixed
+envelopes/s for five minutes with every result verified and storage
+confirmed within ten seconds of the last response. That requires a
+separate generator and a bounded way to reconcile 30,000 items before
+raising the current 5,000-envelope limit. Measure observer overhead
+with paired runs. For development, target less than a minute from an
+edit to passing representative Sentry and Snuba tests in isolated state.
+Keep
 `make compact-parity` as a regression gate and extend the
 [behavioral matrix](docs/compatibility.md)
 with Replay, native symbolication and alert delivery. Compare compact and

@@ -1,3 +1,4 @@
+use budget
 use observer
 use profiles
 use traffic
@@ -13,16 +14,6 @@ proc verify(expected: Record, test: Str) {
   }
 }
 
-proc stored(prefix: Str, mixed: Bool) -> Result[List[Str], Error] {
-  guard rx"^[a-f0-9]{16}$".matches(prefix) else { fail "invalid trial prefix" }
-  let errors = f"SELECT concat('error:', replaceAll(toString(event_id), '-', '')) FROM errors_local WHERE startsWith(replaceAll(toString(event_id), '-', ''), '{prefix}')"
-  let transactions = f"SELECT concat('transaction:', replaceAll(toString(event_id), '-', '')) FROM transactions_local WHERE startsWith(replaceAll(toString(event_id), '-', ''), '{prefix}')"
-  let logs = f"SELECT concat('log:', replaceAll(toString(trace_id), '-', '')) FROM eap_items_1_local WHERE item_type = 3 AND startsWith(replaceAll(toString(trace_id), '-', ''), '{prefix}')"
-  let query = if mixed { [errors, transactions, logs].join(" UNION ALL ") } else { errors }
-  let rows = run.text --timeout=15s docker --host unix:///var/run/docker.sock exec tinysentry-clickhouse-1 clickhouse-client -q $query
-  Ok([row for row in rows.lines() if row != ""])
-}
-
 proc record_observation(key: Str, identity: Str) {
   let report = json.decode(p".work/tmp/observe.json".read_text()?)?
   let origin = json.get(report, ["origin"], null).require(Str)?
@@ -31,14 +22,15 @@ proc record_observation(key: Str, identity: Str) {
   let offered = json.get(report, ["offered"], null).require(Int)?
   let accepted = json.get(report, ["accepted"], null).require(Int)?
   let id = (run.text openssl rand -hex 16).trim()
-  let body = observer.envelope(id, elapsed, offered, accepted)?
+  let metrics = json.get(report, ["metrics"], null).require(Map[Int])?
+  let body = observer.envelope(id, elapsed, offered, accepted, metrics)?
   guard traffic.post(key, body, time.monotonic()?)?.status == 200 else { fail "observer rejected envelope" }
-  verify({id: id, accepted: accepted, offered: offered, duration_ms: elapsed}, "test_observer")
+  verify({id: id, accepted: accepted, offered: offered, duration_ms: elapsed, metrics: metrics}, "test_observer")
   print "observer retrieved the synthetic benchmark event"
 }
 
 proc main() {
-  guard args.len() == 1 and args[0] in ["traffic", "observe"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
+  guard args.len() == 1 and args[0] in ["traffic", "observe", "sustain"] and p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" and env.get_or("TINYSENTRY_DISPOSABLE", "")? == "1" else {
     fail "requires a disposable full guest and TINYSENTRY_DISPOSABLE=1"
   }
   let binding = run.text docker --host unix:///var/run/docker.sock port tinysentry-nginx-1 80/tcp
@@ -54,16 +46,25 @@ proc main() {
   }
   let report = p".work/tmp/traffic.json"
   if report.exists() { report.remove() }
-  let rate = env.get_or("TINYSENTRY_RPS", "1")? as Int
-  let seconds = env.get_or("TINYSENTRY_SECONDS", "10")? as Int
+  let sustain = args == ["sustain"]
+  let rate = env.get_or("TINYSENTRY_RPS", if sustain { "10" } else { "1" })? as Int
+  let seconds = env.get_or("TINYSENTRY_SECONDS", if sustain { "300" } else { "10" })? as Int
   let seed_value = env.get_or("TINYSENTRY_SEED", "0")? as Int
   let nonce = (run.text openssl rand -hex 16).trim()
   let scenario = env.get_or("TINYSENTRY_SCENARIO", "mixed")?
   guard scenario in ["errors", "mixed"] else { fail "expected mixed or errors" }
   let mixed = scenario == "mixed"
+  if sustain {
+    guard rate == 10 and seconds == 300 and mixed and seed_value == 0 else { fail "sustain requires the fixed mixed workload" }
+    let _ = budget.sample(p"/proc/meminfo".read_lines()?, p"/proc/vmstat".read_lines()?, 8)?
+    let cpus = run.text getconf _NPROCESSORS_ONLN
+    guard cpus.trim() == "4" else { fail "sustain requires four guest CPUs" }
+  }
   let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed)?
   let initial = traffic.sample()?
-  let receipts = traffic.send(events, rate, key)?
+  guard !sustain or initial.services.len() == 23 else { fail "sustain requires compact execution" }
+  let trial = traffic.send(events, rate, key, mixed)?
+  let receipts = trial.receipts
   let accepted = [r for r in receipts if r.status == 200].len()
   let late = [r.late_us for r in receipts]
   let ack = [(r.done_ns - r.sent_ns) / 1000 for r in receipts]
@@ -82,12 +83,13 @@ proc main() {
   print --flush (json.encode(delivery)?)
   guard receipts.len() == events.len() and accepted == events.len() else { fail "incomplete HTTP acceptance" }
   guard [d for d in late if d > 100000].is_empty() else { fail "sender missed schedule by over 100 ms" }
-  let first = stored(nonce[..16], mixed)?
+  let first_at = time.monotonic()?
+  let first = traffic.stored(nonce[..16], mixed)?
   var rows = first
   for _ in range(60) {
     break when rows.len() >= events.len()
     time.sleep(1s)
-    rows = stored(nonce[..16], mixed)?
+    rows = traffic.stored(nonce[..16], mixed)?
   }
   let drained = time.monotonic()?
   let expected = [f"{event.kind}:{event.id}" for event in events]
@@ -95,23 +97,42 @@ proc main() {
   let after = traffic.sample()?
   guard initial.services == after.services and initial.oom == after.oom else { fail "service change or guest OOM" }
   let checks = [{kind: event.kind, id: event.id, expected: event.expected} for event in events]
-  let lookup = p".work/tmp/lookup-us.json"
+  let lookup = p".work/tmp/readback.json"
   if lookup.exists() { lookup.remove() }
   verify({events: checks}, "test_events")
-  let lookups = json.decode(lookup.read_text()?)?.require(List[Int])?
-  guard lookups.len() == checks.len() else { fail "incomplete API readback" }
-  traffic.reconcile(expected, stored(nonce[..16], mixed)?)
+  let readback = json.decode(lookup.read_text()?)?
+  let verified = json.get(readback, ["verified"], null).require(List[Str])?
+  traffic.reconcile(expected, verified)
+  let lookups = json.get(readback, ["lookup_us"], null).require(List[Int])?
+  traffic.reconcile(expected, traffic.stored(nonce[..16], mixed)?)
+  let final = traffic.sample()?
+  guard initial.services == final.services and initial.oom == final.oom else { fail "service change or guest OOM during readback" }
   let complete = (time.monotonic()? - sent[0]) / 1000000
   let storage_ms = (drained - sent[0]) / 1000000
-  let result = {schema: 1, delivery: delivery, stored: rows.len(), pending_first_poll: events.len() - first.len(),
-                queryable: checks.len(), groups: set.from([event.expected.get("group")? for event in events if event.kind == "error"]).len(),
+  let pending = traffic.backlog(events, receipts, first, first_at)?
+  let samples = [traffic.backlog(events, receipts, check.rows, check.at)? for check in trial.samples]
+  let backlog = [@samples, pending]
+  let memory = [check.available for check in trial.samples]
+  let available = [initial.available, @memory, after.available, final.available] |> sort |> collect()
+  let drain_ms = (drained - finished[-1]) / 1000000
+  let result = {schema: 2, delivery: delivery, stored: rows.len(), pending_first_poll: events.len() - first.len(),
+                backlog: backlog, drain_ms: drain_ms,
+                min_sampled_available_kib: available[0],
+                queryable: verified.len(), groups: set.from([event.expected.get("group")? for event in events if event.kind == "error"]).len(),
+                item_lookups: lookups.len(),
                 lookup_us: traffic.distribution(lookups)?,
                 through_storage_ms: storage_ms, through_verification_ms: complete,
                 stored_milli_rps: rows.len() * 1000000 / storage_ms, verified_milli_rps: checks.len() * 1000000 / complete,
                 cpu_us: after.cpu - initial.cpu, cpu_us_per_item: (after.cpu - initial.cpu) / events.len(),
                 pss_kib: after.pss, available_kib: after.available, guest_write_bytes: after.written - initial.written}
   print (json.encode(result)?)
-  report.write_atomic(json.encode({origin: origin, duration_ms: duration, offered: receipts.len(), accepted: accepted})?)
+  let metrics = {stored: rows.len(), queryable: verified.len(), drain_ms: drain_ms, verification_ms: complete,
+                 min_available_kib: available[0], http_p99_us: json.get(delivery, ["http_us", "p99"], null).require(Int)?,
+                 lookup_p99_us: json.get(result, ["lookup_us", "p99"], null).require(Int)?}
+  if sustain {
+    traffic.qualify(backlog, drain_ms, available[0], lookups.len())
+  }
+  report.write_atomic(json.encode({origin: origin, duration_ms: duration, offered: receipts.len(), accepted: accepted, metrics: metrics})?)
 }
 
 main()

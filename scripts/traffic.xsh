@@ -89,20 +89,82 @@ export proc post(key: Str, body: Str, due: Int) -> Result[Receipt, Error] {
 export proc reconcile(expected: List[Str], stored: List[Str]) {
   guard !expected.is_empty() and set.from(expected).len() == expected.len() else { fail "invalid expected IDs" }
   guard stored.len() == expected.len() and set.from(expected) == set.from(stored) else {
-    fail f"expected {expected.len()} errors, stored {stored.len()} rows and {set.from(stored).len()} distinct IDs"
+    fail f"expected {expected.len()} items, stored {stored.len()} rows and {set.from(stored).len()} distinct IDs"
   }
 }
 
-## The sender uses absolute deadlines. A missed schedule invalidates the trial.
-export proc send(events: List[Event], rate: Int, key: Str) -> Result[List[Receipt], Error] {
-  let start = time.monotonic()? + 100000000
-  let jobs = collect {
-    for index, event in events { yield {body: event.body, due: start + index * 1000000000 / rate} }
+## Read the current trial's IDs. A repeated row must survive until reconciliation.
+export proc stored(prefix: Str, mixed: Bool) -> Result[List[Str], Error] {
+  guard rx"^[a-f0-9]{16}$".matches(prefix) else { fail "invalid trial prefix" }
+  let errors = f"SELECT concat('error:', replaceAll(toString(event_id), '-', '')) FROM errors_local WHERE startsWith(replaceAll(toString(event_id), '-', ''), '{prefix}')"
+  let transactions = f"SELECT concat('transaction:', replaceAll(toString(event_id), '-', '')) FROM transactions_local WHERE startsWith(replaceAll(toString(event_id), '-', ''), '{prefix}')"
+  let logs = f"SELECT concat('log:', replaceAll(toString(trace_id), '-', '')) FROM eap_items_1_local WHERE item_type = 3 AND startsWith(replaceAll(toString(trace_id), '-', ''), '{prefix}')"
+  let query = if mixed { [errors, transactions, logs].join(" UNION ALL ") } else { errors }
+  let rows = run.text --timeout=15s docker --host unix:///var/run/docker.sock exec tinysentry-clickhouse-1 clickhouse-client -q $query
+  Ok([row for row in rows.lines() if row != ""])
+}
+
+## Count acknowledged envelopes still absent from storage by family.
+export proc backlog(events: List[Event], receipts: List[Receipt], rows: List[Str], at: Int) -> Result[Record, Error] {
+  guard !events.is_empty() and events.len() == receipts.len() else { fail "incomplete receipts" }
+  let stored_ids = set.from(rows)
+  guard stored_ids.len() == rows.len() else { fail "duplicate during replay" }
+  var counts: Map[Int] = {error: 0, transaction: 0, log: 0}
+  var accepted = 0
+  for i, event in events {
+    let reply = receipts[i]
+    continue when reply.done_ns > at or reply.status != 200
+    accepted += 1
+    if f"{event.kind}:{event.id}" not in stored_ids {
+      counts = counts.set(event.kind, counts.get(event.kind)? + 1)
+    }
   }
-  let receipts = jobs |> par-map(jobs: 16) {
-    post(key, .body, .due)?
+  Ok({elapsed_ms: (at - receipts[0].sent_ns) / 1000000, accepted: accepted, pending: counts})
+}
+
+## Enforce the compact five-minute budget after full identity reconciliation.
+export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lookups: Int) {
+  guard backlog.len() == 30 else { fail "expected thirty backlog observations" }
+  guard drain_ms >= 0 and drain_ms <= 10000 else { fail "storage drain exceeded ten seconds" }
+  guard available_kib >= 524288 else { fail "less than 512 MiB available" }
+  guard lookups == 1080 else { fail "expected 1000 error and 80 dataset lookups" }
+  for point in backlog {
+    var total = 0
+    for kind in ["error", "transaction", "log"] {
+      let count = json.get(point, ["pending", kind], null).require(Int)?
+      guard count >= 0 else { fail "negative backlog" }
+      total += count
+    }
+    guard total <= 100 else { fail "backlog exceeded ten seconds of traffic" }
+  }
+}
+
+## Keep storage observations local until after the timed drain.
+export type Observation = {at: Int, rows: List[Str], available: Int}
+
+## A replay's HTTP receipts and periodic storage observations.
+export type Trial = {receipts: List[Receipt], samples: List[Observation]}
+
+## The sender uses absolute deadlines. A missed schedule invalidates the trial.
+export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Result[Trial, Error] {
+  let jobs = collect {
+    for index, event in events {
+      yield {body: event.body, offset: index * 1000000000 / rate, probe: index > 0 and index % (rate * 10) == 0}
+    }
+  }
+  let prefix = events[0].id[..16]
+  let start = time.monotonic()? + 100000000
+  let replies = jobs |> par-map(jobs: 16) {
+    let receipt = post(key, .body, start + .offset)?
+    let at = time.monotonic()?
+    let rows = if .probe { stored(prefix, mixed)? } else { [] }
+    let available = if .probe { rollup.kib(p"/proc/meminfo".read_lines()?, "MemAvailable")? } else { 0 }
+    guard !.probe or available >= 262144 else { fail "memory pressure during replay" }
+    {receipt: receipt, at: at, rows: rows, available: available}
   } |> collect()
-  Ok(receipts)
+  let receipts = [reply.receipt for reply in replies]
+  let samples = [{at: reply.at, rows: reply.rows, available: reply.available} for reply in replies if reply.available > 0]
+  Ok({receipts: receipts, samples: samples})
 }
 
 ## Container and guest counters bracket dispatch through the storage check.

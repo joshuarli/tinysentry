@@ -2,7 +2,10 @@
 
 import json
 import time
+from concurrent.futures import ThreadPoolExecutor
+from itertools import batched
 from pathlib import Path
+from typing import TypedDict
 
 import httpx
 from test_01_basics import poll_for_response
@@ -11,61 +14,91 @@ from test_compact import API
 pytest_plugins = ["test_01_basics"]
 
 
+class ExpectedEvent(TypedDict):
+    kind: str
+    id: str
+    expected: dict[str, str]
+
+
 def test_events(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     client, _ = client_login
-    expected = json.loads(Path(".work/tmp/expected.json").read_text())["events"]
+    expected: list[ExpectedEvent] = json.loads(Path(".work/tmp/expected.json").read_text())["events"]
     assert expected
-    groups = {}
-    timings = []
-    for entry in expected:
+    errors = [entry for entry in expected if entry["kind"] == "error"]
+    groups: dict[str, str] = {}
+    verified: list[str] = []
+    timings: list[int] = []
+
+    def check_error(entry: ExpectedEvent) -> tuple[str, str, str, int]:
         event_id = entry["id"]
-        row = entry["expected"]
         started = time.monotonic_ns()
-        if entry["kind"] in ("transaction", "log"):
-            trace = row["trace"]
-            endpoint = f"{API}/organizations/sentry/events/?project=1&statsPeriod=1h&query=trace%3A{trace}"
-            if entry["kind"] == "transaction":
-                poll_for_response(
-                    f"{endpoint}&dataset=spans&field=id&field=trace&field=parent_span",
-                    client,
-                    lambda body: any(
-                        span["trace"] == trace and span["id"] == row["child"]
-                        and span["parent_span"] == row["parent"]
-                        for span in json.loads(body)["data"]
-                    ),
-                )
-            else:
-                poll_for_response(
-                    f"{endpoint}&dataset=ourlogs&field=trace&field=message&field=sentry.item_id",
-                    client,
-                    lambda body: any(
-                        log["trace"] == trace and log["message"] == row["message"]
-                        for log in json.loads(body)["data"]
-                    ),
-                )
-            timings.append((time.monotonic_ns() - started) // 1000)
-            continue
-        assert entry["kind"] == "error"
         event = poll_for_response(
             f"{API}/projects/sentry/internal/events/{event_id}/", client
         ).json()
-        timings.append((time.monotonic_ns() - started) // 1000)
+        elapsed = (time.monotonic_ns() - started) // 1000
         assert event["eventID"] == event_id
-        assert event["metadata"]["value"] == row["message"]
+        assert event["metadata"]["value"] == entry["expected"]["message"]
         group = event["groupID"]
         assert group.isdecimal() and int(group) > 0
-        assert groups.setdefault(row["group"], group) == group
-    assert len(set(groups.values())) == len(groups)
-    for group in groups.values():
+        return event_id, entry["expected"]["group"], group, elapsed
+
+    def check_issue(group: str) -> None:
         issue = poll_for_response(f"{API}/issues/{group}/", client).json()
         assert issue["id"] == group and issue["project"]["slug"] == "internal"
-    Path(".work/tmp/lookup-us.json").write_text(json.dumps(timings))
+
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for event_id, key, group, elapsed in pool.map(check_error, errors):
+            assert groups.setdefault(key, group) == group
+            timings.append(elapsed)
+            verified.append(f"error:{event_id}")
+        assert len(set(groups.values())) == len(groups)
+        list(pool.map(check_issue, groups.values()))
+
+    for kind in ("transaction", "log"):
+        entries = [entry for entry in expected if entry["kind"] == kind]
+        for batch in batched(entries, 25):
+            traces = ",".join(entry["expected"]["trace"] for entry in batch)
+            endpoint = (
+                f"{API}/organizations/sentry/events/?project=1&statsPeriod=1h"
+                f"&per_page=100&query=trace%3A%5B{traces}%5D"
+            )
+            started = time.monotonic_ns()
+            if kind == "transaction":
+                wanted = {
+                    (row["trace"], row["child"], row["parent"])
+                    for row in (entry["expected"] for entry in batch)
+                }
+                assert len(wanted) == len(batch)
+                poll_for_response(
+                    f"{endpoint}&dataset=spans&field=id&field=trace&field=parent_span",
+                    client,
+                    lambda body: wanted <= {
+                        (span["trace"], span["id"], span["parent_span"])
+                        for span in json.loads(body)["data"]
+                    },
+                )
+            else:
+                messages = {(entry["expected"]["trace"], entry["expected"]["message"]) for entry in batch}
+                assert len(messages) == len(batch)
+                poll_for_response(
+                    f"{endpoint}&dataset=ourlogs&field=trace&field=message&field=sentry.item_id",
+                    client,
+                    lambda body: messages <= {
+                        (log["trace"], log["message"]) for log in json.loads(body)["data"]
+                    },
+                )
+            timings.append((time.monotonic_ns() - started) // 1000)
+            verified.extend(f"{kind}:{entry['id']}" for entry in batch)
+
+    assert len(verified) == len(expected)
+    Path(".work/tmp/readback.json").write_text(json.dumps({"verified": verified, "lookup_us": timings}))
 
 
 def test_observer(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     client, _ = client_login
     expected = json.loads(Path(".work/tmp/expected.json").read_text())
     event_id = expected.pop("id")
+    expected.update(expected.pop("metrics"))
     event = poll_for_response(
         f"{API}/projects/sentry/internal/events/{event_id}/", client
     ).json()

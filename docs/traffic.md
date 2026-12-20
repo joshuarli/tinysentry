@@ -84,26 +84,65 @@ or resource pressure. Never extrapolate sustainable throughput from a burst.
   and transactions and the unique trace ID for each log. The API checks
   every exception, issue group, transaction's child and parent span IDs,
   and log body and trace ID. They do not count duplicate child spans.
-  The first storage poll estimates outstanding rows after the last HTTP
-  response. The later checks cannot detect duplicates that arrive after
+  During replay a sender worker reads ClickHouse after the response to
+  each ten-second boundary request. The last sample starts after the
+  final HTTP response. Each sample counts acknowledged IDs absent from
+  the query result by family. Rows arriving during the query can lower
+  that count. This measures pending storage work at sample points and
+  misses peaks between them. The checks cannot detect duplicates that arrive after
   verification or prove crash durability.
 - Rates in milli-RPS divide counts by the stated interval. Storage and
   verification times start at the first send. Verification includes
-  sequential API reads and polling. Lookup latency covers each item query
-  through success. It is distinct from submission-to-visibility latency.
+  API reads and polling. Four threads check individual errors and then
+  distinct groups. Dataset queries check up to 25 traces at once.
+  `item_lookups` counts individual error lookups and dataset batches.
+  `lookup_us` measures those operations through success, including retries.
+  Issue checks contribute only to total verification time. These figures
+  cannot establish submission-to-visibility latency.
 - Container CPU counters and guest disk sectors cover dispatch through
-  storage polling, including background work. PSS and available RAM are
-  endpoint samples. The generator shares the guest. Use isolated senders,
+  storage polling, including background work. PSS is sampled after drain.
+  Available RAM is sampled before replay, during periodic probes, after
+  drain and after API verification. The generator shares the guest. Use isolated senders,
   repeated interleaved trials, equal budgets and sustained queue observations
   before attributing differences to a candidate.
+
+## Qualify five minutes of mixed replay
+
+Use a compact guest with four vCPUs, at most 8 GiB RAM and no swap.
+After `make compact-population`, run these commands in order and stop
+on failure. Leave scenario and seed unset.
+
+```sh
+export TINYSENTRY_DISPOSABLE=1
+TINYSENTRY_RPS=10 TINYSENTRY_SECONDS=12 make traffic
+make sustain
+```
+
+`make sustain` sends 3,000 envelopes at 10/s over
+300 seconds with seed 0. It requires all 1,000 errors, 1,000 transactions
+and 1,000 logs to survive storage and API verification. The verifier
+performs 1,080 item lookups and checks 253 distinct issue groups.
+Container identities and start times must remain stable through readback.
+Restarts, OOM kills or less than 512 MiB sampled available RAM fail the run.
+Each of 30 samples must have at most 100 acknowledged envelopes pending
+across all families. Storage must be confirmed within ten seconds of the
+last HTTP response, including polling time.
+
+Use the exit status for qualification. The command prints measurements
+even when a final threshold fails. Only a passing trial writes the private
+observer handoff. These thresholds are experimental regression budgets.
+A bounded five-minute run cannot determine maximum sustainable throughput.
 
 ## Observe a completed trial
 
 Copy the candidate's private `.work/tmp/traffic.json` to
 `.work/tmp/observe.json` in a separately initialized observer that passed
 its population gate. Run `TINYSENTRY_DISPOSABLE=1 make observe` there.
-The handoff includes a digest of the candidate Relay identity, duration
-and two counts. The observer checks for a different identity and sends
+Use the same revision on both sides. Regenerate older reports. The
+handoff includes a digest of the candidate Relay identity, duration,
+offered, accepted, stored and queryable counts, drain and verification
+times, minimum sampled available RAM and HTTP and lookup p99.
+The observer checks for a different identity and sends
 one synthetic event locally. It verifies the values by event ID without
 exporting a second report. There is no automatic forwarding or retry loop.
 The handoff happens outside the timed interval. Keep independent measurements

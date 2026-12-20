@@ -43,6 +43,8 @@ let catalog = task_runner.Catalog(
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/capture.xsh"])),
     task_runner.Step(name: "traffic", needs: [], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/benchmark.xsh", "traffic"])),
+    task_runner.Step(name: "sustain", needs: [], resources: ["docker"], effects: [.Network, .Write],
+                     action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/benchmark.xsh", "sustain"])),
     task_runner.Step(name: "observe", needs: [], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/benchmark.xsh", "observe"])),
     task_runner.Step(name: "standard-population", needs: [], resources: ["docker"], effects: [.Network, .Write],
@@ -103,7 +105,8 @@ let catalog = task_runner.Catalog(
   tasks: [
     @runtime_tasks,
     task_runner.Task(name: "capture-traffic", summary: "capture synthetic SDK envelopes offline", targets: ["capture-traffic"]),
-    task_runner.Task(name: "traffic", summary: "measure and reconcile scheduled errors", targets: ["traffic"]),
+    task_runner.Task(name: "traffic", summary: "measure and reconcile captured traffic", targets: ["traffic"]),
+    task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at ten envelopes per second", targets: ["sustain"]),
     task_runner.Task(name: "observe", summary: "verify a trial summary on a separate observer", targets: ["observe"]),
     task_runner.Task(name: "standard-population", summary: "exercise real SDK behavior on standard", targets: ["standard-population"]),
     task_runner.Task(name: "compact-population", summary: "exercise real SDK behavior on compact", targets: ["compact-population"]),

@@ -63,3 +63,32 @@ test mixed_replay_links_each_log_to_its_captured_span {
   }
   assert traffic.corpus(NONCE, 0, 1, 1, true) is Err(_)
 }
+
+test backlog_counts_only_acknowledged_items_by_family {
+  let events = traffic.corpus(NONCE, 0, 1, 3, true)?
+  let receipts = [
+    {sent_ns: 0, done_ns: 1000, late_us: 0, status: 200},
+    {sent_ns: 1000000000, done_ns: 1000001000, late_us: 0, status: 200},
+    {sent_ns: 2000000000, done_ns: 2000001000, late_us: 0, status: 200},
+  ]
+  let stored = [f"error:{events[0].id}"]
+  let check = traffic.backlog(events, receipts, stored, 2000000000)?
+  assert json.get(check, ["accepted"], null).require(Int)? == 2
+  assert json.get(check, ["pending", "transaction"], null).require(Int)? == 1
+  assert json.get(check, ["pending", "log"], null).require(Int)? == 0
+  assert json.get(check, ["pending", "error"], null).require(Int)? == 0
+  assert traffic.backlog(events, receipts, [@stored, @stored], 3000000000) is Err(_)
+  assert traffic.backlog(events, [], [], 3000000000) is Err(_)
+}
+
+test sustained_gate_rejects_pressure_and_missing_checks {
+  let edge: Record = {pending: {error: 40, transaction: 30, log: 30}}
+  let samples = [edge for _ in range(30)]
+  traffic.qualify(samples, 10000, 524288, 1080)
+  assert traffic.qualify(samples, 10001, 524288, 1080) is Err(_)
+  assert traffic.qualify(samples, 9999, 524287, 1080) is Err(_)
+  assert traffic.qualify(samples, 9999, 524288, 1079) is Err(_)
+  assert traffic.qualify(samples[1..], 9999, 524288, 1080) is Err(_)
+  let spike: Record = {pending: {error: 40, transaction: 31, log: 30}}
+  assert traffic.qualify([@samples[1..], spike], 9999, 524288, 1080) is Err(_)
+}
