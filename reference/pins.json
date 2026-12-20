@@ -108,11 +108,6 @@
     {
       "id": "mutable-image-tags",
       "detail": "Most Compose images use tags without repository digests; only seaweedfs, smtp and the ClickHouse base image are digest-pinned in the resolved manifest."
-    },
-    {
-      "id": "xsh-license-missing",
-      "source": "laputa-systems/xsh",
-      "detail": "No LICENSE file or repository license metadata was found at pinned commit a9b1734fa817c90c79a9cfc93c350408751c9e1e; redistribution terms need owner confirmation."
     }
   ]
 }

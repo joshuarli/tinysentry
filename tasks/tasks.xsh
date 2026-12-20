@@ -7,14 +7,11 @@ let root = process.script_path()?.resolve()?.parent().parent()
 let catalog = task_runner.Catalog(
   steps: [
     task_runner.Step(name: "xsh-test", needs: [], resources: ["xsh-cache"], effects: [.Write],
-                     action: .Argv(["xsht", "test"])),
-    # tasks/tasks.xsh itself imports the pinned task_runner module, which the
-    # standalone xsht binary cannot resolve outside the buildlib bootstrap;
-    # the bootstrap validates the catalog on every invocation instead.
+                     action: .Argv(["sh", "scripts/xsh/run", "xsht", "test"])),
     task_runner.Step(name: "xsh-check", needs: [], resources: ["xsh-cache"], effects: [.Write],
-                     action: .Argv(["xsht", "check", "scripts/", "tests/"])),
+                     action: .Argv(["sh", "scripts/xsh/run", "xsht", "check", "tasks/", "scripts/", "tests/"])),
     task_runner.Step(name: "xsh-lint", needs: ["xsh-check"], resources: ["xsh-cache"], effects: [.Write],
-                     action: .Argv(["xsht", "lint", "scripts/", "tests/"])),
+                     action: .Argv(["sh", "scripts/xsh/run", "xsht", "lint", "scripts/", "tests/"])),
     task_runner.Step(name: "reference-write", needs: [], resources: ["xsh-cache"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/inventory.xsh", "--write"])),
     task_runner.Step(name: "reference-check", needs: [], resources: ["xsh-cache"], effects: [.Write],

@@ -431,7 +431,7 @@ proc build_inventory(root: Path) -> Result[Map[Any], Error] {
   measurements = measurements.set("status", "not-collected")
   measurements = measurements.set(
     "reason",
-    "P0 reference measurements require identical Linux hosts with a Docker daemon; no benchmark host was authorized or configured in this environment.",
+    "Repeated cold, cached and steady-state trials on matched Linux hosts remain outstanding.",
   )
 
   var baseline: Map[Any] = {}

@@ -2,7 +2,7 @@
 
 Status: reference inventory complete; measurements not collected. P0 is not
 closed: the Linux benchmark runs and the deterministic SDK/API/CLI fixture
-suite still need an authorized Linux host with a Docker daemon.
+suite still need end-to-end qualification.
 
 This document records what was pinned, how the reference artifacts were
 derived, and what is still open. Machine-readable evidence lives in
@@ -111,22 +111,23 @@ Recorded in `reference/pins.json` and `reference/inventory.json`:
    reproduce that build from pins alone.
 2. `mutable-image-tags` — most Compose images use tags without repository
    digests.
-3. `xsh-license-missing` — no LICENSE file or license metadata at the pinned
-   XSH commit; redistribution terms need owner confirmation.
-4. `task_runner` type mismatch in the pinned Buildlib module archive
-   (`settlement.causes` field access in `task_runner.xsh:209-210` fails
-   `xsht check`). The bootstrap `run` path executes correctly; the lint task
-   therefore checks only repo-owned standalone sources and relies on the
-   bootstrap to validate the catalog. Upstream buildlib/xsh issue to file;
-   do not patch the pinned archive.
+## Fleet tooling
+
+The [XSH MIT grant](https://github.com/laputa-systems/xsh/blob/d2497ccc1920fe272f45e266f2b4661c21cf3f44/README.md#license)
+explicitly covers the pinned revision. A stale PATH checker rejected
+`List.to_queue` in Buildlib's check_graph module and then reported invalid
+`settlement.causes` field accesses. The matching checker accepts both the
+unmodified Buildlib archive and the task catalog. The catalog is type-checked
+with its imports. Lint covers the standalone scripts and tests because the
+linter also reports findings from imported third-party modules.
 
 ## Measurements
 
 `reference/inventory.json` records `measurements.status: "not-collected"`.
 Cold acquisition, cached startup/restart and steady-state benchmarks for
 errors-only, full and representative devservices runs require identical
-Linux hosts with a Docker daemon; none was authorized or configured for
-this work. No numbers are invented here.
+Linux hosts with a Docker daemon; the initial x86_64 guest is for functional
+qualification. No repeated benchmark trials have been recorded.
 
 ## Reproduction
 
@@ -137,6 +138,6 @@ make reference-check # inventory.json is current
 make reference       # regenerate it
 ```
 
-`xsht` must be on `PATH` for `make test`/`make lint`; the XSH runtime and
+The launcher pins `xsht` in `scripts/xsh/xsht.lock` alongside XSH. Both and the
 Buildlib module archive are fetched once by the pinned bootstrap and cached
 under `~/.cache`.

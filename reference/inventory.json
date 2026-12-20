@@ -18,11 +18,6 @@
         {
           "detail": "Most Compose images use tags without repository digests; only seaweedfs, smtp and the ClickHouse base image are digest-pinned in the resolved manifest.",
           "id": "mutable-image-tags"
-        },
-        {
-          "detail": "No LICENSE file or repository license metadata was found at pinned commit a9b1734fa817c90c79a9cfc93c350408751c9e1e; redistribution terms need owner confirmation.",
-          "id": "xsh-license-missing",
-          "source": "laputa-systems/xsh"
         }
       ],
       "schema": "tinysentry.reference.pins.v1",
@@ -136,11 +131,6 @@
     {
       "detail": "Most Compose images use tags without repository digests; only seaweedfs, smtp and the ClickHouse base image are digest-pinned in the resolved manifest.",
       "id": "mutable-image-tags"
-    },
-    {
-      "detail": "No LICENSE file or repository license metadata was found at pinned commit a9b1734fa817c90c79a9cfc93c350408751c9e1e; redistribution terms need owner confirmation.",
-      "id": "xsh-license-missing",
-      "source": "laputa-systems/xsh"
     }
   ],
   "generated_by": "scripts/reference/inventory.xsh",
@@ -436,16 +426,16 @@
       {
         "id": "tool:xsh",
         "kind": "tooling",
-        "license": null,
-        "license_evidence": "No LICENSE file or repository license metadata found at pinned commit",
+        "license": "MIT",
+        "license_evidence": "https://github.com/laputa-systems/xsh/blob/d2497ccc1920fe272f45e266f2b4661c21cf3f44/README.md#license explicitly includes this revision",
         "repo": "laputa-systems/xsh",
         "revision": "a9b1734fa817c90c79a9cfc93c350408751c9e1e",
-        "status": "blocked-missing-license"
+        "status": "verified"
       }
     ]
   },
   "measurements": {
-    "reason": "P0 reference measurements require identical Linux hosts with a Docker daemon; no benchmark host was authorized or configured in this environment.",
+    "reason": "Repeated cold, cached and steady-state trials on matched Linux hosts remain outstanding.",
     "status": "not-collected"
   },
   "named_volumes": [

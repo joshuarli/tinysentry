@@ -17,7 +17,7 @@ Make Sentry cheap enough to provision per agent, per PR and per developer withou
 
 ## Public release contract
 
-TinySentry is intended to be an open-source tooling project distributing real, public-source Sentry for self-hosting. License independently authored tooling under an OSI-approved license (Apache-2.0 proposed, subject to rights and compatibility review). Do not claim the entire current Sentry runtime is OSI-open-source: Sentry and Relay use the Functional Source License (FSL), which becomes Apache-2.0 after its applicable two-year change period. Preserve component-specific upstream licenses and restrictions. See [Sentry licensing](https://open.sentry.io/licensing/), [Relay](https://github.com/getsentry/relay), and [self-hosted documentation](https://develop.sentry.dev/self-hosted/). A strictly OSI-only historical runtime would be a separate profile, not a substitute for current parity.
+TinySentry is intended to be an open-source tooling project distributing real, public-source Sentry for self-hosting. Independently authored TinySentry tooling uses [Apache-2.0](LICENSE). Third-party components retain their own licenses. Do not claim the entire current Sentry runtime is OSI-open-source: Sentry and Relay use the Functional Source License (FSL), which becomes Apache-2.0 after its applicable two-year change period. Preserve component-specific upstream licenses and restrictions. See [Sentry licensing](https://open.sentry.io/licensing/), [Relay](https://github.com/getsentry/relay), and [self-hosted documentation](https://develop.sentry.dev/self-hosted/). A strictly OSI-only historical runtime would be a separate profile, not a substitute for current parity.
 
 **No closed-source or proprietary dependencies.** Exclude Seer, other closed-source AI/ML, private application code, proprietary model weights, company-only SDKs, private images/registries, internal services and credentials. Require publicly inspectable source and verified applicable use/redistribution terms for all required components. No hosted proxy or fake backend for omitted features. Optional upstream-supported public integration adapters may remain user-configurable. Follow upstream's self-hosted exclusions, not SaaS-only features.
 
@@ -90,10 +90,10 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 ### P0 — Reference qualification
 
 - [x] Establish fleet-compliant XSH/buildlib bootstrap, task graph, test gates and repository conventions; record any upstream blockers. — `bootstrap/buildlib-tasks` + `tasks/tasks.xsh`, `make test`/`lint`/`reference*`; upstream blockers in `reference/pins.json` and [docs/p0-reference.md](docs/p0-reference.md).
-- [x] Pin the full self-hosted parity matrix and license/source inventory; explicitly exclude closed-source components. — `reference/pins.json`, `reference/licenses.json` (31 components: 10 verified, 20 review-pending, 1 blocked-unpinned); Seer, private configs and SaaS-only features excluded.
+- [ ] Qualify the full behavioral parity matrix against the pinned release. The license and source inventory covers dependencies only. — `reference/pins.json`, `reference/licenses.json` (31 components: 10 verified, 20 review-pending, 1 blocked-unpinned); Seer, private configs and SaaS-only features excluded.
 
 - [x] Pin upstream release and devservices revisions; inventory resolved services, processes, images, volumes, topics, tasks, migrations, hard dependencies and feature gates. — self-hosted `26.12.1` (`30b769c5…`), devservices `1.6.1` (`c7a55c15…`); 53 feature-complete / 28 errors-only services, 18 images, 16 volumes, 1 network, 1 exposed port in `reference/inventory.json` (generated from `reference/compose/*.json` and `reference/upstream-facts.json` by `scripts/reference/inventory.xsh`).
-- [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation. — blocked: no authorized Linux host with a Docker daemon; `measurements.status: "not-collected"` in the inventory, no invented numbers.
+- [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation. — `measurements.status: "not-collected"` in the inventory, no invented numbers.
 - [ ] Build deterministic SDK/API/CLI fixtures and record observable outputs, including asynchronous ingestion and post-processing, issue grouping, queries, task/alert behavior, migrations and relevant test suites.
 - [ ] Benchmark cold acquisition separately from cached startup, restart and steady-state operation; report repeated trials, p50/p95, resource limits and failure counts. — blocked with the measurement item above.
 - Exit: pinned reproducible baseline, service graph and compatibility test harness; clear blockers, no invented measurements.
@@ -103,7 +103,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 - [ ] Implement the smallest reproducible manifest and lifecycle interface; use existing upstream binaries and images.
 - [ ] Boot an errors-capable environment without the legacy installer; implement deterministic dependency ordering, migrations, readiness, bounded logs, graceful shutdown and diagnostics.
 - [ ] Validate real Python/Node SDK envelopes, issue/API/UI queries, grouping, release and symbolication workflows, task execution, retention and restart behavior.
-- [ ] Keep OCI execution as the portable baseline. Evaluate direct process execution on Linux with least privilege and isolation only after parity.
+- [ ] Keep OCI execution as the portable baseline. Qualify ctrs and native Linux processes against the same lifecycle and persistence tests after OCI parity. Record user, filesystem, network and resource isolation for each backend.
 - Exit: repeatable fresh install, restart and cached offline startup with reference semantic parity for the declared profile.
 
 ### P2 — Fast state and development loop

@@ -99,6 +99,13 @@ test tooling_locks_agree_on_xsh_runtime {
   let xsh_rows = lock_rows(p"scripts/xsh/xsh-runtime.lock")? |> runtime_rows(_)
   assert xsh_rows.len() == 3
   assert xsh_rows == pinned_runtime
+  let tools = lock_rows(p"scripts/xsh/xsht.lock")? |> runtime_rows(_)
+  assert tools.len() == pinned_runtime.len()
+  for index, row in tools {
+    assert row[0] == pinned_runtime[index][0]
+    assert row[1] == pinned_runtime[index][1].replace("/xsh-release-", with: "/xsht-release-")
+    assert row[4] == xsh_commit
+  }
 }
 
 test buildlib_lock_has_archive_and_modules {

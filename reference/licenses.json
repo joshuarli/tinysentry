@@ -306,9 +306,9 @@
       "kind": "tooling",
       "repo": "laputa-systems/xsh",
       "revision": "a9b1734fa817c90c79a9cfc93c350408751c9e1e",
-      "license": null,
-      "license_evidence": "No LICENSE file or repository license metadata found at pinned commit",
-      "status": "blocked-missing-license"
+      "license": "MIT",
+      "license_evidence": "https://github.com/laputa-systems/xsh/blob/d2497ccc1920fe272f45e266f2b4661c21cf3f44/README.md#license explicitly includes this revision",
+      "status": "verified"
     }
   ],
   "exclusions": [
