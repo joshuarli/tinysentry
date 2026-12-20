@@ -1043,6 +1043,25 @@ The web pool and independent profile keep their original settings.
 Check the `upstream relay` block with
 `docker exec tinysentry-nginx-1 nginx -T` on a disposable guest.
 
+To repeat the active failure check, start compact execution with
+`TINYSENTRY_CHILD_RECOVERY=once` and record container IDs and the
+initial count of distinct errors. Run `make compact-mixed`. Follow the
+failure procedure above during ingestion, terminating `events-consumer`
+after eight new errors and `snuba-errors-consumer` after eighteen.
+Compare launch lines since startup, nginx envelope statuses and
+`count(), uniqExact(event_id)` in ClickHouse `errors_local`.
+
+On a populated 8 GiB guest, both counts rose from 122 to 183. All
+183 envelope requests returned HTTP 200. The API checks passed for
+61 errors in one issue, 61 trace IDs and 61 log messages. Only the two
+targeted children relaunched. All 23 containers kept their IDs with
+zero automatic restarts and no guest OOM kills. On compact shutdown
+both supervisors exited with status 143. An earlier Django shutdown
+failure accompanied by Kafka errors did not recur on the two later
+stops of this guest. Its cause remains open. These were controlled
+SIGTERM exits during low-volume traffic. They do not establish behavior
+at a specific offset commit or rule out other causes of HTTP 502.
+
 ## Prepared guest reset
 
 The [timing record](../reference/prepared-8g.json) covers a single,
