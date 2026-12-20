@@ -32,6 +32,10 @@ Make Sentry cheap enough to provision per agent, per PR and per developer withou
 
 ## Public release contract
 
+See the [third-party notices](THIRD_PARTY_NOTICES.md) for the source
+tree. The [binary redistribution review](docs/compatibility.md#binary-redistribution)
+is still open. Keep generated images, database exports and VM snapshots private.
+
 TinySentry is intended to be an open-source tooling project distributing real, public-source Sentry for self-hosting. Independently authored TinySentry tooling uses [Apache-2.0](LICENSE). Third-party components retain their own licenses. Do not claim the entire current Sentry runtime is OSI-open-source: Sentry and Relay use the Functional Source License (FSL), which becomes Apache-2.0 after its applicable two-year change period. Preserve component-specific upstream licenses and restrictions. See [Sentry licensing](https://open.sentry.io/licensing/), [Relay](https://github.com/getsentry/relay), and [self-hosted documentation](https://develop.sentry.dev/self-hosted/). A strictly OSI-only historical runtime would be a separate profile, not a substitute for current parity.
 
 **No closed-source or proprietary dependencies.** Exclude Seer, other closed-source AI/ML, private application code, proprietary model weights, company-only SDKs, private images/registries, internal services and credentials. Require publicly inspectable source and verified applicable use/redistribution terms for all required components. No hosted proxy or fake backend for omitted features. Optional upstream-supported public integration adapters may remain user-configurable. Follow upstream's self-hosted exclusions, not SaaS-only features.
