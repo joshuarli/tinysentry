@@ -851,6 +851,13 @@ retention in Snuba, sets a soft Go memory limit for SeaweedFS and uses
 a 128–384 MiB Kafka heap with serial GC. Treat these as a combined
 low-volume configuration. Test throughput before increasing load.
 
+The compact overlay also mounts `oci/compact-clickhouse.xml`. Check
+`max_compress_block_size` in `system.merge_tree_settings` for 65,536 bytes.
+Even four-row inserts can create wide parts for the error table. Reducing
+the per-stream compression buffer from 1 MiB limits allocation across
+many columns. Check asynchronous insert failures and disk writes alongside
+PSS. Smaller blocks can affect compression and read performance.
+
 `make compact-guest` checks the guest's physical memory, swap and
 kernel OOM counter. It runs the upstream suite and a 40-event SDK
 backlog, waits for the paused taskworker's probe to recover and checks

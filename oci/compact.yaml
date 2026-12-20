@@ -63,6 +63,8 @@ services:
     profiles: !override [independent]
   clickhouse:
     mem_limit: 2g
+    volumes:
+      - ../../../oci/compact-clickhouse.xml:/etc/clickhouse-server/config.d/tinysentry.xml:ro
     environment:
       MAX_MEMORY_USAGE_RATIO: "0.75"
   seaweedfs:

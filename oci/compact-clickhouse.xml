@@ -1,0 +1,5 @@
+<clickhouse>
+    <merge_tree>
+        <max_compress_block_size>65536</max_compress_block_size>
+    </merge_tree>
+</clickhouse>
