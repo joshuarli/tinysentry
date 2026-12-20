@@ -863,3 +863,85 @@ starting the stopped group with `docker start tinysentry-snuba-errors-consumer-1
 restored all heartbeats. `make compact-test` passed all ten cases again
 and ClickHouse held 206 distinct errors. This demonstrates manual
 recovery. A single child failure still interrupts all eighteen pipelines.
+
+## Compact lifecycle
+
+Run the checkout launcher as the guest operator on the dedicated Linux VM.
+`./tinysentry init` runs the full online initializer. For a prepared offline
+guest follow [offline restore](#offline-restore) instead. Stop initialization
+services with `./tinysentry stop --profile standard` before changing profiles.
+The launcher calls the pinned Buildlib tasks and targets the guest's local
+Docker socket. Use the same profile when stopping.
+
+```sh
+./tinysentry up --profile compact
+./tinysentry status
+./tinysentry logs snuba-errors-consumer
+./tinysentry stop --profile compact
+```
+
+Status includes stopped containers. Logs returns the last 100 lines for
+one Compose service. Keep output private. Switching back to
+`./tinysentry up --profile standard` restores the standard worker settings
+and requires enough memory for independent execution. Use the original
+`make up` for customized installations. There is no destructive reset
+command. Dispose of the isolated guest to discard state.
+
+### Opt-in child replacement
+
+Set `TINYSENTRY_CHILD_RECOVERY=once` for compact startup and all subsequent
+compact operations, including tests. An upstream fixture calls Compose up
+again, so mismatched settings can recreate the groups. Default `off`
+preserves the original failure behavior.
+
+Each parent can replace each command once in its lifetime. After an exit
+it reaps the child, checks for remaining members of its process group,
+removes stale heartbeat state and forks the same command from the parent.
+A repeated failure or a surviving process group stops the whole group.
+Shutdown signals take priority over pending launches. Thread and socket
+checks run before every fork. This cannot prove safety for native extensions
+or descendants that detach from the process group. There is no replay or
+exactly-once guarantee. Monitor replacement messages even if Docker shows
+zero restarts.
+
+### Live workloads
+
+Install the upstream integration dependencies first. From a running compact
+guest with 8 GiB and no swap, run `make compact-prime` before saving an
+instance with empty error storage. This sets up the upstream test user and
+checks authenticated DSN retrieval. Run `make compact-first` after waking
+the guest to log in again without repeating account setup, generate a unique
+SDK exception and resolve the returned event ID through the issue API.
+Use `make compact-mixed` for a five-minute run. Every five seconds it
+submits a transaction, log and error, including both endpoints of the
+interval. It checks the 61 unique errors, common fingerprint grouping,
+trace IDs in the spans dataset and unique messages in the logs dataset.
+Run alone on a disposable instance. The tests use the upstream local
+administrator fixture and query the latest 100 results per dataset.
+The final readback verifies eventual visibility. It cannot establish
+per-event tail latency.
+
+### Five-minute trial and fault containment
+
+On a fresh four-vCPU 8 GiB guest with outbound access blocked, the
+first SDK probe created one error. The mixed workload then passed in
+336.945 seconds including setup and readback. ClickHouse contained 62
+distinct error rows, 61 transactions and 122 analytics items. All 23
+containers kept their IDs, guest swap and OOM kills were zero and the
+post-run sample reported 101 processes, 6,058,104 KiB aggregate PSS
+and 6,583,975,936 cgroup bytes. The minimum of 355 one-second samples
+around the run was 1,698,304 KiB available. The host was busy. The
+isolated edit tests ran concurrently during part of the trial.
+
+To repeat the failure trial, enable replacement before startup. Record
+the parent launch lines and current container IDs. Inside each container,
+send SIGTERM to the current child named `events-consumer` or
+`snuba-errors-consumer` respectively. Check that only the two selected
+commands have a second launch, then recheck health and submit a fresh
+SDK event. In this trial the other 30 pipelines had no new launch lines.
+Both replacements regained healthy group status, the SDK issue lookup
+passed and there were 63 distinct errors. Terminating those replacement
+children again exhausted the budget. Both groups exited with status 1,
+21 containers stayed up and both APIs stayed healthy. The trial used
+idle faults. It does not establish delivery guarantees at an offset
+commit boundary.

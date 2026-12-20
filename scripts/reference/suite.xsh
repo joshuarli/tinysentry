@@ -1,5 +1,7 @@
 use startup
 
+const PROBES = ["compact-prime", "compact-first", "compact-mixed"]
+const COMPACT = ["compact-up", "compact-test", "compact-stop", @PROBES]
 const BASE = "http://127.0.0.1:9000"
 
 proc setup() {
@@ -63,7 +65,7 @@ proc suite(root: Path) {
     startup.check_consumer(p"rust_consumer.py")
   }
   let consumers = if reexec { f":{root}/oci/snuba.json" } else { "" }
-  let compact = args[0] in ["compact-test", "compact-up", "compact-stop"]
+  let compact = args[0] in COMPACT
   guard !compact or (!reexec and kafka == "default") else { fail "compact mode owns the Snuba and Kafka settings" }
   let small = if compact { f":{root}/oci/compact.yaml" } else { "" }
   let shared = compact or args == ["prefork"] or args == ["prefork-up"]
@@ -105,6 +107,15 @@ proc suite(root: Path) {
           guard set.from(current) == set.from(initial) else { fail "peer containers changed during measurement" }
         }
       }
+    } else if args[0] in PROBES {
+      let fixture = p"_integration-test/test_compact.py"
+      guard !fixture.exists() else { fail "fixture path already in use" }
+      fixture.write(fp"{root}/tests/upstream/test_compact.py".read_text()?)
+      defer fixture.remove()
+      let cases_by_action: Map[Str] = {"compact-prime": "test_prepared_login", "compact-first": "test_first_issue", "compact-mixed": "test_mixed"}
+      let test_name = cases_by_action.get(args[0])?
+      let options = if args[0] == "compact-first" { ["--noconftest"] } else { [] }
+      run --timeout=600s ../pytest-env/bin/pytest -q --tb=no @options f"{fixture}::{test_name}"
     } else if !start {
       run --timeout=1200s ../pytest-env/bin/pytest -q --tb=no @cases
     }
@@ -123,7 +134,7 @@ proc main() {
   cd (p".work/tmp/tinysentry") {
     if args == ["setup"] {
       setup()
-    } else if args.len() == 1 and args[0] in ["compact-up", "compact-test", "compact-stop"] {
+    } else if args.len() == 1 and args[0] in COMPACT {
       env ({TINYSENTRY_STARTUP: "parallel", SENTRY_TASKWORKER_CONCURRENCY: "1", LAUNCHPAD_TASKWORKER_CONCURRENCY: "1"}) {
         suite(base)
       }

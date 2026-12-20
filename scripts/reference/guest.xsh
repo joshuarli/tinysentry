@@ -1,4 +1,4 @@
-##! Exercise a stopped full profile on a dedicated swap-free Linux VM.
+##! Exercise the full profile on a dedicated swap-free Linux VM.
 use budget
 use consumers
 use parity
@@ -74,6 +74,22 @@ proc cycle(initial: budget.Sample, first: List[Str]) {
 }
 
 proc main() {
+  if args == ["compact-prime"] or args == ["compact-first"] or args == ["compact-mixed"] {
+    let initial = snapshot(8)?
+    let first = services(true)?
+    let started = time.now()
+    if args == ["compact-prime"] {
+      let count = run.text docker --host "unix:///var/run/docker.sock" exec tinysentry-clickhouse-1 clickhouse-client -q "SELECT count() FROM errors_local"
+      guard count.trim() == "0" else { fail "prime requires a fresh guest without errors" }
+    }
+    run --timeout=660s sh scripts/xsh/run scripts/reference/suite.xsh @args
+    guard set.from(services(true)?) == set.from(first) else { fail "service changed under load" }
+    let end = snapshot(8)?
+    guard budget.stable(initial, end) else { fail "guest memory changed or OOM during workload" }
+    print (json.encode({workload: args[0], elapsed_ms: time.now() - started,
+      available_kib: end.available_kib, services: first.len(), oom_kills: end.oom_kills - initial.oom_kills})?)
+    return
+  }
   let compact = args == ["compact"]
   guard compact or args.is_empty() else { fail "unexpected guest mode" }
   let limit = if compact { "8" } else { e"TINYSENTRY_GUEST_GIB"? }
