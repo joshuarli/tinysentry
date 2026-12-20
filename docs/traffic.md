@@ -270,6 +270,53 @@ Redis marker. The gate requires two distinct retirements and checks for
 service changes and OOMs again. Use a dedicated guest with no concurrent
 examples. An existing marker invalidates the probe.
 
+#### Receipt qualification
+
+A disconnected four-vCPU, 8 GiB guest with no swap ran the pinned
+compact services with default Kafka commit intervals, queued saves and
+`TINYSENTRY_CHILD_RECOVERY=once`. All five population tests passed.
+Repeat `TINYSENTRY_DISPOSABLE=1 make recover-taskbroker` twice, stop and
+restart compact on the same volumes, then run it again. No Kafka offsets
+were reset. All 1,345 receipts present at shutdown retained their IDs,
+positions and replay counts on restart.
+
+| Trial | Pause to resume (ms) | Unassigned commit / end | Final commit / end | Blocked error / transaction saves | Retry offsets |
+|---|---:|---:|---:|---:|---:|
+| First | 69,099 | 387 / 539 | 831 / 831 | 2 / 1 | 863, 864 |
+| Repeat | 68,911 | 892 / 1052 | 1358 / 1359 | 1 / 0 | 1367, 1368 |
+| After restart | 69,511 | 1476 / 1634 | 1938 / 1938 | 2 / 2 | 1952, 1961 |
+
+Each trial acknowledged 11 requests before, 69 during and 40 after
+the interruption. Each reconciled all 120 records, 13 issue groups
+and 40 records on each of the four event topics. Peak sampled backlog
+was 48 each time. The second trial's remaining task arrived after
+the outage sample. No container restarted or guest OOM occurred during
+any trial.
+
+For an independent check, read the matching `TaskActivation` messages
+at the receipt offsets from partition zero of `taskworker` with automatic
+commits and offset storage disabled. Activation IDs matched for the five
+blocked error saves (387, 390, 900, 1476, 1480), three blocked transaction
+saves (388, 1478, 1483) and all six retry records. Each retry pair had
+attempts 0 and 1. Keep raw IDs and payloads private.
+
+The same guest passed the 12-second smoke and one five-minute run at
+10 mixed envelopes/s with receipts active. All 3,000 records reconciled
+through storage and 1,080 API lookups, with 253 issue groups and exactly
+1,000 records per checked Kafka topic. The 30 samples peaked at 40
+pending and storage drained in 7.225 seconds. Post-drain PSS was 5.89 GiB
+and minimum sampled available memory was 1.50 GiB. No new replays, OOM
+kills or automatic restarts were observed during the workload. The host
+was busy. This is one regression pass, insufficient to establish capacity
+or the cost of the triggers.
+
+After a clean stop, `make full-standard` removed both triggers and
+the 10,136-row receipt table. The table recorded 24 suppressed deliveries
+across all task types, including the eight saves above. SQLite integrity
+passed with all seven migrations intact. The queue was empty at this
+switch. The [rollback test](../tests/receipts_test.xsh) also exercises
+removal with live rows. The full standard stack was not started here.
+
 ### Recovery results
 
 The following results predate receipts. To reproduce these controls and

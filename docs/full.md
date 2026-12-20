@@ -810,7 +810,8 @@ make compact-stop
 ```
 
 Install the guest's `sqlite3` CLI (3.37 or newer) before disconnecting.
-Compact installs [replay receipts](traffic.md#taskbroker-replay-receipts)
+Run compact commands as root in the dedicated guest. They need access
+to the local Docker volume path for Taskbroker. Compact installs [replay receipts](traffic.md#taskbroker-replay-receipts)
 in Taskbroker's local SQLite database. Wait for startup to finish before
 sending work. Use `./tinysentry stop --profile compact` and then
 `./tinysentry up --profile standard` to return to independent execution.

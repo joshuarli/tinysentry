@@ -217,9 +217,9 @@ Downstream north star: cost per successfully completed representative engineerin
 
 Qualify the 8 GiB distribution first. Start with the
 [five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay).
-Target three consecutive passes on an idle host. Record per-activation execution
-receipts around [Taskbroker reassignment](docs/traffic.md#inline-results)
-and prevent duplicate saves without losing retries. Qualify 20, 30, 50 and 100 mixed
+Target three consecutive passes on an idle host. [Taskbroker receipts](docs/traffic.md#receipt-qualification)
+blocked eight repeated saves across three reassignments. Test worker loss
+after a save and before acknowledgement. Qualify 20, 30, 50 and 100 mixed
 envelopes/s in order. The 30,000-item generator passed offline tests.
 Live trials still share guest resources with the sender. Move dispatch
 to a separate generator and measure observer overhead with paired runs.
