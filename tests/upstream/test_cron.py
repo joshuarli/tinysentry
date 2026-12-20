@@ -7,6 +7,7 @@ from uuid import UUID, uuid4
 import httpx
 import sentry_sdk
 from sentry_sdk.crons import capture_checkin
+from population_snapshot import Snapshot
 from test_01_basics import SENTRY_TEST_HOST, poll_for_response
 from test_compact import local_dsn
 
@@ -15,6 +16,7 @@ pytest_plugins = ["test_01_basics"]
 
 def test_cron_failure_and_recovery(
     client_login: tuple[httpx.Client, httpx.Response],
+    snapshot: Snapshot,
 ) -> None:
     client, _ = client_login
     sentry_sdk.init(
@@ -37,7 +39,7 @@ def test_cron_failure_and_recovery(
                 for row in json.loads(body)
             ),
         )
-        poll_for_response(
+        monitor = poll_for_response(
             endpoint,
             client,
             lambda body: any(
@@ -46,6 +48,10 @@ def test_cron_failure_and_recovery(
                 and (env["activeIncident"] is not None) == (status == "error")
                 for env in json.loads(body)["environments"]
             ),
+        ).json()
+        environment = next(env for env in monitor["environments"] if env["name"] == "production")
+        snapshot.facts[f"cron_{status}"] = (
+            f"{environment['status']}/{environment['activeIncident'] is not None}"
         )
 
     check_in("error")

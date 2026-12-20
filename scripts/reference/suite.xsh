@@ -121,15 +121,15 @@ proc suite(root: Path) {
       let snapshot = fp"../{args[0]}.json"
       if snapshot.exists() { snapshot.remove() }
       if result.exists() { result.remove() }
-      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test", PYTHONDONTWRITEBYTECODE: "1"}) {
+      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test:{root}/tests/upstream", PYTHONDONTWRITEBYTECODE: "1"}) {
         let population = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py", "test_population.py"]]
-        run --timeout=900s ../pytest-env/bin/pytest -q --tb=no -p conftest --noconftest -p no:cacheprovider @population
+        run --timeout=900s ../pytest-env/bin/pytest -q --tb=no -p conftest -p population_snapshot --noconftest -p no:cacheprovider @population
       }
       result.rename(to: snapshot)
     } else if args == ["compact-parity"] {
-      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test", PYTHONDONTWRITEBYTECODE: "1"}) {
+      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test:{root}/tests/upstream", PYTHONDONTWRITEBYTECODE: "1"}) {
         let parity_cases = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py"]]
-        run --timeout=600s ../pytest-env/bin/pytest -q --tb=no -p conftest --noconftest -p no:cacheprovider @parity_cases
+        run --timeout=600s ../pytest-env/bin/pytest -q --tb=no -p conftest -p population_snapshot --noconftest -p no:cacheprovider @parity_cases
       }
     } else if args[0] in PROBES {
       let fixture = p"_integration-test/test_compact.py"

@@ -26,8 +26,12 @@ succeed. Run `make compare-population`. The comparator matches cases and
 messages, allowing group IDs to differ only when the mapping is one-to-one.
 It detects both unexpected merging and unexpected splitting.
 
-The snapshots cover the four exception cases. Other assertions run
-independently on each guest. Kafka commit behavior, ClickHouse storage,
+Regenerate both snapshots for schema 2. Alongside the four exceptions,
+the comparator requires 12 matching observations covering login, logout,
+cron failure and recovery, the original source frame, attachment, span
+parent, log and counter, distribution and gauge results. Each suite
+checks the original IDs before normalizing trial-specific values.
+Kafka commit behavior, ClickHouse storage,
 process isolation and failure recovery require their own infrastructure
 tests. A development implementation can run the application cases against
 a different topology without claiming those infrastructure guarantees.

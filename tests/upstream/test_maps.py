@@ -5,6 +5,7 @@ from uuid import uuid4
 
 import httpx
 import sentry_sdk
+from population_snapshot import Snapshot
 from test_01_basics import SENTRY_TEST_HOST, poll_for_response
 from test_compact import local_dsn
 
@@ -13,7 +14,9 @@ pytest_plugins = ["test_01_basics"]
 API = f"{SENTRY_TEST_HOST}/api/0"
 
 
-def test_javascript_source_map(client_login: tuple[httpx.Client, httpx.Response]) -> None:
+def test_javascript_source_map(
+    client_login: tuple[httpx.Client, httpx.Response], snapshot: Snapshot
+) -> None:
     client, login = client_login
     release = f"maps-{uuid4().hex}"
     headers = {"Referer": SENTRY_TEST_HOST, "X-CSRFToken": login.cookies["sc"]}
@@ -76,3 +79,6 @@ def test_javascript_source_map(client_login: tuple[httpx.Client, httpx.Response]
     assert frame["function"] == "originalFunction", frame
     assert (frame["lineNo"], frame["colNo"]) == (2, 3), frame
     assert [2, throw_line] in frame["context"], frame
+    snapshot.facts["source_map"] = (
+        f"{frame['filename'].split('/')[-1]}:{frame['function']}:{frame['lineNo']}:{frame['colNo']}"
+    )

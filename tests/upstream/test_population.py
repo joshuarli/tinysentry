@@ -2,19 +2,21 @@
 
 import json
 import time
-from pathlib import Path
 from uuid import uuid4
 
 import httpx
 import sentry_sdk
 from sentry_sdk import logger
+from population_snapshot import Snapshot
 from test_01_basics import poll_for_response
 from test_compact import API, local_dsn
 
 pytest_plugins = ["test_01_basics"]
 
 
-def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
+def test_population(
+    client_login: tuple[httpx.Client, httpx.Response], snapshot: Snapshot
+) -> None:
     client, _ = client_login
     sentry_sdk.init(
         dsn=local_dsn(client),
@@ -50,7 +52,7 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
                     captured.append((label, str(error), event_id))
     sentry_sdk.flush(timeout=5)
 
-    observations = []
+    observations = snapshot.events
     for label, message, event_id in captured:
         event = poll_for_response(
             f"{API}/projects/sentry/internal/events/{event_id}/", client
@@ -75,6 +77,7 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     assert [(item["name"], item["size"]) for item in attachments] == [
         ("synthetic.txt", len(b"synthetic attachment\n"))
     ]
+    snapshot.facts["attachment"] = f"{attachments[0]['name']}:{attachments[0]['size']}"
 
     end = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() + 60))
     endpoint = f"{API}/organizations/sentry/events/?project=1&start={start}&end={end}&per_page=100"
@@ -89,18 +92,28 @@ def test_population(client_login: tuple[httpx.Client, httpx.Response]) -> None:
     assert by_id[outer.span_id]["span.description"] == "outer"
     assert by_id[inner.span_id]["span.description"] == "inner"
     assert by_id[inner.span_id]["parent_span"] == outer.span_id
-    poll_for_response(
+    child = by_id[inner.span_id]
+    parent = by_id[child["parent_span"]]
+    snapshot.facts["span_parent"] = f"{child['span.description']}->{parent['span.description']}"
+    logs = poll_for_response(
         f"{endpoint}&dataset=ourlogs&field=message&field=sentry.item_id",
         client,
         lambda body: any(
             row["message"] == f"synthetic population log {run}"
             for row in json.loads(body)["data"]
         ),
-    )
-    poll_for_response(
+    ).json()["data"]
+    messages = [row["message"].removesuffix(run) for row in logs if row["message"].endswith(run)]
+    assert len(messages) == 1
+    snapshot.facts["log"] = messages[0]
+    rows = poll_for_response(
         f"{endpoint}&dataset=tracemetrics&field=metric.name&field=metric.type"
         "&field=count%28metric.name%29&referrer=api.explore.metric-options",
         client,
         lambda body: metrics <= {row["metric.name"] for row in json.loads(body)["data"]},
-    )
-    Path("population.json").write_text(json.dumps({"schema": 1, "events": observations}) + "\n")
+    ).json()["data"]
+    for row in rows:
+        if row["metric.name"] in metrics:
+            name = row["metric.name"].removesuffix(f"_{run}")
+            assert name not in snapshot.facts
+            snapshot.facts[name] = row["metric.type"]

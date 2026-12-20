@@ -1,10 +1,18 @@
 ##! Compare synthetic application observations across independent installations.
 
 type Event = {group: Str, message: Str}
+type Snapshot = {events: Map[Event], facts: Map[Str]}
 
-proc events(input: Str) -> Result[Map[Event], Error] {
+proc snapshot(input: Str) -> Result[Snapshot, Error] {
   let value = json.decode(input)?
-  guard json.get(value, ["schema"], null).require(Int)? == 1 else { fail "unsupported schema" }
+  guard json.get(value, ["schema"], null).require(Int)? == 2 else { fail "unsupported schema" }
+  let facts = json.get(value, ["facts"], null).require(Map[Str])?
+  let required = ["anonymous", "authenticated", "logout", "cron_error", "cron_ok", "source_map",
+                  "attachment", "span_parent", "log", "cart_count", "cart_latency", "cart_depth"]
+  guard set.from(facts.keys()) == set.from(required) else { fail "incomplete application evidence" }
+  for name in required {
+    guard facts.get(name)?.trim() != "" else { fail f"empty result for {name}" }
+  }
   let rows = json.get(value, ["events"], null).require(List[Record])?
   guard !rows.is_empty() else { fail "empty events" }
   var result: Map[Event] = {}
@@ -16,13 +24,18 @@ proc events(input: Str) -> Result[Map[Event], Error] {
     guard name not in result else { fail "duplicate case" }
     result = result.set(name, {group: group, message: message})
   }
-  result
+  Ok({events: result, facts: facts})
 }
 
 ## Require a bijection between observed groups, independently of case order.
 export proc compare(reference: Str, candidate: Str) -> Result[Int, Error] {
-  let expected = events(reference)?
-  let actual = events(candidate)?
+  let baseline = snapshot(reference)?
+  let trial = snapshot(candidate)?
+  for {key, value} in baseline.facts {
+    guard trial.facts.get(key)? == value else { fail f"application result changed for {key}" }
+  }
+  let expected = baseline.events
+  let actual = trial.events
   guard expected.len() == actual.len() else { fail "different event counts" }
   var forward: Map[Str] = {}
   var reverse: Map[Str] = {}
