@@ -36,6 +36,14 @@ def check_parent() -> None:
             raise RuntimeError("socket open before fork")
 
 
+def signal_orphaned_pool(pid: int) -> bool:
+    try:
+        os.killpg(pid, signal.SIGTERM)
+    except ProcessLookupError:
+        return False
+    return True
+
+
 def fork_worker(commands: dict[str, list[str]]) -> list[str]:
     gc.collect()
     gc.freeze()
@@ -71,14 +79,10 @@ def fork_worker(commands: dict[str, list[str]]) -> list[str]:
                 if not pid:
                     break
                 name = children.pop(pid)
+                if recovery == "once" and signal_orphaned_pool(pid):
+                    raise RuntimeError(f"{name} left a live process group")
                 if recovery == "off" or name in replaced:
                     raise RuntimeError(f"{name} exited unexpectedly ({status})")
-                try:
-                    os.killpg(pid, 0)
-                except ProcessLookupError:
-                    pass
-                else:
-                    raise RuntimeError(f"{name} left a live process group")
                 print(f"replacing {name} pid={pid} status={status}", flush=True)
                 replaced.add(name)
                 pending.append(name)
@@ -97,7 +101,9 @@ def fork_worker(commands: dict[str, list[str]]) -> list[str]:
                 signal.sigtimedwait({signal.SIGCHLD}, remaining)
                 continue
             name = children.pop(pid)
-            if os.waitstatus_to_exitcode(status) not in (0, -signal.SIGTERM):
+            if recovery == "once" and signal_orphaned_pool(pid):
+                failed.append(f"{name} left a live process group")
+            elif os.waitstatus_to_exitcode(status) not in (0, -signal.SIGTERM):
                 failed.append(name)
         if failed:
             raise RuntimeError(f"shutdown failed for {failed}")
