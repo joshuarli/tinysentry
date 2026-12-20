@@ -1,0 +1,23 @@
+min_version = "2026.12.8"
+
+[settings]
+minimum_release_age = "7d"
+
+[tools]
+"aqua:koalaman/shellcheck" = "0.12.0"
+
+[tasks.setup]
+description = "Bootstrap development tools and check the pinned inventory"
+run = ["shellcheck scripts/xsh/run scripts/xsh/xsh-run bootstrap/buildlib-tasks", "sh scripts/xsh/run xsht help check >/dev/null", "make reference-check"]
+
+[tasks.sdk-setup]
+description = "Install the test-only Sentry SDKs"
+tools = { uv = "0.13.13", node = "22.22.0", pnpm = "10.34.10" }
+run = [
+  "uv venv --python 3.12 --allow-existing .work/tmp/sdk",
+  "uv pip sync --python .work/tmp/sdk/bin/python --require-hashes --only-binary :all: tests/fixtures/requirements.txt",
+  "mkdir -p .work/tmp/js",
+  "cp tests/fixtures/package.json tests/fixtures/pnpm-lock.yaml .work/tmp/js/",
+  "pnpm --dir .work/tmp/js install --frozen-lockfile --ignore-scripts",
+  'ln -sf "$(command -v node)" .work/tmp/js/node',
+]

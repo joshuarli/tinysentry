@@ -1,0 +1,7 @@
+{
+  "dependencies": {
+    "@sentry/node": "11.27.0"
+  },
+  "name": "tinysentry-fixtures",
+  "private": true
+}

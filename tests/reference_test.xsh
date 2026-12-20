@@ -211,3 +211,34 @@ test inventory_license_summary_and_exclusions {
   assert "private-registries-and-credentials" in ids
   assert "saas-only-features" in ids
 }
+
+test errors_overlay_pins_images_and_isolates_external_storage {
+  let source = load_json(p"reference/compose/errors-only.json")?
+  let overlay = load_json(p"oci/errors.json")?
+  let services = json_map(source, "services")?
+  let locked = json_map(overlay, "services")?
+  assert set.from(locked.keys()) == set.from(services.keys())
+  for name in services.keys() {
+    let before = json_map(services, name)?
+    let after = json_map(locked, name)?
+    let image = json_str(after, "image")?
+    assert json_str(json_map(after, "logging")?, "driver")? == "local"
+    if before.get("build") is Ok(_) {
+      assert image.starts_with("tinysentry-")
+      assert image.ends_with(":26.12.1")
+    } else {
+      let repo = json_str(before, "image")?.split(":")[0]
+      assert image.split(":")[0].split("@")[0] == repo
+      assert rx"@sha256:[0-9a-f]{64}$".matches(image)
+    }
+  }
+  let base = json.get(overlay, ["services", "web", "build", "args", "SENTRY_IMAGE"], "").require(Str)?
+  assert rx"^ghcr\.io/getsentry/sentry@sha256:[0-9a-f]{64}$".matches(base)
+  let volumes = json_map(source, "volumes")?
+  let replacements = json_map(overlay, "volumes")?
+  for name in volumes.keys() {
+    if json.get(volumes, [name, "external"], false).require(Bool) {
+      assert !json.get(replacements, [name, "external"], true).require(Bool)?
+    }
+  }
+}

@@ -1,0 +1,252 @@
+use parity
+
+const BASE = "http://127.0.0.1:9000"
+const PROJECT = "projects/sentry/internal"
+const SETTINGS = "COMPOSE_PROFILES=errors-only\nSENTRY_BIND=127.0.0.1:9000\n"
+
+proc compose(candidate: Bool) -> Result[List[Str], Error] {
+  let root = if candidate { ".work/tmp/tinysentry" } else { ".work/tmp/self-hosted" }
+  let project = if candidate { "tinysentry" } else { "sentry-self-hosted" }
+  let settings = fp"{root}/.env.custom".read_text()?
+  let full = !candidate and settings == SETTINGS.replace("errors-only", with: "feature-complete")
+  guard full or settings == SETTINGS else { fail "unexpected profile or bind address" }
+  let expected = if full { 53 } else { 28 }
+  let overlay = if candidate { ["-f", "oci/errors.json"] } else { [] }
+  let argv = ["--host", "unix:///var/run/docker.sock", "compose", "-p", project, "--project-directory", root,
+              "--env-file", f"{root}/.env", "--env-file", f"{root}/.env.custom",
+              "-f", f"{root}/docker-compose.yml", @overlay]
+  let resolved = run.text docker @argv config --format json
+  let spec = json.decode(resolved)?
+  let services = json.get(spec, ["services"], {}).require(Map[Any])?
+  guard services.len() == expected and json.get(spec, ["name"], "").require(Str)? == project else {
+    fail "unexpected reference project or profile"
+  }
+  for {key, value} in services {
+    if key != "nginx" {
+      guard json.get(value, ["ports"], []).require(List[Any])?.is_empty() else { fail f"unexpected port on {key}" }
+    }
+  }
+  if candidate {
+    let volumes = json.get(spec, ["volumes"], {}).require(Map[Any])?
+    guard volumes.len() == 15 else { fail "incomplete candidate volume set" }
+    for {key, value} in volumes {
+      guard json.get(value, ["name"], "").require(Str)? == f"tinysentry_{key}" else {
+        fail f"unexpected volume mapping for {key}"
+      }
+    }
+  }
+  let ports = json.get(spec, ["services", "nginx", "ports"], []).require(List[Any])?
+  guard ports.len() == 1 and json.get(ports[0], ["host_ip"], "").require(Str)? == "127.0.0.1" and
+    json.get(ports[0], ["published"], "").require(Str)? == "9000" else {
+    fail "expected nginx on 127.0.0.1:9000"
+  }
+  Ok(argv)
+}
+
+proc up(dc: List[Str]) {
+  run --timeout=420s docker @dc up --pull never --no-build --wait --wait-timeout 300
+}
+
+proc stop(dc: List[Str]) {
+  run --timeout=300s docker @dc stop --timeout 60
+}
+
+proc input(argv: List[Str], body: Str) {
+  let command = process.command_argv(argv[0], argv, stdin: bytes.from_text(body), timeout: 90s, accept: [0])
+  let _ = process.run(command)?
+}
+
+proc login(dc: List[Str], jar: Path) {
+  let password = (run.text openssl rand -hex 24).trim()
+  let label = (run.text openssl rand -hex 6).trim()
+  let email = f"fixture-{label}@example.com"
+  input(["docker", @dc, "exec", "-T", "web", "sentry", "createuser", "--no-superuser", "--email", email],
+        f"{password}\n{password}\n")
+  let client: NonEmpty[Str] = ["curl", "-q", "--noproxy", "*", "-fsS", "--max-time", "15", "-o", "/dev/null",
+                "-c", f"{jar}", "-b", f"{jar}"]
+  run @client "http://127.0.0.1:9000/auth/login/"
+  run @client "http://127.0.0.1:9000/api/0/auth/config/"
+  for line in jar.read_text()?.split("\n") {
+    let fields = line.split("\t")
+    if fields.len() == 7 and fields[5] == "sc" {
+      let body = json.encode({username: email, password: password})?
+      guard rx"^[a-zA-Z0-9]+$".matches(fields[6]) else { fail "invalid CSRF cookie" }
+      let options = f"header = \"X-CSRFToken: {fields[6]}\"\njson = {json.encode(body)?}\n"
+      input([@client, "-e", f"{BASE}/auth/login/", "--config", "-", f"{BASE}/api/0/auth/login/"], options)
+      return
+    }
+  }
+  fail "missing login CSRF cookie"
+}
+
+proc fetch(jar: Path, endpoint: Str) -> Result[Record, Error] {
+  let url = f"{BASE}/api/0/{endpoint}/"
+  for _ in range(120) {
+    let response = run.text curl -q --noproxy "*" -sS --max-time 10 -b $jar -w "\n%{http_code}" $url
+    guard response.byte_len() >= 4 else { fail "missing HTTP status" }
+    let status = response[response.byte_len() - 3..]
+    if status == "200" {
+      return json.decode(response[..response.byte_len() - 4])?.require(Record)
+    }
+    guard status == "404" else { fail f"{endpoint} returned HTTP {status}" }
+    time.sleep(1s)
+  }
+  fail f"{endpoint} did not appear"
+}
+
+proc submit(jar: Path) -> Result[List[Str], Error] {
+  let url = f"{BASE}/api/0/{PROJECT}/keys/"
+  let response = run.text curl -q --noproxy "*" -fsS --max-time 10 -b $jar $url
+  let keys = json.decode(response)?.require(List[Any])?
+  guard !keys.is_empty() else { fail "no project key" }
+  let key = json.get(keys[0], ["public"], "").require(Str)?
+  let project = json.get(keys[0], ["projectId"], 0).require(Int)?
+  guard rx"^[a-f0-9]{32}$".matches(key) and project > 0 else { fail "invalid project key" }
+  let dsn = json.get(keys[0], ["dsn", "public"], "").require(Str)?
+  guard dsn == f"http://{key}@127.0.0.1:9000/{project}" else {
+    fail "expected the project to advertise a loopback DSN, check system.url-prefix"
+  }
+  let events = env ({SENTRY_DSN: dsn, NO_PROXY: "127.0.0.1"}) {
+    run.text --timeout=25s .work/tmp/sdk/bin/python -I tests/fixtures/error.py
+  }?
+  let modules = p".work/tmp/js/node_modules".resolve()?
+  let node = env ({SENTRY_DSN: dsn, NODE_PATH: f"{modules}", NO_PROXY: "127.0.0.1"}) {
+    run.text --timeout=25s .work/tmp/js/node tests/fixtures/error.cjs
+  }?
+  let python = events.trim().split("\n")
+  let ids = [@python, node.trim()]
+  guard ids.len() == 4 and set.from(ids).len() == 4 else {
+    fail "expected four distinct SDK events"
+  }
+  for id in ids {
+    guard rx"^[a-f0-9]{32}$".matches(id) else { fail "SDK rejected event" }
+  }
+  Ok(ids)
+}
+
+proc issues(jar: Path, ids: List[Str]) -> Result[List[Str], Error] {
+  let groups = collect {
+    for index, id in ids {
+      let event = fetch(jar, f"{PROJECT}/events/{id}")?
+      let expected = ["tinysentry-python", "tinysentry-python", "tinysentry-control", "tinysentry-node"][index]
+      guard json.get(event, ["eventID"], "").require(Str)? == id and
+            json.get(event, ["metadata", "value"], "").require(Str)? == expected else {
+        fail f"event payload mismatch for {id}"
+      }
+      let group = json.get(event, ["groupID"], "").require(Str)?
+      guard rx"^[1-9][0-9]*$".matches(group) else { fail "missing issue ID" }
+      yield group
+    }
+  }
+  guard parity.grouped(groups) else { fail "fingerprint grouping mismatch" }
+  for group in [groups[0], groups[2], groups[3]] {
+    let issue = fetch(jar, f"issues/{group}")?
+    guard json.get(issue, ["id"], "").require(Str)? == group and
+          json.get(issue, ["project", "slug"], "").require(Str)? == "internal" else {
+      fail f"wrong issue or project for {group}"
+    }
+  }
+  let release = fetch(jar, "organizations/sentry/releases/tinysentry@1.0.0")?
+  guard json.get(release, ["version"], "").require(Str)? == "tinysentry@1.0.0" else { fail "wrong release" }
+  Ok(groups)
+}
+
+proc qualify(dc: List[Str]) {
+  let jar = fs.temp_sibling(p".work/tmp/cookies")?
+  defer jar.remove()
+  jar.write("", mode: 0o600)
+  login(dc, jar)
+  let ids = submit(jar)?
+  print --flush f"submitted {ids.join(",")}"
+  let groups = issues(jar, ids)?
+  print --flush f"issues {groups.join(",")}"
+  stop(dc)
+  up(dc)
+  guard issues(jar, ids)? == groups else { fail "issue IDs changed after restart" }
+  print "all four events and three issues persisted"
+}
+
+proc acquire() {
+  p".work/tmp".mkdir()
+  guard !p".work/tmp/tinysentry".exists() else { fail "candidate already exists, refusing to initialize over it" }
+  let pins = json.decode(p"reference/pins.json".read_text()?)?
+  let commit = json.get(pins, ["upstream", "self-hosted", "commit"], "").require(Str)?
+  let plugin = json.get(pins, ["third_party_sources", "sentry-nodestore-s3", "observed_commit"], "").require(Str)?
+  let archive = fs.temp_sibling(p".work/tmp/source.tar.gz")?
+  defer archive.remove()
+  let url = f"https://codeload.github.com/getsentry/self-hosted/tar.gz/{commit}"
+  run curl -q --proto "=https" --max-time 120 -fsS -o $archive $url
+  guard hash.digest_file(archive, "sha256")?.hex() == "8ee947969b610b58985095e3058fb48b3af22c2fd142dc12638280c40235073c" else {
+    fail "unexpected self-hosted source archive"
+  }
+  let root = p".work/tmp/tinysentry"
+  run mkdir -m 700 $root
+  run tar -xzf $archive --strip-components=1 -C $root
+  fp"{root}/.env.custom".write(SETTINGS)
+  let recipe = fp"{root}/sentry/Dockerfile"
+  let source = recipe.read_text()?
+  let zip = f"{plugin}.zip#sha256=0d5d1a6f5b4e0d370214a23ccca87a9d2b0d88215b2abaaec47184513cc9dca2"
+  guard "archive/main.zip" in source else { fail "unexpected nodestore installation" }
+  recipe.write(source.replace("archive/main.zip", with: "archive/" + zip))
+}
+
+proc initialize(dc: List[Str]) {
+  let volumes = run.text docker --host "unix:///var/run/docker.sock" volume ls -q --filter "name=^tinysentry_"
+  guard volumes.trim().is_empty() else { fail "initialization requires empty tinysentry volumes" }
+  let images = run.text docker @dc config --images
+  for image in images.trim().split("\n") {
+    continue when image.starts_with("tinysentry-")
+    guard "@sha256:" in image else { fail "unpinned image" }
+    let cached = run.capture --text docker --host "unix:///var/run/docker.sock" image inspect --format "{{.Id}}" $image
+    if !cached.status.ok {
+      run docker --host "unix:///var/run/docker.sock" pull $image
+    }
+  }
+  run docker @dc build web clickhouse
+  run docker @dc build sentry-cleanup
+  let root = p".work/tmp/tinysentry"
+  for name in ["sentry/sentry.conf", "relay/config", "symbolicator/config"] {
+    let suffix = if name == "sentry/sentry.conf" { "py" } else { "yml" }
+    fp"{root}/{name}.example.{suffix}".copy(to: fp"{root}/{name}.{suffix}")
+  }
+  let key = (run.text openssl rand -hex 32).trim()
+  let config = fp"{root}/sentry/config.example.yml".read_text()?
+  guard "!!changeme!!" in config else { fail "missing system secret placeholder" }
+  let settings = config.replace("!!changeme!!", with: key)
+  fp"{root}/sentry/config.yml".write(settings + f"\nsystem.url-prefix: '{BASE}'\n")
+  let relay = run.text docker @dc run --no-deps --rm -T --pull never relay credentials generate --stdout
+  fp"{root}/relay/credentials.json".write(relay)
+  run docker @dc run --no-deps --rm -T --pull never --user 0 --entrypoint mkdir web -p /data/files
+  run docker @dc run --no-deps --rm -T --pull never --user 0 --entrypoint chown web "999:999" /data /data/files
+  run docker @dc up --wait --wait-timeout 180 --pull never --no-build seaweedfs postgres pgbouncer
+  run docker @dc exec -T seaweedfs mkdir -p /data/idx
+  input(["docker", @dc, "exec", "-T", "seaweedfs", "weed", "shell"], "s3.bucket.create -name=nodestore\n")
+  run docker @dc run --rm --pull never -T snuba-api bootstrap --force
+  run docker @dc run --rm --pull never -T web upgrade --noinput --create-kafka-topics
+  fp"{root}/.initialized".write_atomic("errors-only\n")
+}
+
+proc main() {
+  if args == ["errors", "init"] {
+    acquire()
+    initialize(compose(true)?)
+    return
+  }
+  guard args.len() == 2 and args[0] in ["reference", "errors"] else {
+    fail "expected reference or errors and an action"
+  }
+  let candidate = args[0] == "errors"
+  let dc = compose(candidate)?
+  if candidate and args[1] in ["up", "qualify"] {
+    guard p".work/tmp/tinysentry/.initialized".read_text()? == "errors-only\n" else { fail "incomplete initialization" }
+  }
+  match args[1] {
+    "qualify" => { qualify(dc) }
+    "up" => { up(dc) }
+    "stop" => { stop(dc) }
+    "status" => { run docker @dc ps --all }
+    else => { fail "expected up, stop, status or qualify" }
+  }
+}
+
+main()

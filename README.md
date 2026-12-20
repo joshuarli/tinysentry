@@ -2,7 +2,9 @@
 
 A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
-Status: P0 reference qualification in progress, 2026-12-19. Pinned baseline, service graph and license inventory are committed in `reference/`; measurements and fixtures are not yet collected, and no performance targets or compatibility claims have been validated yet.
+P0 reference qualification and the first P1 errors-only workload are in progress. On x86_64 Linux, the installer-free candidate ingested real Python and Node errors and preserved all four events and three issues through restart. [Run the experiment](docs/errors.md) or [inspect the evidence and gaps](docs/p0-reference.md#behavioral-coverage-on-26121).
+
+Use `mise run setup` for developer tooling. The core gates are `make test`, `make lint` and `make reference-check`. For SDK checks run `mise run sdk-setup` and `make envelopes` with Sentry CLI installed. The Docker targets require a dedicated disposable Linux VM.
 
 ## Mission
 
@@ -94,13 +96,14 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 
 - [x] Pin upstream release and devservices revisions; inventory resolved services, processes, images, volumes, topics, tasks, migrations, hard dependencies and feature gates. — self-hosted `26.12.1` (`30b769c5…`), devservices `1.6.1` (`c7a55c15…`); 53 feature-complete / 28 errors-only services, 18 images, 16 volumes, 1 network, 1 exposed port in `reference/inventory.json` (generated from `reference/compose/*.json` and `reference/upstream-facts.json` by `scripts/reference/inventory.xsh`).
 - [ ] Measure reference errors-only, full and representative devservices runs on identical Linux hosts; start with x86_64, qualify arm64 without emulation. — `measurements.status: "not-collected"` in the inventory, no invented numbers.
-- [ ] Build deterministic SDK/API/CLI fixtures and record observable outputs, including asynchronous ingestion and post-processing, issue grouping, queries, task/alert behavior, migrations and relevant test suites.
-- [ ] Benchmark cold acquisition separately from cached startup, restart and steady-state operation; report repeated trials, p50/p95, resource limits and failure counts. — blocked with the measurement item above.
+- [x] Exercise real Python and Node errors, issue grouping and restart persistence against the errors-only reference and candidate. See [qualification results](reference/qualification.json).
+- [ ] Extend the SDK/API/CLI fixtures and record observable outputs, including asynchronous ingestion and post-processing, issue grouping, queries, task/alert behavior, migrations and relevant test suites.
+- [ ] Benchmark cold acquisition separately from cached startup, restart and steady-state operation; report repeated trials, p50/p95, resource limits and failure counts. The initial memory samples are exploratory.
 - Exit: pinned reproducible baseline, service graph and compatibility test harness; clear blockers, no invented measurements.
 
 ### P1 — Minimal real distribution
 
-- [ ] Implement the smallest reproducible manifest and lifecycle interface; use existing upstream binaries and images.
+- [x] Implement the first errors-only OCI overlay and XSH lifecycle using upstream software. The [runbook](docs/errors.md) describes the remaining reproducibility limits.
 - [ ] Boot an errors-capable environment without the legacy installer; implement deterministic dependency ordering, migrations, readiness, bounded logs, graceful shutdown and diagnostics.
 - [ ] Validate real Python/Node SDK envelopes, issue/API/UI queries, grouping, release and symbolication workflows, task execution, retention and restart behavior.
 - [ ] Keep OCI execution as the portable baseline. Qualify ctrs and native Linux processes against the same lifecycle and persistence tests after OCI parity. Record user, filesystem, network and resource isolation for each backend.
@@ -180,4 +183,4 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Execute P0, then deliver the smallest P1 vertical slice that starts real Sentry from pinned artifacts and proves SDK-to-issue behavior. Do not begin speculative broker replacement or a generalized supervisor before the baseline and dependency graph are established.
+Repeat fresh initialization from an empty Docker cache, close the remaining package pin and retention gaps and qualify in-flight shutdown. Measure matched cold, cached and steady-state workloads before changing the service graph. Reuse the same SDK and persistence checks for ctrs and native Linux experiments.

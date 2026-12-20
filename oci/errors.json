@@ -1,0 +1,205 @@
+{
+  "services": {
+    "attachments-consumer": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "clickhouse": {
+      "image": "tinysentry-clickhouse:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "events-consumer": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "kafka": {
+      "image": "confluentinc/cp-kafka@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "memcached": {
+      "image": "memcached@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "nginx": {
+      "image": "nginx@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "pgbouncer": {
+      "image": "edoburu/pgbouncer@sha256:488422e38cff912895d0d65d8963fcd306e6ac589a724398b6eb8e294e94d624",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "post-process-forwarder-errors": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "postgres": {
+      "image": "postgres@sha256:5bf055c7e002b432aea71501b03b09c53097f68e4456a87529efb48637fae579",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "redis": {
+      "image": "valkey/valkey@sha256:c3b7a10e8080c9de0c61791a78c791b293fa440e791d7b67bcd2be968f3446a7",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "relay": {
+      "image": "ghcr.io/getsentry/relay@sha256:9eef8c10bf91320885515526ccf618d7435f2d0e4fa00742e99e4e4acb6d7ba8",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "seaweedfs": {
+      "image": "chrislusf/seaweedfs:4.51_large_disk@sha256:f44a1d38dd2da974a16ccb26f9f9447152fd1c101ca03032e88819c6318d7bf6",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "sentry-cleanup": {
+      "image": "tinysentry-cleanup:26.12.1",
+      "build": {
+        "args": {
+          "BASE_IMAGE": "tinysentry-web:26.12.1"
+        }
+      },
+      "init": true,
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "smtp": {
+      "image": "registry.gitlab.com/egos-tech/smtp:2.0.16@sha256:a539d83db2ab1a7f694e6e94482a42c3e0140674849c13c1dc76118d1e2410c0",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-api": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-errors-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-group-attributes-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-outcomes-billing-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-outcomes-consumer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-replacer": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-subscription-consumer-eap-items": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "snuba-subscription-consumer-events": {
+      "image": "ghcr.io/getsentry/snuba@sha256:5b2df6fa88fefa63bc9d7dee242d2e4cbf307c4bf31dde52dba1ca0cf992d58b",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "symbolicator": {
+      "image": "ghcr.io/getsentry/symbolicator@sha256:bd3c11e10880d18c331d49358390cc550f47f99a7450907bb4b721a8a515d835",
+      "init": true,
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "symbolicator-cleanup": {
+      "image": "ghcr.io/getsentry/symbolicator@sha256:bd3c11e10880d18c331d49358390cc550f47f99a7450907bb4b721a8a515d835",
+      "init": true,
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "taskbroker": {
+      "image": "ghcr.io/getsentry/taskbroker@sha256:1ed85ab6a033abb5c770e75f8286f7d6c55765a26691b6602cd41e662e17979c",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "taskscheduler": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "taskworker": {
+      "image": "tinysentry-web:26.12.1",
+      "logging": {
+        "driver": "local"
+      }
+    },
+    "web": {
+      "image": "tinysentry-web:26.12.1",
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry@sha256:648a7fa0a8c349dc76b7e30896b2f70abdab9e9825e12f48da95db0c74d0e0db"
+        }
+      },
+      "logging": {
+        "driver": "local"
+      }
+    }
+  },
+  "volumes": {
+    "sentry-clickhouse": {
+      "external": false
+    },
+    "sentry-data": {
+      "external": false
+    },
+    "sentry-kafka": {
+      "external": false
+    },
+    "sentry-postgres": {
+      "external": false
+    },
+    "sentry-redis": {
+      "external": false
+    },
+    "sentry-seaweedfs": {
+      "external": false
+    }
+  }
+}

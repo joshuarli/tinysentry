@@ -4,8 +4,27 @@ use task_runner
 
 let root = process.script_path()?.resolve()?.parent().parent()
 
+let actions = [
+  ["errors-init", "errors", "init"],
+  ["up", "errors", "up"],
+  ["stop", "errors", "stop"],
+  ["status", "errors", "status"],
+  ["qualify", "errors", "qualify"],
+  ["reference-up", "reference", "up"],
+  ["reference-stop", "reference", "stop"],
+  ["reference-qualify", "reference", "qualify"],
+]
+let runtime_steps = [task_runner.Step(
+  name: row[0], needs: [], resources: ["docker"], effects: [.Network, .Write],
+  action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/runtime.xsh", row[1], row[2]])
+) for row in actions]
+let runtime_tasks = [task_runner.Task(name: row[0], summary: row[1] + " " + row[2], targets: [row[0]]) for row in actions]
+
 let catalog = task_runner.Catalog(
   steps: [
+    @runtime_steps,
+    task_runner.Step(name: "envelopes", needs: [], resources: ["receiver"], effects: [.Network, .Write],
+                     action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/envelopes.xsh"])),
     task_runner.Step(name: "xsh-test", needs: [], resources: ["xsh-cache"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "xsht", "test"])),
     task_runner.Step(name: "xsh-check", needs: [], resources: ["xsh-cache"], effects: [.Write],
@@ -18,6 +37,8 @@ let catalog = task_runner.Catalog(
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/inventory.xsh", "--check"])),
   ],
   tasks: [
+    @runtime_tasks,
+    task_runner.Task(name: "envelopes", summary: "check real SDK envelopes locally", targets: ["envelopes"]),
     task_runner.Task(name: "test", summary: "run the XSH test suite", targets: ["xsh-test"]),
     task_runner.Task(name: "lint", summary: "type-check and lint the XSH sources", targets: ["xsh-lint"]),
     task_runner.Task(name: "reference", summary: "regenerate reference/inventory.json", targets: ["reference-write"]),

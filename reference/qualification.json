@@ -1,0 +1,58 @@
+{
+  "date_utc": "2026-12-20",
+  "self_hosted": "30b769c563c717b31f47da2a4f8c11748bfff63c",
+  "environment": {
+    "guest": "Ubuntu 24.04 x86_64 KVM",
+    "vcpu": 10,
+    "memory_mib": 24576,
+    "disk_gib": 68,
+    "engine": "29.1.3",
+    "compose": "2.40.3",
+    "buildx": "0.30.1"
+  },
+  "sdk": {"sentry-sdk": "2.54.0", "@sentry/node": "11.27.0"},
+  "event_order": ["python", "python", "python-control", "node"],
+  "reference_errors": {
+    "services": 28,
+    "before_restart": ["1", "1", "2", "3"],
+    "after_restart": ["1", "1", "2", "3"],
+    "exit_137": ["sentry-cleanup", "symbolicator-cleanup", "symbolicator"]
+  },
+  "candidate_errors": {
+    "services": 28,
+    "before_restart": ["2", "2", "1", "3"],
+    "after_restart": ["2", "2", "1", "3"],
+    "release": "tinysentry@1.0.0",
+    "exit_137": []
+  },
+  "candidate_offline": {
+    "network": "qemu-user-restrict",
+    "services": 28,
+    "before_restart": ["2", "2", "1", "3"],
+    "after_restart": ["2", "2", "1", "3"],
+    "release": "tinysentry@1.0.0"
+  },
+  "reference_full": {
+    "services": 53,
+    "source": "_integration-test/test_01_basics.py",
+    "passed": ["test_initial_redirect", "test_asset_internal_rewrite", "test_receive_event", "test_cleanup_crons_running", "test_receive_transaction_events", "test_receive_user_feedback_events", "test_receive_metrics_events", "test_receive_logs_events"],
+    "deselected": 6
+  },
+  "devservices": {
+    "version": "1.6.1",
+    "service": "symbolicator",
+    "mode": "default",
+    "image": "ghcr.io/getsentry/symbolicator@sha256:bd3c11e10880d18c331d49358390cc550f47f99a7450907bb4b721a8a515d835",
+    "offline": true,
+    "healthcheck_http": 200,
+    "stop_exit": 137
+  },
+  "memory": {
+    "status": "exploratory",
+    "spacing_seconds": 10,
+    "fields": ["processes", "pss_kib", "cgroup_bytes"],
+    "reference_errors": [[76,8260649,8063836160],[77,8265980,8068923392],[77,8154090,7954804736]],
+    "reference_full": [[143,15395160,15176663040],[142,15398053,15179968512],[142,15402123,15184941056]],
+    "candidate_errors": [[80,8660293,8076136448],[80,8630407,8045449216],[80,8632412,8047558656]]
+  }
+}

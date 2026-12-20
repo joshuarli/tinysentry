@@ -6,7 +6,10 @@ this file only records how to work here.
 
 ## Commands
 
-Run everything from the repository root.
+Run everything from the repository root. Use `mise run setup` for developer
+tools and `mise run sdk-setup` for the optional SDK workloads. Keep task
+dependencies in Buildlib. The [live tests](docs/errors.md) require a dedicated,
+disposable Linux Docker guest. Never target a shared daemon.
 
 | Command | What it does |
 |---|---|
