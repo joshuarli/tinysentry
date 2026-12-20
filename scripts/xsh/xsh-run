@@ -195,7 +195,10 @@ else
     verify "$candidate" || fail 'runtime size or SHA-256 mismatch'
     chmod 700 "$candidate"
     touch -t 200001010000 "$candidate"
-    "$candidate" --startup || fail 'verified runtime failed its startup smoke check'
+    case "${lock##*/}" in
+        xsht.lock) "$candidate" help check >/dev/null || fail 'verified xsht failed its startup smoke check' ;;
+        *) "$candidate" --startup || fail 'verified runtime failed its startup smoke check' ;;
+    esac
     # An exclusive hard link publishes only complete bytes, without replacing
     # a concurrent verified install or moving into a directory at this name.
     mv "$candidate" "$stage/$digest"
