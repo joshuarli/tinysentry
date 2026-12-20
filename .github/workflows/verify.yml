@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   reference:
-    runs-on: ubuntu-24.04
+    runs-on: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.repository.private && vars.TINYSENTRY_VERIFY_RUNNER || 'ubuntu-24.04' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
