@@ -303,3 +303,16 @@ test full_attribution_matches_services_and_totals {
   assert [first_bytes, last_bytes] == memory
   assert cpu == json.get(summary, ["cpu_usec"], -1).require(Int)?
 }
+
+test isolated_kafka_trials_are_paired_and_complete {
+  let rows = json.decode(p"reference/kafka-arm64.json".read_text()?)?.require(List[Record])?
+  assert rows.len() == 10
+  for index in range(10) {
+    let row = rows[index]
+    let pair = json.get(row, ["pair"], -1).require(Int)?
+    assert index == 2 * pair + index % 2
+    assert json.get(row, ["small"], null).require(Bool)? == ((pair + index) % 2 == 1)
+    assert json.get(row, ["records"], 0).require(Int)? == 2048
+    assert json.get(row, ["pss_kib"], 0).require(Int)? > 0
+  }
+}

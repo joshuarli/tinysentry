@@ -1,0 +1,62 @@
+[
+  {
+    "pair": 0,
+    "pss_kib": 376668,
+    "records": 2048,
+    "small": false
+  },
+  {
+    "pair": 0,
+    "pss_kib": 311092,
+    "records": 2048,
+    "small": true
+  },
+  {
+    "pair": 1,
+    "pss_kib": 320080,
+    "records": 2048,
+    "small": true
+  },
+  {
+    "pair": 1,
+    "pss_kib": 379456,
+    "records": 2048,
+    "small": false
+  },
+  {
+    "pair": 2,
+    "pss_kib": 376968,
+    "records": 2048,
+    "small": false
+  },
+  {
+    "pair": 2,
+    "pss_kib": 310492,
+    "records": 2048,
+    "small": true
+  },
+  {
+    "pair": 3,
+    "pss_kib": 320264,
+    "records": 2048,
+    "small": true
+  },
+  {
+    "pair": 3,
+    "pss_kib": 376672,
+    "records": 2048,
+    "small": false
+  },
+  {
+    "pair": 4,
+    "pss_kib": 377236,
+    "records": 2048,
+    "small": false
+  },
+  {
+    "pair": 4,
+    "pss_kib": 313732,
+    "records": 2048,
+    "small": true
+  }
+]

@@ -129,3 +129,37 @@ The guest disappeared during the smaller Kafka experiment. No result
 from that attempt counts toward the performance gates. The first seed
 restore occurred during initialization. A second offline installation,
 instance-key isolation and the time to first queryable issue remain open.
+
+## Isolated Kafka comparison
+
+Use a dedicated Linux guest with a rootful Docker daemon. The sampler
+needs access to the broker process's `smaps_rollup`. Reuse the local
+pinned broker image or prefetch it from the repository root.
+
+```sh
+docker pull "$(jaq -r '.services.kafka.image' oci/errors.json)"
+make kafka-test
+```
+
+The probe reads the broker definition from the pinned Compose snapshot,
+substitutes its locked image, and applies the optional heap overlay on
+the smaller side. It creates a new Compose project with isolated volumes
+for each trial. It produces 2,048 numbered records in a single partition.
+Each record contains a decimal sequence number, a colon and 512 bytes of
+repeated text. Three seconds after the producer exits, it samples the
+broker JVM's process PSS and checks the maximum heap with `jcmd`. It stops
+the broker, rejects an unexpected exit status, restarts it and compares
+the consumed records with the original stream in order. Successful trials
+remove their own containers and volumes. Dispose of the guest on failure.
+
+The comparison alternates which heap runs first in five consecutive
+pairs. It measures a small burst on an otherwise isolated broker. It
+does not measure sustained ingestion, backlog recovery or the full
+stack's resource usage.
+
+On Ubuntu 24.04 ARM64 with three virtual CPUs and 3 GiB of RAM, the
+[ten trials](../reference/kafka-arm64.json) replayed all records after
+restart. Median JVM PSS was 376,968 KiB with the default heap and
+313,732 KiB with the smaller heap. Within pairs the reduction ranged
+from 15.0% to 17.6%. This result supports testing the smaller heap in
+the full profile. The default remains unchanged.
