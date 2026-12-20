@@ -26,7 +26,7 @@ let runtime_tasks = [task_runner.Task(name: row[0], summary: row[1] + " " + row[
 let image_steps = [task_runner.Step(
   name: "full-" + action, needs: [], resources: ["docker"], effects: [.Write],
   action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/images.xsh", action])
-) for action in ["pack", "load"]]
+) for action in ["pack", "load", "pack-upstream", "load-upstream"]]
 
 let catalog = task_runner.Catalog(
   steps: [
@@ -53,6 +53,8 @@ let catalog = task_runner.Catalog(
   ],
   tasks: [
     @runtime_tasks,
+    task_runner.Task(name: "full-pack-upstream", summary: "archive the pinned upstream images", targets: ["full-pack-upstream"]),
+    task_runner.Task(name: "full-load-upstream", summary: "load upstream images on an empty daemon", targets: ["full-load-upstream"]),
     task_runner.Task(name: "full-pack", summary: "archive the three local images", targets: ["full-pack"]),
     task_runner.Task(name: "full-load", summary: "load and verify the local images", targets: ["full-load"]),
     task_runner.Task(name: "kafka-test", summary: "compare Kafka heap settings with ordered replay", targets: ["kafka-test"]),

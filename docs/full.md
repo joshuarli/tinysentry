@@ -92,6 +92,46 @@ both database indexes. Discard the guest if the check fails. The archive does
 not include source, tool caches, external image pins or live volumes.
 Skip packing and loading when the original local images are available.
 
+### Start with zero Docker images
+
+Use a dedicated x86_64 Linux guest with Docker Engine's containerd image
+store. The tested versions were Docker 29.1.3, containerd 2.2.1 and
+Compose 2.40.3. Run `make full-pack-upstream` on the connected producer
+after seeding. It uses the local `ctr` client in the Docker namespace to
+preserve the canonical names of 15 digest-pinned runtime images. A tag-only
+export can leave Compose unable to resolve the locked names offline.
+Docker can reuse unpacked layers without storing every compressed blob.
+If export reports missing content, fetch the affected canonical image on
+the producer with the exact digest from the overlay and retry.
+
+```sh
+ctr --address /run/containerd/containerd.sock --namespace moby content fetch --platform linux/amd64 "$PIN"
+make full-pack-upstream
+```
+
+Keep the printed digest separately. Transfer the resulting
+`.work/tmp/offline/<sha256>.tar` privately alongside the five seed files,
+the pinned self-hosted commit tarball in `.work/tmp`, this checkout and
+the matching XSH and Buildlib caches. The guest still needs the system
+tools and, for testing, the SDK and integration dependencies. Use the
+same cache owner and private permissions as on the producer. Verify
+the transferred files against trusted checksums before use.
+
+Disconnect outbound networking. Confirm the daemon has zero images,
+containers and volumes. Set `TINYSENTRY_UPSTREAM` and `TINYSENTRY_RUNTIME`
+to the respective trusted archive digests. Run these commands in order.
+
+```sh
+make full-load-upstream
+make full-load
+make full-restore
+```
+
+Import rejects a populated image store and checks every resolved upstream
+image ID. Dispose of the guest if any import or restore step fails.
+This procedure covers runtime images only. Build inputs and permission
+to redistribute third-party software remain separate concerns.
+
 ## Resource experiments
 
 Run `sh scripts/xsh/run scripts/reference/memory.xsh tinysentry` as root
