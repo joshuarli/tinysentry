@@ -811,3 +811,55 @@ event IDs and issue assignments, and repeats both workloads. It leaves
 the instance running for inspection. The gate uses synthetic data on an
 isolated instance with no other writers. The earlier `make full-guest`
 continues to require all 53 independent containers.
+
+### Whole-guest results
+
+Two [qualification runs](../reference/guest-8g.json) used the same
+initialized x86_64 Linux guest and persistent volumes. The guest had
+four vCPUs, 8 GiB assigned, 8,131,744 KiB reported by Linux, no swap
+and outbound routes blocked. The host was busy and used swap.
+Treat the times as observations. Startup begins with initialized,
+stopped containers and ends after readiness and topology checks.
+It excludes image import, restore, preparation and first issue lookup.
+
+The first run selected inline execution explicitly. Before the repeat
+we stopped the stack and restored the standard Sentry configuration
+so Buildlib had to apply the inline settings itself. Both runs used
+the same runtime patches. The repeat also checked the Snuba group ID
+inside the suite runner.
+
+| Observation | First | Repeat |
+|---|---:|---:|
+| Initialized startup (s) | 34.777 | 29.342 |
+| Process PSS after first workload (KiB) | 6,293,992 | 6,455,042 |
+| Process PSS after second workload (KiB) | 6,356,697 | 6,339,782 |
+| Lowest sampled MemAvailable (KiB) | 1,537,644 | 1,630,564 |
+| Error IDs with unchanged issue assignments across restart | 82 | 164 |
+| Guest OOM kills / automatic restarts | 0 / 0 | 0 / 0 |
+
+Sample guest availability separately with `free -k -s 1` around the
+gate. These minima can miss subsecond spikes. The PSS totals cover
+service processes only. The final per-service sample is a separate
+reading just after each gate. On the repeat, the eighteen Snuba
+commands and their parent used 905,545 KiB together, and the Django
+group used 1,347,874 KiB.
+
+All four workload phases passed the same ten upstream cases and
+verified 40 distinct SDK events in three issues through the API.
+The database already held 41 errors from a smoke run. Each phase
+added one upstream test error and 40 backlog events, leaving 205
+distinct rows. The taskworker probe went unhealthy during deliberate
+pauses and recovered without intervention. The internal SDK logged
+HTTP 403 during fixture user creation and GeoIP data was absent.
+These runs cover brief mixed workloads. Sustained throughput, full
+behavioral parity and fresh provisioning latency remain unqualified.
+
+After both gates we sent SIGTERM to just the `snuba-errors-consumer`
+child using its PID from the current supervisor startup log. The
+supervisor detected the unexpected clean exit, stopped its siblings
+and exited with status 1. The other 22 containers stayed running.
+Web, Snuba API and the Django group remained healthy. Manually
+starting the stopped group with `docker start tinysentry-snuba-errors-consumer-1`
+restored all heartbeats. `make compact-test` passed all ten cases again
+and ClickHouse held 206 distinct errors. This demonstrates manual
+recovery. A single child failure still interrupts all eighteen pipelines.

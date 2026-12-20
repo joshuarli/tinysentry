@@ -1,0 +1,132 @@
+{
+  "kind": "exploratory",
+  "guest": {
+    "arch": "x86_64",
+    "vcpus": 4,
+    "swap_kib": 0,
+    "outbound_network": false
+  },
+  "reference_roles": 53,
+  "independent": 21,
+  "sentry_pipelines": 14,
+  "snuba_pipelines": 18,
+  "tests_per_phase": 10,
+  "sdk_events_per_phase": 40,
+  "issues_per_backlog": 3,
+  "runs": [
+    {
+      "budget_gib": 8,
+      "final_available_kib": 1698752,
+      "oom_kills": 0,
+      "ready_available_kib": 1982104,
+      "services": 23,
+      "startup_ms": 34777,
+      "total_kib": 8131744,
+      "total_ms": 298600,
+      "phases": [
+        {
+          "available_kib": 1788608,
+          "phase": "before_restart",
+          "pss_kib": 6293992
+        },
+        {
+          "available_kib": 1714836,
+          "phase": "after_restart",
+          "pss_kib": 6356697
+        }
+      ],
+      "available_samples": 306,
+      "minimum_sampled_available_kib": 1537644,
+      "final_sample": {
+        "containers": 23,
+        "processes": 101,
+        "pss_kib": 6356449,
+        "cgroup_bytes": 6277947392,
+        "service_pss_kib": {
+          "clickhouse": 538192,
+          "kafka": 335212,
+          "launchpad-taskworker": 387961,
+          "memcached": 18848,
+          "nginx": 8555,
+          "pgbouncer": 9164,
+          "postgres": 61166,
+          "redis": 9870,
+          "relay": 127614,
+          "seaweedfs": 119468,
+          "sentry-cleanup": 940,
+          "shared-consumers": 1354461,
+          "shared-snuba": 912447,
+          "smtp": 16384,
+          "snuba-api": 331214,
+          "symbolicator": 154567,
+          "symbolicator-cleanup": 136069,
+          "taskbroker": 40668,
+          "taskscheduler": 286202,
+          "taskworker": 890348,
+          "uptime-checker": 44312,
+          "vroom": 32764,
+          "web": 540023
+        }
+      },
+      "retained_error_rows": 82,
+      "automatic_restarts": 0
+    },
+    {
+      "budget_gib": 8,
+      "final_available_kib": 1772960,
+      "oom_kills": 0,
+      "ready_available_kib": 2067560,
+      "services": 23,
+      "startup_ms": 29342,
+      "total_kib": 8131744,
+      "total_ms": 250033,
+      "phases": [
+        {
+          "available_kib": 1781296,
+          "phase": "before_restart",
+          "pss_kib": 6455042
+        },
+        {
+          "available_kib": 1768064,
+          "phase": "after_restart",
+          "pss_kib": 6339782
+        }
+      ],
+      "available_samples": 257,
+      "minimum_sampled_available_kib": 1630564,
+      "final_sample": {
+        "containers": 23,
+        "processes": 100,
+        "pss_kib": 6339498,
+        "cgroup_bytes": 6223388672,
+        "service_pss_kib": {
+          "clickhouse": 608544,
+          "kafka": 328052,
+          "launchpad-taskworker": 383950,
+          "memcached": 18824,
+          "nginx": 8087,
+          "pgbouncer": 8912,
+          "postgres": 55907,
+          "redis": 11398,
+          "relay": 124577,
+          "seaweedfs": 92812,
+          "sentry-cleanup": 875,
+          "shared-consumers": 1347874,
+          "shared-snuba": 905545,
+          "smtp": 16006,
+          "snuba-api": 327603,
+          "symbolicator": 149437,
+          "symbolicator-cleanup": 133231,
+          "taskbroker": 37746,
+          "taskscheduler": 285817,
+          "taskworker": 883923,
+          "uptime-checker": 39240,
+          "vroom": 32708,
+          "web": 538430
+        }
+      },
+      "retained_error_rows": 164,
+      "automatic_restarts": 0
+    }
+  ]
+}
