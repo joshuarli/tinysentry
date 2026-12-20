@@ -1,0 +1,134 @@
+{
+  "scanner": "syft 1.57.2",
+  "scope": "squashed",
+  "images": [
+    {
+      "image": "docker.io/library/tinysentry-web:26.12.1",
+      "manifest": "sha256:a6370f8b7722575e1dc92288cb46ef15d0ca2f8425dce7b897103d7841e9d7e9",
+      "platform": "linux/amd64",
+      "packages": 877,
+      "without_license_metadata": 538
+    },
+    {
+      "image": "docker.io/library/tinysentry-clickhouse:26.12.1",
+      "manifest": "sha256:d9235b6084e2e06bafd3703427da013d93b827ca6e88bf9c5f9296c69060fddf",
+      "platform": "linux/amd64",
+      "packages": 111,
+      "without_license_metadata": 3
+    },
+    {
+      "image": "docker.io/library/tinysentry-cleanup:26.12.1",
+      "manifest": "sha256:9771f9a1591c124689eb4f5e8e2578a3273a03db79f5ea5fa7389af658544761",
+      "platform": "linux/amd64",
+      "packages": 886,
+      "without_license_metadata": 539
+    },
+    {
+      "image": "docker.io/confluentinc/cp-kafka",
+      "manifest": "sha256:0d185d92fd0bec4b155eb7c5a8eefcdc4e01b503805ffaf924a339046c2c6f40",
+      "platform": "linux/amd64",
+      "packages": 425,
+      "without_license_metadata": 51
+    },
+    {
+      "image": "docker.io/library/memcached",
+      "manifest": "sha256:4c944bcaa0bb9b3462be90c840be51e2beba0c92a3626b251d2a1c263540f3a2",
+      "platform": "linux/amd64",
+      "packages": 21,
+      "without_license_metadata": 2
+    },
+    {
+      "image": "docker.io/library/nginx",
+      "manifest": "sha256:fce2b71d84902b403d4049ba71a7d04131a6f22e9d3229bca6bbd9e9bb367b3e",
+      "platform": "linux/amd64",
+      "packages": 72,
+      "without_license_metadata": 0
+    },
+    {
+      "image": "docker.io/edoburu/pgbouncer",
+      "manifest": "sha256:a26a00a576e248e73230eff35c8fbe77279bf0d8b6550d3007c56ee69287c664",
+      "platform": "linux/amd64",
+      "packages": 25,
+      "without_license_metadata": 0
+    },
+    {
+      "image": "docker.io/library/postgres",
+      "manifest": "sha256:07315615d76e42127d2030b527f049d8a0af49e64f2b6fe6fcde26f9ce4bf786",
+      "platform": "linux/amd64",
+      "packages": 152,
+      "without_license_metadata": 3
+    },
+    {
+      "image": "docker.io/valkey/valkey",
+      "manifest": "sha256:86178213d8ad9cb6218d948f965315ab5c7e7e7b1286505d413b1968b05d1995",
+      "platform": "linux/amd64",
+      "packages": 24,
+      "without_license_metadata": 1
+    },
+    {
+      "image": "ghcr.io/getsentry/relay",
+      "manifest": "sha256:e5a3dcfd9a585d4e403750a301257c7197cd02a0129e6bfdd6dda54aa90d2f11",
+      "platform": "linux/amd64",
+      "packages": 5,
+      "without_license_metadata": 1
+    },
+    {
+      "image": "docker.io/chrislusf/seaweedfs",
+      "manifest": "sha256:84a4e2342df0a02d24035f659bb7f85889117eeabe929bbd4ab3a48e2053a52f",
+      "platform": "linux/amd64",
+      "packages": 274,
+      "without_license_metadata": 244
+    },
+    {
+      "image": "registry.gitlab.com/egos-tech/smtp",
+      "manifest": "sha256:e0a44222b26ba5ec1f1b74eee7ef09a6c0eea11bf4c18e99f7b1f77cf78d8580",
+      "platform": "linux/amd64",
+      "packages": 122,
+      "without_license_metadata": 0
+    },
+    {
+      "image": "ghcr.io/getsentry/snuba",
+      "manifest": "sha256:4db5ec2a4beda107c06f026f4edfdd62f2820ebc3de2c397bc508265047170b4",
+      "platform": "linux/amd64",
+      "packages": 142,
+      "without_license_metadata": 15
+    },
+    {
+      "image": "ghcr.io/getsentry/symbolicator",
+      "manifest": "sha256:dde35f45b7a78f72c815e4119b67285ee01444bfa32289bcce02f2bb73dcea89",
+      "platform": "linux/amd64",
+      "packages": 5,
+      "without_license_metadata": 1
+    },
+    {
+      "image": "ghcr.io/getsentry/taskbroker",
+      "manifest": "sha256:1ea1c25aad760a9d4ad6e4b8d1ba09d5360d4a5e5a3a70f0d93112e9b3d3c269",
+      "platform": "linux/amd64",
+      "packages": 89,
+      "without_license_metadata": 0
+    },
+    {
+      "image": "ghcr.io/getsentry/launchpad",
+      "manifest": "sha256:1c60026ad2d47b2973095337b3eed0dd8bead8c3619375397043ddb73dbfaa4b",
+      "platform": "linux/amd64",
+      "packages": 131,
+      "without_license_metadata": 22
+    },
+    {
+      "image": "ghcr.io/getsentry/uptime-checker",
+      "manifest": "sha256:aa86dd2e7bf7ab65d29c4b7fe6c35eeb6d43e11ce67ccc064513fb974496a50a",
+      "platform": "linux/amd64",
+      "packages": 19,
+      "without_license_metadata": 0
+    },
+    {
+      "image": "ghcr.io/getsentry/vroom",
+      "manifest": "sha256:37fd723681be689864468a09ce4280e45bd492a1f60f8c017094caeefe872bc5",
+      "platform": "linux/amd64",
+      "packages": 94,
+      "without_license_metadata": 90
+    }
+  ],
+  "packages": 3474,
+  "without_license_metadata": 1510
+}

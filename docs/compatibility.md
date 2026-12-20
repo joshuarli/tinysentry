@@ -89,3 +89,21 @@ Keep runtime archives, database state, logs, credentials and memory
 snapshots private. Before distribution, resolve each pin, collect
 per-image transitive SBOMs, notices and source obligations, and review
 modified components separately. Proprietary components remain excluded.
+
+### Binary inventory
+
+The [Linux image survey](../reference/binary-coverage.json) counts
+3,474 package records across the 15 upstream and three locally built
+runtime images. Syft returned an empty license list for 1,510 records.
+Counts include the same package when present in more than one image.
+A nonempty field does not establish license compatibility. The two
+additional build inputs in the license inventory need separate review.
+
+To reproduce, work privately from the verified upstream and runtime
+OCI archives. Select each Linux amd64 image manifest in turn, checking
+its digest against the unpacked blob. Point an isolated OCI layout's
+index at that single manifest and use Syft 1.57.2 with
+`syft scan oci-dir:./layout --platform linux/amd64 -o syft-json=report.json`
+and the default squashed scope. Count `.artifacts` and those entries
+where `.licenses` has length zero. Keep raw reports private. This scope
+omits deleted layers and can miss vendored or statically linked code.
