@@ -1,4 +1,4 @@
-"""Experimental Linux entry point for the pinned Sentry consumer CLI."""
+"""Linux consumer supervision and the pinned Sentry CLI entry point."""
 
 import gc
 import json
@@ -12,10 +12,10 @@ from pathlib import Path
 command: list[str]
 
 
-def read_commands() -> dict[str, list[str]]:
+def read_commands(count: int) -> dict[str, list[str]]:
     commands = json.loads(Path("/consumers.json").read_text())
-    if not isinstance(commands, dict) or len(commands) != 14:
-        raise ValueError("expected fourteen consumers")
+    if not isinstance(commands, dict) or len(commands) != count:
+        raise ValueError(f"expected {count} consumers")
     for name, args in commands.items():
         if not (
             name.isascii()
@@ -28,24 +28,15 @@ def read_commands() -> dict[str, list[str]]:
     return commands
 
 
-def check_parent() -> None:
-    from django.db import connections
-
-    if any(db.connection is not None for db in connections.all(initialized_only=True)):
-        raise RuntimeError("database connection open before fork")
+def fork_worker(commands: dict[str, list[str]]) -> list[str]:
+    gc.collect()
+    gc.freeze()
     if len(os.listdir("/proc/self/task")) != 1:
         raise RuntimeError("threads active before fork")
     for fd in Path("/proc/self/fd").iterdir():
         if int(fd.name) > 2 and fd.is_socket():
             raise RuntimeError("socket open before fork")
 
-
-def split() -> None:
-    global command
-    commands = read_commands()
-    gc.collect()
-    gc.freeze()
-    check_parent()
     children: dict[int, str] = {}
     stops = {signal.SIGTERM, signal.SIGINT, signal.SIGHUP, signal.SIGQUIT}
     signals = stops | {signal.SIGCHLD}
@@ -58,8 +49,7 @@ def split() -> None:
             if not pid:
                 children.clear()
                 signal.pthread_sigmask(signal.SIG_SETMASK, mask)
-                command = args
-                return
+                return args
             children[pid] = name
             print(f"started {name} pid={pid}", flush=True)
         while (reason := signal.sigwait(signals)) == signal.SIGCHLD:
@@ -91,6 +81,15 @@ def split() -> None:
     raise RuntimeError("shutdown signal was not delivered")
 
 
+def split() -> None:
+    global command
+    from django.db import connections
+
+    if any(db.connection is not None for db in connections.all(initialized_only=True)):
+        raise RuntimeError("database connection open before fork")
+    command = fork_worker(read_commands(14))
+
+
 def consume() -> None:
     from sentry.runner.commands.run import basic_consumer
 
@@ -100,12 +99,16 @@ def consume() -> None:
         ctx.invoke(unwrap(basic_consumer.callback), **ctx.params)
 
 
-if __name__ == "__main__":
+def check_heartbeats(count: int) -> None:
     missing = []
-    for name in read_commands():
+    for name in read_commands(count):
         try:
             Path(f"/tmp/{name}.health").unlink()
         except FileNotFoundError:
             missing.append(name)
     if missing:
         raise SystemExit(f"missing heartbeats for {missing}")
+
+
+if __name__ == "__main__":
+    check_heartbeats(14)

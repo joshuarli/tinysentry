@@ -9,10 +9,20 @@ proc main() {
   let profile = json.decode(p"reference/compose/feature-complete.json".read_text()?)?
   let commands = consumers.commands(profile)?
   let manifest = fp"{root}/consumers.json"
+  let snuba = fp"{root}/snuba-commands.json"
+  snuba.write_atomic(json.encode(consumers.snuba(profile)?)?)
+  run chmod 644 $snuba
   let initializer = fp"{root}/initializer.py"
   let file = fs.temp_sibling(initializer)?
   defer file.remove()
-  run docker --host "unix:///var/run/docker.sock" cp "tinysentry-web-1:/usr/src/sentry/src/sentry/runner/initializer.py" $file
+  let socket = ["--host", "unix:///var/run/docker.sock"]
+  let base = json.decode(p"oci/errors.json".read_text()?)?
+  let image = json.get(base, ["services", "web", "image"], "").require(Str)?
+  let id = (run.text docker @socket create --network none --pull never $image).trim()
+  guard rx"^[0-9a-f]{64}$".matches(id) else { fail "unexpected temporary container ID" }
+  let copied = run.capture --text docker @socket cp f"{id}:/usr/src/sentry/src/sentry/runner/initializer.py" $file
+  run docker @socket rm -v $id
+  guard copied.status.ok else { fail "unable to extract the Sentry initializer" }
   guard hash.digest_file(file, "sha256")?.hex() == "2578101cfb8c6c65e114b1c5a4c28814261dda50e52a811154809019f94f078d" else {
     fail "unexpected Sentry initializer"
   }

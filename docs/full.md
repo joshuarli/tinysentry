@@ -5,6 +5,9 @@ Use synthetic data only. The upstream suite creates an administrator with
 a public test password. Keep the VM and its Docker socket isolated. The
 commands below assume the same user can run Docker and access the checkout.
 
+For a small VM use the [8 GiB experiment](#8-gib-experiment). The
+ordinary `make up` command starts the independent containers.
+
 ## Start from scratch
 
 ```sh
@@ -660,8 +663,8 @@ a full-stack memory reduction. Keep the default for ordinary use.
 
 ## Shared Django consumers
 
-Use a dedicated Linux guest with the pinned full profile already started
-once, including the web container. Stage the upstream test dependencies
+Use a dedicated Linux guest with the pinned full profile initialized
+and the local web image available. Stage the upstream test dependencies
 before disconnecting. Keep the instance and generated files private.
 
 ```sh
@@ -743,5 +746,68 @@ exit 1. After an explicit group restart, another 40 events passed the
 API checks. INT to the parent through Docker produced exit 130. A
 subsequent ordinary start restored all 53 containers. The guest OOM
 counter stayed at zero. The initial parallel Snuba imports alone can
-still push guest usage above 9 GiB before Django starts. Keep the
-8 GiB guest and sustained recovery gates open.
+still push guest usage above 9 GiB before Django starts. The compact experiment below addresses
+this peak by sharing Snuba initialization.
+
+## 8 GiB experiment
+
+Use a dedicated 8 GiB x86_64 guest with four virtual CPUs, no swap,
+Docker Compose with `!override` support and Docker's init binary.
+Install `patch` and the test tools. Initialize the full profile first.
+The measured path used the [offline restore](#offline-restore) with
+private, verified caches. Stage SDK and upstream integration dependencies
+before disconnecting. Do not run the independent profile on a small VM.
+
+```sh
+unset TINYSENTRY_SNUBA TINYSENTRY_KAFKA
+make stop
+make compact-guest
+sh scripts/xsh/run scripts/reference/memory.xsh tinysentry compact
+make compact-stop
+```
+
+For normal experimental use, `make compact-up` starts the stopped
+instance and `make compact-test` runs the ten integration tests.
+Both startup targets select the existing inline consumer and single web
+worker configuration. They refuse customized Sentry configuration. Keep
+`make compact-stop` paired with this profile so the task broker stays
+available during worker shutdown. To restore independent execution on a
+sufficiently large host, stop the compact profile and run
+`make full-standard` before `make up`.
+
+### Execution and checks
+
+The [compact overlay](../oci/compact.yaml) retains the full profile's
+53 roles in 23 containers. Twenty-one remain independent, including
+both APIs. The [Django group](#shared-django-consumers) hosts fourteen
+pipelines and a second parent hosts eighteen Snuba background commands.
+The two groups have separate failure domains. Each uses one process per
+pipeline with its own CLI arguments, offsets and temporary heartbeat.
+The accepted-outcomes worker gains a heartbeat using its existing CLI
+option. No consumer shares a Kafka client with another.
+
+The Snuba parent initializes the pinned storage, entity and dataset
+factories once, freezes GC objects and checks for threads and sockets.
+The children import their Click commands after fork, including the
+three processors that need Python pools. The API can start independently
+of those workers. This path replaces the nine-command re-exec experiment
+for compact runs. Docker init reaps orphaned grandchildren. An early
+trial without it failed at shutdown when the supervisor reaped an
+unrecognized PID. A child failure stops its group. Automatic restart
+is disabled on both groups to expose failures.
+
+The experiment also sets both taskworker concurrency values to one,
+keeps the bounded ClickHouse settings, limits jemalloc arenas and page
+retention in Snuba, sets a soft Go memory limit for SeaweedFS and uses
+a 128–384 MiB Kafka heap with serial GC. Treat these as a combined
+low-volume configuration. Test throughput before increasing load.
+
+`make compact-guest` checks the guest's physical memory, swap and
+kernel OOM counter. It runs the upstream suite and a 40-event SDK
+backlog, waits for the paused taskworker's probe to recover and checks
+container identities, health and restart counters. It then checks
+shutdown status, restarts the same containers, compares ClickHouse
+event IDs and issue assignments, and repeats both workloads. It leaves
+the instance running for inspection. The gate uses synthetic data on an
+isolated instance with no other writers. The earlier `make full-guest`
+continues to require all 53 independent containers.

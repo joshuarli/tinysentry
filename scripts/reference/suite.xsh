@@ -40,6 +40,15 @@ proc worker_sample(root: Path, pair: Int, workers: Int) {
   fail "taskworker missing"
 }
 
+type Groups = {sentry: Str, snuba: Str}
+
+proc groups() -> Result[Groups, Error] {
+  let project = "label=com.docker.compose.project=tinysentry"
+  let sentry = run.text docker ps -q --no-trunc --filter $project --filter "label=tinysentry.prefork=true"
+  let snuba = run.text docker ps -q --no-trunc --filter $project --filter "label=tinysentry.snuba=shared"
+  Ok({sentry: sentry.trim(), snuba: snuba.trim()})
+}
+
 proc suite(root: Path) {
   guard p".initialized".read_text()? == "feature-complete\n" else { fail "requires full-init" }
   guard p".env.custom".read_text()? == "COMPOSE_PROFILES=feature-complete\nSENTRY_BIND=127.0.0.1:9000\n" else {
@@ -54,9 +63,13 @@ proc suite(root: Path) {
     startup.check_consumer(p"rust_consumer.py")
   }
   let consumers = if reexec { f":{root}/oci/snuba.json" } else { "" }
-  let shared = args == ["prefork"] or args == ["prefork-up"]
+  let compact = args[0] in ["compact-test", "compact-up", "compact-stop"]
+  guard !compact or (!reexec and kafka == "default") else { fail "compact mode owns the Snuba and Kafka settings" }
+  let small = if compact { f":{root}/oci/compact.yaml" } else { "" }
+  let shared = compact or args == ["prefork"] or args == ["prefork-up"]
+  let start = args[0] in ["prefork-up", "compact-up"]
   let group = if shared { f":{root}/oci/prefork.yaml" } else { "" }
-  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}{group}"
+  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}{group}{small}"
   let paths = e"PATH"?
   let selected = [
     "test_initial_redirect", "test_asset_internal_rewrite", "test_memcached_django_cache",
@@ -68,11 +81,17 @@ proc suite(root: Path) {
   env ({COMPOSE_FILE: files, COMPOSE_PROJECT_NAME: "tinysentry", COMPOSE_PROFILES: "feature-complete",
         DOCKER_HOST: "unix:///var/run/docker.sock", SENTRY_BIND: "127.0.0.1:9000", SENTRY_TEST_HOST: BASE,
         PATH: f"{root}/.work/tmp/pytest-env/bin:{paths}"}) {
-    if args == ["prefork-up"] {
+    if args == ["compact-stop"] {
+      run --timeout=300s docker compose stop --timeout 90
+      return
+    }
+    if start {
       run --timeout=420s docker compose up --no-build --pull never --wait --wait-timeout 300
     }
-    let active = run.text docker ps -q --filter "label=com.docker.compose.project=tinysentry" --filter "label=tinysentry.prefork=true"
-    guard shared == !active.trim().is_empty() else { fail "suite does not match running consumer mode" }
+    let active = groups()?
+    guard compact == !active.snuba.is_empty() and shared == !active.sentry.is_empty() else {
+      fail "suite does not match running consumer mode"
+    }
     if args == ["workers"] {
       guard kafka == "default" else { fail "use the default broker for the worker experiment" }
       let heap = run.text docker compose exec -T kafka jcmd 1 VM.flags
@@ -86,16 +105,16 @@ proc suite(root: Path) {
           guard set.from(current) == set.from(initial) else { fail "peer containers changed during measurement" }
         }
       }
-    } else if args != ["prefork-up"] {
+    } else if !start {
       run --timeout=1200s ../pytest-env/bin/pytest -q --tb=no @cases
     }
     if shared {
       cd (root) {
-        let _ = run.text sh scripts/xsh/run scripts/reference/memory.xsh tinysentry prefork
+        let mode = if compact { "compact" } else { "prefork" }
+        let _ = run.text sh scripts/xsh/run scripts/reference/memory.xsh tinysentry $mode
       }
     }
-    let current = run.text docker ps -q --filter "label=com.docker.compose.project=tinysentry" --filter "label=tinysentry.prefork=true"
-    guard active == current else { fail "consumer mode changed during tests" }
+    guard active == groups()? else { fail "consumer mode changed during tests" }
   }
 }
 
@@ -104,10 +123,14 @@ proc main() {
   cd (p".work/tmp/tinysentry") {
     if args == ["setup"] {
       setup()
+    } else if args.len() == 1 and args[0] in ["compact-up", "compact-test", "compact-stop"] {
+      env ({TINYSENTRY_STARTUP: "parallel", SENTRY_TASKWORKER_CONCURRENCY: "1", LAUNCHPAD_TASKWORKER_CONCURRENCY: "1"}) {
+        suite(base)
+      }
     } else if args.len() == 1 and args[0] in ["test", "workers", "prefork", "prefork-up"] {
       suite(base)
     } else {
-      fail "expected setup, test, prefork, prefork-up or workers"
+      fail "unknown suite action"
     }
   }?
 }
