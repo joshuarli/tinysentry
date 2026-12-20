@@ -1,5 +1,14 @@
 use profiles
 
+test compact_skips_external_metadata_without_changing_other_settings {
+  let original = "FIRST = False\nSENTRY_AIR_GAP = False\nLAST = False\n"
+  let compact = profiles.compact_config(original)?
+  assert compact == "FIRST = False\nSENTRY_AIR_GAP = True\nLAST = False\n"
+  assert profiles.compact_config(compact) is Err(_)
+  assert profiles.compact_config(original + original) is Err(_)
+  assert profiles.compact_config("# SENTRY_AIR_GAP = False\n") is Err(_)
+}
+
 test compact_expires_only_idle_relay_connections {
   let relay = "upstream relay {\n\t\tserver relay:3000;\n\t\tkeepalive 2;\n\t}"
   let web = "upstream sentry {\n\t\tserver web:9000;\n\t\tkeepalive 2;\n\t}"

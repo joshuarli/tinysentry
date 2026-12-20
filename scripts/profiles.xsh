@@ -1,5 +1,12 @@
 ##! Public lifecycle actions for dedicated Linux guests.
 
+## Compact workers must skip the scheduled external metadata fetch offline.
+export proc compact_config(inline: Str) -> Result[Str, Error] {
+  let marker = "\nSENTRY_AIR_GAP = False\n"
+  guard inline.split(marker).len() == 2 else { fail "expected one pinned air-gap setting" }
+  Ok(inline.replace(marker, with: "\nSENTRY_AIR_GAP = True\n"))
+}
+
 ## Relay closes idle HTTP/1 connections after five seconds. Retire nginx's pooled connections first.
 export proc compact_nginx(source: Str) -> Result[Str, Error] {
   let relay = "upstream relay {\n\t\tserver relay:3000;\n\t\tkeepalive 2;\n\t}"

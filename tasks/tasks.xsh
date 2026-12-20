@@ -32,7 +32,7 @@ let image_steps = [task_runner.Step(
 let concurrency_steps = [task_runner.Step(
   name: "full-" + mode, needs: [], resources: ["docker"], effects: [.Write],
   action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/concurrency.xsh", mode])
-) for mode in ["inline", "standard"]]
+) for mode in ["inline", "standard", "compact"]]
 
 let catalog = task_runner.Catalog(
   steps: [
@@ -65,13 +65,13 @@ let catalog = task_runner.Catalog(
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/guest.xsh", "compact-parity"])),
     task_runner.Step(name: "compact-mixed", needs: [], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/guest.xsh", "compact-mixed"])),
-    task_runner.Step(name: "compact-guest", needs: ["full-inline", "prefork-prepare"], resources: ["docker"], effects: [.Network, .Write],
+    task_runner.Step(name: "compact-guest", needs: ["full-compact", "prefork-prepare"], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/guest.xsh", "compact"])),
     task_runner.Step(name: "full-guest", needs: [], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/guest.xsh"])),
     task_runner.Step(name: "prefork-prepare", needs: [], resources: ["docker"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/prefork.xsh"])),
-    task_runner.Step(name: "compact-up", needs: ["full-inline", "prefork-prepare"], resources: ["docker"], effects: [.Network, .Write],
+    task_runner.Step(name: "compact-up", needs: ["full-compact", "prefork-prepare"], resources: ["docker"], effects: [.Network, .Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/suite.xsh", "compact-up"])),
     task_runner.Step(name: "compact-stop", needs: [], resources: ["docker"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/suite.xsh", "compact-stop"])),

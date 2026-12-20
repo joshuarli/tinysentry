@@ -812,7 +812,12 @@ make compact-stop
 For normal experimental use, `make compact-up` starts the stopped
 instance and `make compact-test` runs the ten integration tests.
 Both startup targets select the existing inline consumer and single web
-worker configuration. They refuse customized Sentry configuration. Keep
+worker configuration. Compact also enables upstream `SENTRY_AIR_GAP`
+so the scheduled model metadata task returns without external requests.
+The pinned scheduler runs it every half hour. A DNS timeout can occupy
+the single task worker for much of a minute. The flag does not enforce
+network isolation. Block outbound traffic separately. Both startup
+targets refuse customized Sentry configuration. Keep
 `make compact-stop` paired with this profile so the task broker stays
 available during worker shutdown. To restore independent execution on a
 sufficiently large host, stop the compact profile and run
@@ -840,7 +845,8 @@ unrecognized PID. A child failure stops its group. Automatic restart
 is disabled on both groups to expose failures.
 
 The experiment also sets both taskworker concurrency values to one,
-keeps the bounded ClickHouse settings, limits jemalloc arenas and page
+keeps the 2 GiB ClickHouse cgroup with a 0.75 server memory ratio
+(1.5 GiB), limits jemalloc arenas and page
 retention in Snuba, sets a soft Go memory limit for SeaweedFS and uses
 a 128–384 MiB Kafka heap with serial GC. Treat these as a combined
 low-volume configuration. Test throughput before increasing load.

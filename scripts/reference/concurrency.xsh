@@ -1,6 +1,8 @@
 ##! Change the generated configuration only while the full instance is stopped.
+use profiles
+
 proc main() {
-  guard args == ["inline"] or args == ["standard"] else { fail "expected inline or standard" }
+  guard args == ["inline"] or args == ["standard"] or args == ["compact"] else { fail "expected inline, compact or standard" }
   let root = p".work/tmp/tinysentry"
   guard fp"{root}/.initialized".read_text()? == "feature-complete\n" else { fail "requires a full instance" }
   let file = fp"{root}/sentry/sentry.conf.py"
@@ -9,10 +11,11 @@ proc main() {
     fail "unexpected Sentry configuration template"
   }
   let inline = source + "\nKAFKA_CONSUMER_FORCE_DISABLE_MULTIPROCESSING = True\nSENTRY_WEB_OPTIONS['workers'] = 1\n"
-  guard file.read_text()? in [source, inline] else { fail "refusing to replace customized configuration" }
+  let compact = profiles.compact_config(inline)?
+  guard file.read_text()? in [source, inline, compact] else { fail "refusing to replace customized configuration" }
   let running = run.text docker --host "unix:///var/run/docker.sock" ps --quiet --filter "label=com.docker.compose.project=tinysentry"
   guard running.trim().is_empty() else { fail "stop the full instance before changing concurrency" }
-  let target = if args == ["inline"] { inline } else { source }
+  let target = if args == ["compact"] { compact } else if args == ["inline"] { inline } else { source }
   file.write_atomic(target)
   run chmod 644 $file
 }
