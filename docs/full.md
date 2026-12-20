@@ -103,7 +103,8 @@ Set `TINYSENTRY_KAFKA=small` for the optional 256 MiB initial and 512 MiB
 maximum broker heap. The default leaves upstream JVM settings unchanged.
 Upstream also accepts `SENTRY_TASKWORKER_CONCURRENCY`. Change one setting
 at a time and keep it set for all lifecycle and integration commands.
-Unset it and run `make up` to return to the default. These experiments
+Stop the stack before switching the broker heap. Unset the variable and
+run `make up` to return to the default. These experiments
 require workload, backlog and recovery checks before adoption.
 
 On a disposable full installation with the default broker, run
@@ -252,3 +253,21 @@ restart. Median JVM PSS was 376,968 KiB with the default heap and
 313,732 KiB with the smaller heap. Within pairs the reduction ranged
 from 15.0% to 17.6%. This result supports testing the smaller heap in
 the full profile. The default remains unchanged.
+
+## Full-profile Kafka comparison
+
+A separate offline run restored four taskworker children and enabled
+`TINYSENTRY_KAFKA=small`. The running JVM reported a 256 MiB initial
+heap and 512 MiB maximum. Switching in place interrupted the broker.
+Thirteen Snuba consumers restarted three times each and taskbroker
+restarted once. All 53 services recovered and the ten upstream tests
+passed. Four fresh SDK events resolved to issues 1, 1, 2 and 3 before
+and after a controlled restart. Release and control searches passed
+twice. The consumer restarts occurred during live replacement, before
+the workload. They do not establish that heap pressure caused a failure.
+
+After the suite, the JVM reported 185,520 KiB of used heap and 51,993 KiB
+of used metaspace. Kafka service PSS was 445,228 KiB, compared with
+443,256 KiB in the original offline sample. The samples differ in uptime
+and accumulated workload. The isolated ARM64 result does not establish
+a full-stack memory reduction. Keep the default for ordinary use.
