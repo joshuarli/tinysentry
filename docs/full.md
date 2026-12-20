@@ -874,11 +874,19 @@ The launcher calls the pinned Buildlib tasks and targets the guest's local
 Docker socket. Use the same profile when stopping.
 
 ```sh
+./tinysentry identity
 ./tinysentry up --profile compact
 ./tinysentry status
 ./tinysentry logs snuba-errors-consumer
 ./tinysentry stop --profile compact
 ```
+
+After full initialization, `identity` prints the local Relay UUID even
+when containers are stopped. It reads this checkout's configuration
+without contacting Docker. A fresh restore generates a new UUID. A
+checkpoint retains it, and replacing the Relay credentials changes it.
+Use this identifier to distinguish installations. It cannot prove which
+containers are running or that all credentials differ.
 
 Status includes stopped containers. Logs returns the last 100 lines for
 one Compose service. Keep output private. Switching back to

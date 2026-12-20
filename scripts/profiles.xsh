@@ -1,5 +1,15 @@
 ##! Public lifecycle actions for dedicated Linux guests.
 
+## Return only the local Relay UUID. Credential contents must never appear in errors.
+export proc relay_id(credentials: Str) -> Result[Str, Error] {
+  let data = json.decode(credentials) ?? null
+  let id = json.get(data, ["id"], null).require(Str) ?? ""
+  guard rx"^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$".matches(id) else {
+    fail "invalid local Relay identity"
+  }
+  Ok(id)
+}
+
 ## Resolve only known actions, without forwarding arbitrary arguments to Buildlib.
 export proc targets(argv: List[Str]) -> Result[List[Str], Error] {
   return Ok(["dev-test"]) when argv == ["dev-test"]
@@ -8,5 +18,5 @@ export proc targets(argv: List[Str]) -> Result[List[Str], Error] {
   return Ok(["compact-up"]) when argv == ["up", "--profile", "compact"]
   return Ok(["stop"]) when argv == ["stop", "--profile", "standard"]
   return Ok(["compact-stop"]) when argv == ["stop", "--profile", "compact"]
-  fail "expected init, dev-test, status, logs SERVICE or up/stop --profile standard|compact"
+  fail "expected init, identity, dev-test, status, logs SERVICE or up/stop --profile standard|compact"
 }

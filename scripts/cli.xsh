@@ -4,7 +4,14 @@ proc main() {
   let docker = ["--host", "unix:///var/run/docker.sock"]
   let project = "label=com.docker.compose.project=tinysentry"
   if args == ["--help"] or args.is_empty() {
-    print "tinysentry init | dev-test | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
+    print "tinysentry init | identity | dev-test | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
+    return
+  }
+  if args == ["identity"] {
+    guard p".work/tmp/tinysentry/.initialized".read_text()? == "feature-complete\n" else {
+      fail "requires an initialized full instance"
+    }
+    print (profiles.relay_id(p".work/tmp/tinysentry/relay/credentials.json".read_text()?)?)
     return
   }
   if args == ["status"] {
