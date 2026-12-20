@@ -1,6 +1,7 @@
 use consumers
 use parity
 use profiles
+use receipts
 use startup
 
 const PROBES = ["compact-prime", "compact-first", "compact-mixed"]
@@ -101,6 +102,9 @@ proc suite(root: Path) {
     }
     if start {
       run --timeout=420s docker compose up --no-build --pull never --wait --wait-timeout 300
+      if compact {
+        receipts.configure(receipts.database()?, fp"{root}/patches/taskbroker/receipts.sql")
+      }
     }
     let active = groups()?
     guard compact == !active.snuba.is_empty() and shared == !active.sentry.is_empty() else {

@@ -1,6 +1,7 @@
 use budget
 use observer
 use profiles
+use receipts as broker
 use traffic
 
 proc verify(expected: Record, test: Str) {
@@ -173,6 +174,11 @@ proc main() {
       traffic.recovered(outage.offsets, current.worker)
     }
     traffic.exactly(counts, events.len() / 3)
+    if recovery {
+      broker.verify(baseline.worker.end, current.worker.end, events.len() / 3)
+      let retried = traffic.sample()?
+      guard initial.services == retried.services and initial.oom == retried.oom else { fail "service change or OOM during retry" }
+    }
   }
   let pending = traffic.backlog(events, receipts, first, first_at)?
   let samples = [traffic.backlog(events, receipts, check.rows, check.at)? for check in trial.samples]

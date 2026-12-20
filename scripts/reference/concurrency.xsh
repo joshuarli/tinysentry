@@ -1,5 +1,6 @@
 ##! Change the generated configuration only while the full instance is stopped.
 use profiles
+use receipts
 
 proc main() {
   guard args == ["inline"] or args == ["standard"] or args == ["compact"] else { fail "expected inline, compact or standard" }
@@ -12,10 +13,16 @@ proc main() {
   }
   let inline = source + "\nKAFKA_CONSUMER_FORCE_DISABLE_MULTIPROCESSING = True\nSENTRY_WEB_OPTIONS['workers'] = 1\n"
   let compact = profiles.compact_config(inline)?
-  guard file.read_text()? in [source, inline, compact.previous, compact.current] else { fail "refusing to replace customized configuration" }
+  let current = file.read_text()?
+  guard current in [source, inline, compact.previous, compact.current] else { fail "refusing to replace customized configuration" }
   let running = run.text docker --host "unix:///var/run/docker.sock" ps --quiet --filter "label=com.docker.compose.project=tinysentry"
   guard running.trim().is_empty() else { fail "stop the full instance before changing concurrency" }
   let target = if args == ["compact"] { compact.current } else if args == ["inline"] { inline } else { source }
+  if args == ["compact"] {
+    let _ = run.text sqlite3 -init /dev/null -batch -bail -nofollow ":memory:" "CREATE TABLE probe(n INTEGER) STRICT;"
+  } else if current == compact.current {
+    receipts.configure(receipts.database()?, p"patches/taskbroker/remove-receipts.sql")
+  }
   file.write_atomic(target)
   run chmod 644 $file
 }

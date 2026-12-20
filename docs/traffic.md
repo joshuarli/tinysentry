@@ -231,7 +231,49 @@ start times must survive. The recovery JSON record reports both offset samples, 
 and the observed overlap. This recovery exercise does not qualify steady-state throughput
 or exactly-once execution of background jobs.
 
+### Taskbroker replay receipts
+
+[Taskbroker](https://github.com/getsentry/taskbroker/blob/258a4deba7b7e45b0f184984068743ce57b5ebd3/src/grpc/server.rs#L297)
+can delete a finished activation before Kafka commits its offset. A
+reassigned consumer can then insert the same activation again. Compact
+installs [two SQLite triggers](../patches/taskbroker/receipts.sql) after
+the pinned store has migrated. They persist across restarts. The first
+installation only covers retirements after the installation commits.
+
+- Deleting a row in `Processing` or `Complete` records its activation ID,
+  task name, partition and offset in the same transaction. Rollback
+  preserves the activation and discards the receipt.
+- An exact match on reinsertion increments the receipt's replay count
+  and skips just that input row. Other rows in the batch still run.
+  Pending and in-flight rows retain the upstream primary-key check.
+- Taskbroker [publishes a retry with a new ID](https://github.com/getsentry/taskbroker/blob/258a4deba7b7e45b0f184984068743ce57b5ebd3/src/upkeep.rs#L542).
+  A new ID or offset remains eligible. In-place processing deadline
+  retries do not pass through the insert trigger.
+
+The last 65,536 retirements share one window in the guest's Taskbroker
+volume. The store uses globally unique activation IDs and does not
+persist topic names. Do not transplant receipts across installations.
+Receipts contain no task bodies. The table and its unique index add
+SQLite writes. Each retirement beyond the window evicts the oldest row.
+Switching to the standard profile removes the overlay and its history.
+
+The receipt records removal, not successful external side effects.
+A crash after a side effect but before retirement can still repeat it.
+So can replay beyond the retention window or a new activation for the
+same application event. The guarantee ends at the SQLite transaction.
+
+The recovery gate also checks distinct receipt IDs for all 40 error and
+40 transaction saves in the trial offset range. It reports skipped save
+replays, then runs the pinned `examples.retry_state` task in the worker.
+The first attempt requests a retry. The second must publish the terminal
+Redis marker. The gate requires two distinct retirements and checks for
+service changes and OOMs again. Use a dedicated guest with no concurrent
+examples. An existing marker invalidates the probe.
+
 ### Recovery results
+
+The following results predate receipts. To reproduce these controls and
+the inline experiment, use revision `ef76a2b`.
 
 A 52-second pause left the worker assigned. The test rejected that run
 and resumed the broker. At 67 seconds with the default 5,000 ms commit
