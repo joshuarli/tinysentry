@@ -124,6 +124,27 @@ proc submit(jar: Path) -> Result[List[Str], Error] {
   Ok(ids)
 }
 
+proc search(jar: Path, version: Str) -> Result[List[Str], Error] {
+  let url = f"{BASE}/api/0/organizations/sentry/issues/"
+  let query = f"query=project:internal release:tinysentry@{version}"
+  let body = run.text curl -q --noproxy "*" -fsS --max-time 10 -b $jar -G --data-urlencode $query $url
+  let rows = json.decode(body)?.require(List[Any])?
+  Ok([json.get(row, ["id"], "").require(Str)? for row in rows])
+}
+
+proc verify_search(jar: Path, groups: List[Str]) {
+  for _ in range(60) {
+    let found = search(jar, "1.0.0")?
+    if found.len() == 3 and set.from(found) == set.from(groups) {
+      guard search(jar, "0.0.0")?.is_empty() else { fail "unrelated release returned issues" }
+      print --flush "release search returned exactly the three expected issues"
+      return
+    }
+    time.sleep(1s)
+  }
+  fail "release search did not return the three expected issues"
+}
+
 proc issues(jar: Path, ids: List[Str]) -> Result[List[Str], Error] {
   let groups = collect {
     for index, id in ids {
@@ -148,10 +169,11 @@ proc issues(jar: Path, ids: List[Str]) -> Result[List[Str], Error] {
   }
   let release = fetch(jar, "organizations/sentry/releases/tinysentry@1.0.0")?
   guard json.get(release, ["version"], "").require(Str)? == "tinysentry@1.0.0" else { fail "wrong release" }
+  verify_search(jar, groups)
   Ok(groups)
 }
 
-proc qualify(dc: List[Str]) {
+proc qualify(dc: List[Str], candidate: Bool) {
   let jar = fs.temp_sibling(p".work/tmp/cookies")?
   defer jar.remove()
   jar.write("", mode: 0o600)
@@ -161,6 +183,14 @@ proc qualify(dc: List[Str]) {
   let groups = issues(jar, ids)?
   print --flush f"issues {groups.join(",")}"
   stop(dc)
+  if candidate {
+    let rows = run.text docker @dc ps --all --format "{{.Service}} {{.State}} {{.ExitCode}}"
+    let statuses = rows.trim().lines()
+    guard statuses.len() == 28 else { fail "expected 28 stopped services" }
+    for line in statuses {
+      guard parity.stopped(line) else { fail f"unexpected service exit: {line}" }
+    }
+  }
   up(dc)
   guard issues(jar, ids)? == groups else { fail "issue IDs changed after restart" }
   print "all four events and three issues persisted"
@@ -236,12 +266,15 @@ proc main() {
     fail "expected reference or errors and an action"
   }
   let candidate = args[0] == "errors"
-  let dc = compose(candidate)?
   if candidate and args[1] in ["up", "qualify"] {
-    guard p".work/tmp/tinysentry/.initialized".read_text()? == "errors-only\n" else { fail "incomplete initialization" }
+    let marker = p".work/tmp/tinysentry/.initialized"
+    guard marker.exists() and marker.read_text()? == "errors-only\n" else {
+      fail "incomplete initialization, see docs/errors.md before retrying"
+    }
   }
+  let dc = compose(candidate)?
   match args[1] {
-    "qualify" => { qualify(dc) }
+    "qualify" => { qualify(dc, candidate) }
     "up" => { up(dc) }
     "stop" => { stop(dc) }
     "status" => { run docker @dc ps --all }

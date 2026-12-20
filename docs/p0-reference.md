@@ -182,6 +182,15 @@ key. The full suite exposed a missing public DSN until the URL prefix was
 set and the web service restarted. The fixture now requires the public
 DSN returned by Sentry and checks its host, project and key.
 
+The independent clean install began with zero Docker images and zero
+volumes on another guest. TinySentry fetched the sources and images,
+built web, ClickHouse and cleanup, initialized the databases and created
+the internal project without running the upstream installer. On this
+guest the generated URL prefix worked without intervention. Both before
+and after restart, issue search returned the three expected IDs for
+`project:internal release:tinysentry@1.0.0` and no rows for
+`project:internal release:tinysentry@0.0.0`.
+
 For the cached offline test, the existing candidate received the same
 URL prefix in its configuration. After a clean guest shutdown, QEMU
 user networking ran with `restrict=on`. External DNS timed out. With the

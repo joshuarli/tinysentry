@@ -104,7 +104,8 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 ### P1 — Minimal real distribution
 
 - [x] Implement the first errors-only OCI overlay and XSH lifecycle using upstream software. The [runbook](docs/errors.md) describes the remaining reproducibility limits.
-- [ ] Boot an errors-capable environment without the legacy installer; implement deterministic dependency ordering, migrations, readiness, bounded logs, graceful shutdown and diagnostics.
+- [x] Initialize from zero images and volumes, migrate, query by release, restart and verify persistence. Exercise cached startup with outbound networking disabled in a separate guest run.
+- [ ] Qualify readiness under load, log rotation, in-flight shutdown and diagnostics for interrupted initialization.
 - [ ] Validate real Python/Node SDK envelopes, issue/API/UI queries, grouping, release and symbolication workflows, task execution, retention and restart behavior.
 - [ ] Keep OCI execution as the portable baseline. Qualify ctrs and native Linux processes against the same lifecycle and persistence tests after OCI parity. Record user, filesystem, network and resource isolation for each backend.
 - Exit: repeatable fresh install, restart and cached offline startup with reference semantic parity for the declared profile.
@@ -183,4 +184,4 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Repeat fresh initialization from an empty Docker cache, close the remaining package pin and retention gaps and qualify in-flight shutdown. Measure matched cold, cached and steady-state workloads before changing the service graph. Reuse the same SDK and persistence checks for ctrs and native Linux experiments.
+Close the remaining package pin and retention gaps and qualify in-flight shutdown. Measure matched cold, cached and steady-state workloads before changing the service graph. Reuse the same SDK and persistence checks for ctrs and native Linux experiments.

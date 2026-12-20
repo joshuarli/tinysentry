@@ -60,13 +60,19 @@ There is no in-place upgrade or repair command.
 
 `make up` uses Compose dependencies and health checks with pulls and builds
 disabled. `make qualify` creates a disposable non-admin user, logs in on
-loopback and reads the internal project's public DSN. It rejects a missing, non-loopback or
-mismatched DSN. It submits a pair of
-Python exceptions with one explicit fingerprint, a Python control and a
+loopback and reads the internal project's public DSN. It rejects a missing,
+non-loopback or mismatched DSN. It submits a pair of Python exceptions with one explicit fingerprint, a Python control and a
 Node exception. It polls event details by SDK ID, checks the messages,
-grouping, issue project and release, stops the stack, starts it again and
-rechecks the same IDs. Each run creates another user and four events.
-The test leaves the stack running for inspection. A service health check
+grouping, issue project and release, then searches for the three issues by
+project and release. The same query for an unused release must return none.
+Keep this project and release dedicated to the fixtures.
+
+The test stops the stack and checks all 28 candidate containers exited
+with status 0 or 143. A forced stop fails the candidate test and leaves
+the stack stopped for inspection. The upstream reference skips this exit
+check because three services previously required SIGKILL. The test then
+restarts the stack and rechecks the same IDs and searches. Each run creates
+another user and four events. A successful run leaves the stack running. A service health check
 alone does not establish event readiness.
 
 ## Compare upstream

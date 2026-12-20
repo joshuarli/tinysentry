@@ -25,6 +25,17 @@
     "release": "tinysentry@1.0.0",
     "exit_137": []
   },
+  "candidate_fresh": {
+    "initial_images": 0,
+    "initial_volumes": 0,
+    "services": 28,
+    "before_restart": ["2", "2", "1", "3"],
+    "after_restart": ["2", "2", "1", "3"],
+    "release": "tinysentry@1.0.0",
+    "release_search_count": [3, 3],
+    "control_search_count": [0, 0],
+    "exit_137": []
+  },
   "candidate_offline": {
     "network": "qemu-user-restrict",
     "services": 28,
