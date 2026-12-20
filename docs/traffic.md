@@ -149,6 +149,41 @@ exporting a second report. There is no automatic forwarding or retry loop.
 The handoff happens outside the timed interval. Keep independent measurements
 even when the observer is unavailable.
 
+## Five-minute result
+
+[One compact trial](../reference/sustain-8g.json) passed the gate above
+after the 120-item smoke run. Two independent offline restores ran on a
+busy x86_64 KVM host. Both guests had four vCPUs, 8 GiB, no swap,
+outbound networking blocked and `TINYSENTRY_CHILD_RECOVERY=once`.
+Both passed the five population cases. The second guest stayed idle
+during replay, then retrieved and verified the summary. The first
+guest rejected its own report.
+
+| Measurement | Compact |
+|---|---:|
+| Offered, accepted, stored and API verified | 3,000 each |
+| Distinct issues verified | 253 |
+| Largest pending count across 30 observations | 34 |
+| Pending on first poll after dispatch | 19 |
+| HTTP p99 | 4.06 ms |
+| Item lookup p99, including batches | 669.64 ms |
+| Storage confirmation after last response | 7.80 s |
+| First send through storage confirmation | 307.70 s |
+| First send through final verification | 420.53 s |
+| Container PSS after drain | 5.95 GiB |
+| Minimum sampled available RAM | 1.45 GiB |
+| Container restarts and guest OOM kills | 0 |
+
+Storage checks found no missing or duplicate trial IDs. The busiest
+sample at 270 seconds had 17 errors, 13 transactions and four logs pending.
+The last sample had eight errors, nine transactions and two logs pending.
+The 10/s offered rate becomes 9.75 items/s through storage confirmation
+and 7.13 items/s through verification. The extra 112.84 seconds after
+storage include all API and final consistency checks. Keep that cost
+visible when optimizing the development loop. The busy host and single
+trial preclude a performance comparison. Earlier trials below used
+sequential per-item reads and had no periodic storage probes.
+
 ## First replay observations
 
 Both guests ran concurrently on a busy x86_64 KVM host with four

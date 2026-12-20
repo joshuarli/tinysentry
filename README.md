@@ -17,8 +17,10 @@ The [synthetic traffic lab](docs/traffic.md) runs the same SDK cases on
 standard and compact installations, compares issue grouping, drives a
 bounded open-loop replay of captured errors, transactions and logs and
 checks application results through the API.
-An optional separate observer records one summary after a trial. Maximum
-sustainable mixed throughput remains unmeasured.
+In [one five-minute run](docs/traffic.md#five-minute-result), compact
+accepted 10 envelopes/s in 8 GiB. All 3,000 items passed storage and
+API checks. A separate observer retrieved the summary. Maximum sustainable
+mixed throughput remains unmeasured.
 
 See the [architecture scorecard, behavioral matrix and release gates](docs/compatibility.md). The [checkout CLI](docs/full.md#compact-lifecycle) selects standard or compact execution on a dedicated guest. [Prepared reset](docs/full.md#prepared-guest-reset) reached a median of 21.02 seconds through SDK issue verification across five resets of the same instance. Two exceeded 30 seconds.
 
