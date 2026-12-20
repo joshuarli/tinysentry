@@ -1,0 +1,27 @@
+use profiles
+
+proc main() {
+  let docker = ["--host", "unix:///var/run/docker.sock"]
+  let project = "label=com.docker.compose.project=tinysentry"
+  if args == ["--help"] or args.is_empty() {
+    print "tinysentry init | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
+    return
+  }
+  if args == ["status"] {
+    run docker @docker ps --all --filter $project --format "table {{.Names}}\t{{.Status}}"
+    return
+  }
+  if args.len() == 2 and args[0] == "logs" {
+    let name = args[1]
+    guard rx"^[a-z0-9-]+$".matches(name) else { fail "invalid service name" }
+    let id = (run.text docker @docker ps -aq --no-trunc --filter $project --filter f"label=com.docker.compose.service={name}").trim()
+    guard rx"^[0-9a-f]{64}$".matches(id) else { fail "expected one matching service" }
+    run docker @docker logs --tail 100 $id
+    return
+  }
+  for target in profiles.targets(args)? {
+    run --timeout=3600s sh bootstrap/buildlib-tasks tasks/tasks.xsh run $target
+  }
+}
+
+main()
