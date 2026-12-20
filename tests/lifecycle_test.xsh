@@ -1,6 +1,8 @@
 use profiles
 
 test explicit_lifecycle {
+  assert profiles.targets(["dev-test"])? == ["dev-test"]
+  assert profiles.targets(["dev-test", "--collect-only"]) is Err(_)
   assert profiles.targets(["init"])? == ["full-init"]
   assert profiles.targets(["up", "--profile", "compact"])? == ["compact-up"]
   assert profiles.targets(["stop", "--profile", "compact"])? == ["compact-stop"]

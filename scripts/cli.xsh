@@ -4,7 +4,7 @@ proc main() {
   let docker = ["--host", "unix:///var/run/docker.sock"]
   let project = "label=com.docker.compose.project=tinysentry"
   if args == ["--help"] or args.is_empty() {
-    print "tinysentry init | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
+    print "tinysentry init | dev-test | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
     return
   }
   if args == ["status"] {
