@@ -189,4 +189,14 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Repeat the nine-consumer and inline trials with fresh state, matched load and end-to-end queue latency. Separate web concurrency from inline task execution. Compare the compact and independent profiles under sustained mixed traffic, test recovery from individual pipeline failures and measure disconnected provisioning through the first queryable issue. Keep full self-hosted parity as the release gate.
+Qualify the 8 GiB distribution first. Run `make compact-parity` and record
+the results in the [behavioral matrix](docs/compatibility.md). Compare
+compact and independent consumers under active traffic across offset
+commits, including pooled failures and shutdown. Extend the
+[editable checkout tests](docs/compatibility.md#development-checks) to
+isolated databases and preserve edits across resets. Restore two offline
+instances from the same prepared filesystem and database inputs and
+verify distinct identities, credentials and writable state. Keep memory
+snapshots for same-owner resets. Smaller guests and native processor
+ports are independent research targets. Review source publication and
+binary redistribution separately.

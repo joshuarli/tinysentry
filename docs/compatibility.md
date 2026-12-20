@@ -15,7 +15,7 @@ describes how to repeat the experiments.
 | Whole guest | [Two 8 GiB runs](../reference/guest-8g.json), four vCPUs, no guest swap, 6.05–6.06 GiB post-workload process PSS after restart | Earlier full-profile PSS was about 14.9 GiB under different conditions. No controlled savings percentage. 6 GiB and 4 GiB guests remain open. |
 | Offline restore | Empty image store, verified archives, PostgreSQL dump, ClickHouse schema backup, new instance credentials | Private caches. Image import, logical restore and application startup have separate costs. |
 | [Prepared reset](full.md#prepared-guest-reset) | Median 21.02 s through SDK issue verification across five resets of one prepared guest | Three below 30 s. First load took 55.83 s. No new identity on reset. |
-| Development | Offline dependency resolution and editable modules in both application images | Full source checkouts, multi-service tests, workspace persistence and isolated reset remain open. |
+| Development | Offline dependency resolution, module overlays and four upstream tests from editable checkouts | Multi-service tests, workspace persistence across resets and isolated databases remain open. |
 
 ## Behavioral matrix
 
@@ -34,14 +34,34 @@ not certify the wider feature. Recheck against each new upstream pin.
 | Authentication | Partial | Local fixture login and authenticated API calls. Session expiry, logout and recovery remain open. |
 | Authorization | Partial | Anonymous project key lookup returned HTTP 401 and the fixture login retrieved the DSN. Cross-project denial, role changes and token scopes remain open. |
 | Replay | Open | Upload, segment retrieval, linkage and deletion. |
-| Symbolication and source maps | Open | Upload known artifacts and verify resolved frames for native and JavaScript failures. |
+| Symbolication and source maps | Open | JavaScript upload and frame assertions in `make compact-parity` await a live run. Native fixtures remain open. |
 | Alerts and task side effects | Open | Verify delivery in an isolated sink and check retries and duplicate suppression. |
-| Uptime and cron monitors | Open | Target transitions, late check-ins, incident creation and recovery. |
+| Uptime and cron monitors | Open | Cron failure and recovery in `make compact-parity` await a live run. Also verify missed deadlines, incidents and uptime transitions. |
 | Retention | Partial | Cleanup jobs run. Verify expiry boundaries, deletion and preservation of recent data. |
 | Backup and restore | Partial | Migration seeds restore. Recover populated databases, blobs, identities and offsets together. |
 | Upgrades | Open | Migrate a populated prior release and exercise rollback or recovery. |
 
 ## Development checks
+
+Use trusted public Sentry and Snuba checkouts at the commits in
+[`pins.json`](../reference/pins.json). Keep them outside the disposable
+guest and TinySentry scratch. With the pytest environment installed by
+`mise run full-deps`, run the following in the TinySentry checkout.
+
+```sh
+export TINYSENTRY_SENTRY_SRC=/workspace/sentry
+export TINYSENTRY_SNUBA_SRC=/workspace/snuba
+./tinysentry dev-test
+```
+
+The command checks both Git revisions and accepts uncommitted edits.
+It runs the two upstream iterator test modules in a fresh interpreter
+with pytest configuration, plugin discovery, conftests and cache writes
+disabled. It executes local code with the caller's permissions. Use only
+trusted edits. The four tests passed with Python 3.12. Raising a distinct
+exception inside each checkout's `chunked` made both chunking tests fail
+on the next invocation. Reverting those two changes restored four passes.
+This loop does not start services or exercise Django database fixtures.
 
 On a disposable full instance, `make editable-test` copies the two
 `utils/iterators.py` files to temporary paths, then runs the corresponding
@@ -77,10 +97,29 @@ services remain unresolved. This did not start a development stack.
   contract and reject unsupported Python callbacks. Compare all twelve
   commands individually. Three regressed in earlier trials.
 
+For native transformations, start with the pinned Snuba
+[group attributes processor](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/snuba/datasets/processors/group_attributes_processor.py).
+It emits one row per snapshot. Compare nullable priority and first
+release, first-seen parsing, deletion flags and Kafka timestamp,
+partition and offset against the Python result. Search issues needs
+a controlled clock for invalid timestamp fallback. Transactions needs
+both rejection cases and exact timestamp precision, measurements and
+breakdowns. Feed the same serialized messages and metadata to both
+implementations and compare emitted rows, drops and errors before
+registering any replacement. Removing a Python transformation alone
+does not remove the interpreter from startup.
+
 These are local experiments. Independent processes remain the fallback.
 No upstream adoption is assumed.
 
 ## Publication
+
+Review a source release separately. Enumerate the exact tracked files
+and reachable history proposed for publication, check authorship and
+rights for patches, fixtures and generated metadata, and reproduce the
+build from documented public inputs in a clean environment. Exclude
+uncleared material and obtain owner approval before publication. Source
+clearance grants no permission to ship runtime images.
 
 Apache-2.0 covers independently authored TinySentry tooling. The
 [license inventory](../reference/licenses.json) tracks upstream terms,
@@ -91,7 +130,7 @@ snapshots private. Before distribution, resolve each pin, collect
 per-image transitive SBOMs, notices and source obligations, and review
 modified components separately. Proprietary components remain excluded.
 
-### Binary inventory
+### Binary redistribution
 
 The [Linux image survey](../reference/binary-coverage.json) counts
 3,474 package records across the 15 upstream and three locally built
