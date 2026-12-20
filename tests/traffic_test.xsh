@@ -140,9 +140,15 @@ test capacity_trial_has_ten_thousand_complete_triples {
 test unassigned_taskworker_fails_even_with_zero_lag {
   let pairs = ["ingest-consumer ingest-events", "ingest-consumer ingest-transactions", "ingest-occurrences ingest-occurrences",
                "snuba-consumers events", "transactions_group transactions", "eap_items_group snuba-items"]
-  let rows = [f"{pair}  0  42 42 0 client host id" for pair in pairs].join("\n")
+  let header = "GROUP             TOPIC           PARTITION  CURRENT-OFFSET  LOG-END-OFFSET  LAG             CONSUMER-ID                                  HOST            CLIENT-ID\n"
+  let rows = header + [f"{pair}  0  42 42 0 client host id" for pair in pairs].join("\n")
   let worker = "\ntaskworker  taskworker  0 13 13 0 active host id"
   traffic.check_assignments(rows + worker)
+  let stalled = "taskworker      taskworker      0          48983           49267           284             -               -               -"
+  assert traffic.check_assignments(rows + "\n\n" + header + stalled) is Err(_)
+  assert traffic.check_assignments(rows.replace("CONSUMER-ID", with: "OWNER") + worker) is Err(_)
+  assert traffic.check_assignments(rows + worker + " unexpected") is Err(_)
+  assert traffic.check_assignments(rows.replace(header, with: "") + worker) is Err(_)
   assert traffic.check_assignments(rows) is Err(_)
   assert traffic.check_assignments(rows + worker + worker) is Err(_)
   assert traffic.check_assignments(rows + worker.replace("active host id", with: "- - -")) is Err(_)

@@ -256,13 +256,21 @@ export proc sample() -> Result[Sample, Error] {
 export proc check_assignments(description: Str) {
   let required = ["taskworker/taskworker", "ingest-occurrences/ingest-occurrences", "ingest-consumer/ingest-events",
                   "ingest-consumer/ingest-transactions", "snuba-consumers/events", "transactions_group/transactions", "eap_items_group/snuba-items"]
+  let header = ["GROUP", "TOPIC", "PARTITION", "CURRENT-OFFSET", "LOG-END-OFFSET", "LAG", "CONSUMER-ID", "HOST", "CLIENT-ID"]
   var found = []
+  var seen_header = false
   for row in description.lines() {
     let fields = [value for value in row.split(" ") if value != ""]
-    continue when fields.len() < 2
+    continue when fields.is_empty()
+    if fields[0] == "GROUP" {
+      guard fields == header else { fail "unexpected Kafka assignment columns" }
+      seen_header = true
+      continue
+    }
+    guard seen_header and fields.len() == header.len() else { fail "unexpected Kafka assignment row" }
     let path = fields[0] + "/" + fields[1]
     continue when path not in required
-    guard fields.len() >= 9 and fields[2] == "0" and fields[6] != "-" and path not in found else {
+    guard fields[2] == "0" and fields[6] != "-" and path not in found else {
       fail f"invalid or unassigned Kafka partition for {path}"
     }
     found = [@found, path]
