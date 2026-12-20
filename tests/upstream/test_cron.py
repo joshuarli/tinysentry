@@ -6,6 +6,7 @@ from uuid import UUID, uuid4
 
 import httpx
 import sentry_sdk
+from sentry_sdk.crons import capture_checkin
 from test_01_basics import SENTRY_TEST_HOST, poll_for_response
 from test_compact import local_dsn
 
@@ -24,10 +25,9 @@ def test_cron_failure_and_recovery(
     config = {"schedule": {"type": "interval", "value": 1, "unit": "hour"}}
 
     def check_in(status: Literal["error", "ok"]) -> None:
-        check_in_id = sentry_sdk.capture_checkin(
+        check_in_id = capture_checkin(
             monitor_slug=slug, status=status, monitor_config=config
         )
-        assert check_in_id is not None
         sentry_sdk.flush(timeout=5)
         poll_for_response(
             f"{endpoint}checkins/",

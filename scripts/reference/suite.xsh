@@ -1,7 +1,7 @@
 use startup
 
 const PROBES = ["compact-prime", "compact-first", "compact-mixed"]
-const COMPACT = ["compact-up", "compact-test", "compact-stop", @PROBES]
+const COMPACT = ["compact-up", "compact-test", "compact-stop", "compact-parity", @PROBES]
 const BASE = "http://127.0.0.1:9000"
 
 proc setup() {
@@ -107,6 +107,20 @@ proc suite(root: Path) {
           guard set.from(current) == set.from(initial) else { fail "peer containers changed during measurement" }
         }
       }
+    } else if args == ["compact-parity"] {
+      let helper = p"_integration-test/test_compact.py"
+      let cron = p"_integration-test/test_cron.py"
+      let maps = p"_integration-test/test_maps.py"
+      for file in [helper, cron, maps] {
+        guard !file.exists() else { fail f"fixture path already in use: {file}" }
+      }
+      helper.write(fp"{root}/tests/upstream/test_compact.py".read_text()?)
+      defer helper.remove()
+      cron.write(fp"{root}/tests/upstream/test_cron.py".read_text()?)
+      defer cron.remove()
+      maps.write(fp"{root}/tests/upstream/test_maps.py".read_text()?)
+      defer maps.remove()
+      run --timeout=600s ../pytest-env/bin/pytest -q --tb=no $cron $maps
     } else if args[0] in PROBES {
       let fixture = p"_integration-test/test_compact.py"
       guard !fixture.exists() else { fail "fixture path already in use" }

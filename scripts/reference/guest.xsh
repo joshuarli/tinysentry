@@ -74,7 +74,7 @@ proc cycle(initial: budget.Sample, first: List[Str]) {
 }
 
 proc main() {
-  if args == ["compact-prime"] or args == ["compact-first"] or args == ["compact-mixed"] {
+  if args == ["compact-prime"] or args == ["compact-first"] or args == ["compact-mixed"] or args == ["compact-parity"] {
     let initial = snapshot(8)?
     let first = services(true)?
     let started = time.now()

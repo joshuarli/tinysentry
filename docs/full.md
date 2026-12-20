@@ -898,6 +898,13 @@ Each parent can replace each command once in its lifetime. After an exit
 it reaps the child, checks for remaining members of its process group,
 removes stale heartbeat state and forks the same command from the parent.
 A repeated failure or a surviving process group stops the whole group.
+With replacement enabled, the parent also sends SIGTERM to members of
+the exited child's process group, including during shutdown. This is a
+termination request. A descendant that ignores SIGTERM or creates its
+own session can still require container teardown. On Linux, run
+`python3 -B -m unittest -v tests.test_prefork` from the repository root
+to exercise real forks, replacement exhaustion, disabled recovery,
+pool survival and shutdown without Docker.
 Shutdown signals take priority over pending launches. Thread and socket
 checks run before every fork. This cannot prove safety for native extensions
 or descendants that detach from the process group. There is no replay or
@@ -905,6 +912,15 @@ exactly-once guarantee. Monitor replacement messages even if Docker shows
 zero restarts.
 
 ### Live workloads
+
+Run `make compact-parity` on an isolated, running 8 GiB compact guest
+after `mise run full-deps`. The upstream fixture creates or updates the
+test administrator. The cron probe submits a failed check-in followed by
+a successful one and waits for each ID and environment transition.
+The source map probe uploads a synthetic release, script and map, then
+resolves a JavaScript frame by event ID. Both probes leave data behind,
+including a scheduled monitor. Discard the test guest after use. Keep
+this workload separate from empty-state and timing trials.
 
 Install the upstream integration dependencies first. From a running compact
 guest with 8 GiB and no swap, run `make compact-prime` before saving an
