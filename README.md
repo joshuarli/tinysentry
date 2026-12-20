@@ -2,7 +2,7 @@
 
 A compact, reproducible single-node distribution of **real Sentry**, optimized for low-volume self-hosting and disposable developer environments. Ephemeral developer environments are the first intended integration target. This is an independent research campaign, not an official Sentry distribution or a commitment by an upstream team.
 
-The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. A second full installation restored both databases offline from a trusted local cache. Behavioral parity and resource targets remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
+The [feature-complete candidate](docs/full.md) started all 53 upstream services on x86_64 Linux, passed ten upstream integration tests and preserved four SDK events and three issues across restart. A disconnected guest restored all runtime images and both databases with empty Docker and containerd stores. The [combined concurrency experiment](docs/full.md#inline-sentry-tasks-and-one-web-worker) passed under a 12 GiB service cgroup. At 8 GiB the kernel killed two processes. Behavioral parity and resource targets remain open. The [errors-only run](docs/errors.md) is the smaller comparison workload.
 
 Use `mise run setup` for developer tooling. The core gates are `make test`, `make lint` and `make reference-check`. For SDK checks run `mise run sdk-setup` and `make envelopes` with Sentry CLI installed. The Docker targets require a dedicated disposable Linux VM.
 
@@ -187,4 +187,4 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Reproduce offline provisioning on a fresh daemon with no shared layer cache. Separate health-check waits from work on the path to the first queryable issue. Profile shared Python initialization before changing the service graph. Keep full self-hosted parity as the release gate.
+Repeat the nine-consumer and inline trials with fresh state, matched load and end-to-end queue latency. Separate web concurrency from inline task execution. Investigate the three Snuba child pools and remaining Sentry private pages before retrying 8 GiB. Test whole-guest budgets and time disconnected provisioning through the first queryable issue. Keep full self-hosted parity as the release gate.

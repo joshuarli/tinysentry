@@ -1,3 +1,5 @@
+use startup
+
 const BASE = "http://127.0.0.1:9000"
 
 proc setup() {
@@ -46,7 +48,13 @@ proc suite(root: Path) {
   let kafka = env.get_or("TINYSENTRY_KAFKA", "default")?
   guard kafka in ["default", "small"] else { fail "unexpected Kafka configuration" }
   let extra = if kafka == "small" { f":{root}/oci/kafka.json" } else { "" }
-  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}"
+  let probes = if startup.parallel() { f":{root}/oci/startup.json" } else { "" }
+  let reexec = startup.reexec()?
+  if reexec {
+    startup.check_consumer(p"rust_consumer.py")
+  }
+  let consumers = if reexec { f":{root}/oci/snuba.json" } else { "" }
+  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{consumers}"
   let paths = e"PATH"?
   let selected = [
     "test_initial_redirect", "test_asset_internal_rewrite", "test_memcached_django_cache",

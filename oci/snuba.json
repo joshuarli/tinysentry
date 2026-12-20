@@ -1,0 +1,49 @@
+{
+  "services": {
+    "snuba-eap-items-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-errors-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-profiling-profiles-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-replays-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-metrics-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-outcomes-billing-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-outcomes-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-profiling-functions-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    },
+    "snuba-profiling-profile-chunks-consumer": {
+      "volumes": [
+        "./rust_consumer.py:/usr/src/snuba/snuba/cli/rust_consumer.py:ro"
+      ]
+    }
+  }
+}

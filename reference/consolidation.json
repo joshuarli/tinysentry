@@ -1,0 +1,1383 @@
+{
+  "kind": "exploratory",
+  "order": [
+    "original",
+    "exec_twelve",
+    "exec_nine",
+    "exec_nine_inline_one_web"
+  ],
+  "guest": {
+    "arch": "x86_64",
+    "vcpus": 10,
+    "memory_gib": 36
+  },
+  "worker_concurrency": {
+    "taskworker": 1,
+    "launchpad": 1
+  },
+  "service_slice_max_gib": [
+    null,
+    null,
+    null,
+    12
+  ],
+  "upstream_tests_passed": [
+    10,
+    10,
+    10,
+    10
+  ],
+  "stack": [
+    {
+      "containers": 53,
+      "processes": 136,
+      "pss_kib": 14795519,
+      "cgroup_bytes": 14613467136
+    },
+    {
+      "containers": 53,
+      "processes": 136,
+      "pss_kib": 14586690,
+      "cgroup_bytes": 14395629568
+    },
+    {
+      "containers": 53,
+      "processes": 136,
+      "pss_kib": 13581219,
+      "cgroup_bytes": 13365600256
+    },
+    {
+      "containers": 53,
+      "processes": 116,
+      "pss_kib": 10477720,
+      "cgroup_bytes": 10058838016
+    }
+  ],
+  "services": [
+    {
+      "service": "attachments-consumer",
+      "samples": [
+        {
+          "processes": 5,
+          "pss_kib": 773307,
+          "private_dirty_kib": 766796
+        },
+        {
+          "processes": 5,
+          "pss_kib": 773307,
+          "private_dirty_kib": 766796
+        },
+        {
+          "processes": 5,
+          "pss_kib": 773290,
+          "private_dirty_kib": 766796
+        },
+        {
+          "processes": 2,
+          "pss_kib": 257840,
+          "private_dirty_kib": 254612
+        }
+      ]
+    },
+    {
+      "service": "clickhouse",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 705160,
+          "private_dirty_kib": 704848
+        },
+        {
+          "processes": 1,
+          "pss_kib": 708900,
+          "private_dirty_kib": 708588
+        },
+        {
+          "processes": 1,
+          "pss_kib": 713896,
+          "private_dirty_kib": 713584
+        },
+        {
+          "processes": 1,
+          "pss_kib": 715756,
+          "private_dirty_kib": 715420
+        }
+      ]
+    },
+    {
+      "service": "events-consumer",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 519037,
+          "private_dirty_kib": 514516
+        },
+        {
+          "processes": 4,
+          "pss_kib": 519061,
+          "private_dirty_kib": 514540
+        },
+        {
+          "processes": 4,
+          "pss_kib": 519057,
+          "private_dirty_kib": 514548
+        },
+        {
+          "processes": 2,
+          "pss_kib": 258542,
+          "private_dirty_kib": 255188
+        }
+      ]
+    },
+    {
+      "service": "ingest-feedback-events",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 518962,
+          "private_dirty_kib": 514452
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518978,
+          "private_dirty_kib": 514468
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518974,
+          "private_dirty_kib": 514476
+        },
+        {
+          "processes": 2,
+          "pss_kib": 258185,
+          "private_dirty_kib": 254908
+        }
+      ]
+    },
+    {
+      "service": "ingest-monitors",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 256899,
+          "private_dirty_kib": 254576
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256915,
+          "private_dirty_kib": 254592
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256910,
+          "private_dirty_kib": 254592
+        },
+        {
+          "processes": 2,
+          "pss_kib": 257877,
+          "private_dirty_kib": 254608
+        }
+      ]
+    },
+    {
+      "service": "ingest-occurrences",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 262835,
+          "private_dirty_kib": 259196
+        },
+        {
+          "processes": 2,
+          "pss_kib": 262835,
+          "private_dirty_kib": 259196
+        },
+        {
+          "processes": 2,
+          "pss_kib": 262715,
+          "private_dirty_kib": 259348
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256830,
+          "private_dirty_kib": 253564
+        }
+      ]
+    },
+    {
+      "service": "kafka",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 459228,
+          "private_dirty_kib": 459228
+        },
+        {
+          "processes": 1,
+          "pss_kib": 464832,
+          "private_dirty_kib": 464832
+        },
+        {
+          "processes": 1,
+          "pss_kib": 468760,
+          "private_dirty_kib": 468760
+        },
+        {
+          "processes": 1,
+          "pss_kib": 434720,
+          "private_dirty_kib": 434720
+        }
+      ]
+    },
+    {
+      "service": "launchpad-taskworker",
+      "samples": [
+        {
+          "processes": 5,
+          "pss_kib": 391018,
+          "private_dirty_kib": 260708
+        },
+        {
+          "processes": 5,
+          "pss_kib": 391034,
+          "private_dirty_kib": 260724
+        },
+        {
+          "processes": 5,
+          "pss_kib": 391038,
+          "private_dirty_kib": 260728
+        },
+        {
+          "processes": 5,
+          "pss_kib": 392138,
+          "private_dirty_kib": 261684
+        }
+      ]
+    },
+    {
+      "service": "memcached",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 20360,
+          "private_dirty_kib": 20360
+        },
+        {
+          "processes": 1,
+          "pss_kib": 21392,
+          "private_dirty_kib": 21392
+        },
+        {
+          "processes": 1,
+          "pss_kib": 21396,
+          "private_dirty_kib": 21396
+        },
+        {
+          "processes": 1,
+          "pss_kib": 18256,
+          "private_dirty_kib": 18256
+        }
+      ]
+    },
+    {
+      "service": "metrics-consumer",
+      "samples": [
+        {
+          "processes": 5,
+          "pss_kib": 527252,
+          "private_dirty_kib": 274076
+        },
+        {
+          "processes": 5,
+          "pss_kib": 527280,
+          "private_dirty_kib": 274116
+        },
+        {
+          "processes": 5,
+          "pss_kib": 527268,
+          "private_dirty_kib": 274116
+        },
+        {
+          "processes": 2,
+          "pss_kib": 259556,
+          "private_dirty_kib": 256196
+        }
+      ]
+    },
+    {
+      "service": "monitors-clock-tasks",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 256456,
+          "private_dirty_kib": 254152
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256468,
+          "private_dirty_kib": 254164
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256462,
+          "private_dirty_kib": 254164
+        },
+        {
+          "processes": 2,
+          "pss_kib": 257274,
+          "private_dirty_kib": 254100
+        }
+      ]
+    },
+    {
+      "service": "monitors-clock-tick",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 256371,
+          "private_dirty_kib": 254140
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256391,
+          "private_dirty_kib": 254160
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256390,
+          "private_dirty_kib": 254164
+        },
+        {
+          "processes": 2,
+          "pss_kib": 257460,
+          "private_dirty_kib": 254248
+        }
+      ]
+    },
+    {
+      "service": "nginx",
+      "samples": [
+        {
+          "processes": 11,
+          "pss_kib": 13009,
+          "private_dirty_kib": 8940
+        },
+        {
+          "processes": 11,
+          "pss_kib": 13015,
+          "private_dirty_kib": 8948
+        },
+        {
+          "processes": 11,
+          "pss_kib": 13023,
+          "private_dirty_kib": 8956
+        },
+        {
+          "processes": 11,
+          "pss_kib": 13033,
+          "private_dirty_kib": 9004
+        }
+      ]
+    },
+    {
+      "service": "pgbouncer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 9672,
+          "private_dirty_kib": 9672
+        },
+        {
+          "processes": 1,
+          "pss_kib": 9672,
+          "private_dirty_kib": 9672
+        },
+        {
+          "processes": 1,
+          "pss_kib": 9676,
+          "private_dirty_kib": 9676
+        },
+        {
+          "processes": 1,
+          "pss_kib": 9660,
+          "private_dirty_kib": 9660
+        }
+      ]
+    },
+    {
+      "service": "post-process-forwarder-errors",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 518904,
+          "private_dirty_kib": 514456
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518920,
+          "private_dirty_kib": 514472
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518936,
+          "private_dirty_kib": 514500
+        },
+        {
+          "processes": 2,
+          "pss_kib": 258332,
+          "private_dirty_kib": 254988
+        }
+      ]
+    },
+    {
+      "service": "post-process-forwarder-issue-platform",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 518877,
+          "private_dirty_kib": 514360
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518921,
+          "private_dirty_kib": 514404
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518922,
+          "private_dirty_kib": 514416
+        },
+        {
+          "processes": 2,
+          "pss_kib": 258486,
+          "private_dirty_kib": 255116
+        }
+      ]
+    },
+    {
+      "service": "post-process-forwarder-transactions",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 518852,
+          "private_dirty_kib": 514336
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518880,
+          "private_dirty_kib": 514364
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518901,
+          "private_dirty_kib": 514396
+        },
+        {
+          "processes": 2,
+          "pss_kib": 257559,
+          "private_dirty_kib": 254288
+        }
+      ]
+    },
+    {
+      "service": "postgres",
+      "samples": [
+        {
+          "processes": 11,
+          "pss_kib": 86843,
+          "private_dirty_kib": 38416
+        },
+        {
+          "processes": 11,
+          "pss_kib": 88284,
+          "private_dirty_kib": 38276
+        },
+        {
+          "processes": 11,
+          "pss_kib": 88812,
+          "private_dirty_kib": 37884
+        },
+        {
+          "processes": 11,
+          "pss_kib": 58662,
+          "private_dirty_kib": 30076
+        }
+      ]
+    },
+    {
+      "service": "process-spans",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 519719,
+          "private_dirty_kib": 514948
+        },
+        {
+          "processes": 4,
+          "pss_kib": 519731,
+          "private_dirty_kib": 514960
+        },
+        {
+          "processes": 4,
+          "pss_kib": 519714,
+          "private_dirty_kib": 514960
+        },
+        {
+          "processes": 4,
+          "pss_kib": 521979,
+          "private_dirty_kib": 515008
+        }
+      ]
+    },
+    {
+      "service": "redis",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 11595,
+          "private_dirty_kib": 11444
+        },
+        {
+          "processes": 2,
+          "pss_kib": 11627,
+          "private_dirty_kib": 11476
+        },
+        {
+          "processes": 2,
+          "pss_kib": 11691,
+          "private_dirty_kib": 11540
+        },
+        {
+          "processes": 2,
+          "pss_kib": 12694,
+          "private_dirty_kib": 12500
+        }
+      ]
+    },
+    {
+      "service": "relay",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 136864,
+          "private_dirty_kib": 136072
+        },
+        {
+          "processes": 1,
+          "pss_kib": 134912,
+          "private_dirty_kib": 134120
+        },
+        {
+          "processes": 1,
+          "pss_kib": 135632,
+          "private_dirty_kib": 134840
+        },
+        {
+          "processes": 1,
+          "pss_kib": 135664,
+          "private_dirty_kib": 134864
+        }
+      ]
+    },
+    {
+      "service": "seaweedfs",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 151248,
+          "private_dirty_kib": 151248
+        },
+        {
+          "processes": 1,
+          "pss_kib": 151504,
+          "private_dirty_kib": 151504
+        },
+        {
+          "processes": 1,
+          "pss_kib": 160008,
+          "private_dirty_kib": 160008
+        },
+        {
+          "processes": 1,
+          "pss_kib": 214664,
+          "private_dirty_kib": 214664
+        }
+      ]
+    },
+    {
+      "service": "sentry-cleanup",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 961,
+          "private_dirty_kib": 688
+        },
+        {
+          "processes": 2,
+          "pss_kib": 961,
+          "private_dirty_kib": 688
+        },
+        {
+          "processes": 2,
+          "pss_kib": 961,
+          "private_dirty_kib": 688
+        },
+        {
+          "processes": 2,
+          "pss_kib": 988,
+          "private_dirty_kib": 692
+        }
+      ]
+    },
+    {
+      "service": "smtp",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 17818,
+          "private_dirty_kib": 16052
+        },
+        {
+          "processes": 1,
+          "pss_kib": 17818,
+          "private_dirty_kib": 16052
+        },
+        {
+          "processes": 1,
+          "pss_kib": 17818,
+          "private_dirty_kib": 16052
+        },
+        {
+          "processes": 1,
+          "pss_kib": 17738,
+          "private_dirty_kib": 15968
+        }
+      ]
+    },
+    {
+      "service": "snuba-api",
+      "samples": [
+        {
+          "processes": 3,
+          "pss_kib": 574786,
+          "private_dirty_kib": 569348
+        },
+        {
+          "processes": 3,
+          "pss_kib": 441379,
+          "private_dirty_kib": 435316
+        },
+        {
+          "processes": 3,
+          "pss_kib": 441391,
+          "private_dirty_kib": 435448
+        },
+        {
+          "processes": 3,
+          "pss_kib": 433599,
+          "private_dirty_kib": 427648
+        }
+      ]
+    },
+    {
+      "service": "snuba-eap-items-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 162588,
+          "private_dirty_kib": 160772
+        },
+        {
+          "processes": 1,
+          "pss_kib": 20111,
+          "private_dirty_kib": 18872
+        },
+        {
+          "processes": 1,
+          "pss_kib": 20852,
+          "private_dirty_kib": 19484
+        },
+        {
+          "processes": 1,
+          "pss_kib": 20667,
+          "private_dirty_kib": 19304
+        }
+      ]
+    },
+    {
+      "service": "snuba-errors-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 164390,
+          "private_dirty_kib": 162356
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22727,
+          "private_dirty_kib": 21112
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22806,
+          "private_dirty_kib": 21244
+        },
+        {
+          "processes": 1,
+          "pss_kib": 25836,
+          "private_dirty_kib": 24228
+        }
+      ]
+    },
+    {
+      "service": "snuba-group-attributes-consumer",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 271262,
+          "private_dirty_kib": 267236
+        },
+        {
+          "processes": 4,
+          "pss_kib": 643958,
+          "private_dirty_kib": 639504
+        },
+        {
+          "processes": 4,
+          "pss_kib": 281691,
+          "private_dirty_kib": 277184
+        },
+        {
+          "processes": 4,
+          "pss_kib": 286566,
+          "private_dirty_kib": 281800
+        }
+      ]
+    },
+    {
+      "service": "snuba-issue-occurrence-consumer",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 280926,
+          "private_dirty_kib": 276824
+        },
+        {
+          "processes": 4,
+          "pss_kib": 633792,
+          "private_dirty_kib": 629308
+        },
+        {
+          "processes": 4,
+          "pss_kib": 317748,
+          "private_dirty_kib": 313236
+        },
+        {
+          "processes": 4,
+          "pss_kib": 284886,
+          "private_dirty_kib": 279980
+        }
+      ]
+    },
+    {
+      "service": "snuba-metrics-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 164033,
+          "private_dirty_kib": 162076
+        },
+        {
+          "processes": 1,
+          "pss_kib": 21960,
+          "private_dirty_kib": 20576
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22196,
+          "private_dirty_kib": 20748
+        },
+        {
+          "processes": 1,
+          "pss_kib": 24953,
+          "private_dirty_kib": 23480
+        }
+      ]
+    },
+    {
+      "service": "snuba-outcomes-accepted-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 163267,
+          "private_dirty_kib": 161780
+        },
+        {
+          "processes": 1,
+          "pss_kib": 259738,
+          "private_dirty_kib": 257856
+        },
+        {
+          "processes": 1,
+          "pss_kib": 260041,
+          "private_dirty_kib": 258220
+        },
+        {
+          "processes": 1,
+          "pss_kib": 163768,
+          "private_dirty_kib": 162004
+        }
+      ]
+    },
+    {
+      "service": "snuba-outcomes-billing-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 161506,
+          "private_dirty_kib": 159496
+        },
+        {
+          "processes": 1,
+          "pss_kib": 19613,
+          "private_dirty_kib": 18036
+        },
+        {
+          "processes": 1,
+          "pss_kib": 19707,
+          "private_dirty_kib": 18148
+        },
+        {
+          "processes": 1,
+          "pss_kib": 19631,
+          "private_dirty_kib": 18072
+        }
+      ]
+    },
+    {
+      "service": "snuba-outcomes-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 160090,
+          "private_dirty_kib": 158192
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22042,
+          "private_dirty_kib": 20668
+        },
+        {
+          "processes": 1,
+          "pss_kib": 18938,
+          "private_dirty_kib": 17496
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22039,
+          "private_dirty_kib": 20608
+        }
+      ]
+    },
+    {
+      "service": "snuba-profiling-functions-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 160697,
+          "private_dirty_kib": 158716
+        },
+        {
+          "processes": 1,
+          "pss_kib": 18992,
+          "private_dirty_kib": 17628
+        },
+        {
+          "processes": 1,
+          "pss_kib": 19462,
+          "private_dirty_kib": 17948
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22082,
+          "private_dirty_kib": 20636
+        }
+      ]
+    },
+    {
+      "service": "snuba-profiling-profile-chunks-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 160375,
+          "private_dirty_kib": 158428
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22012,
+          "private_dirty_kib": 20624
+        },
+        {
+          "processes": 1,
+          "pss_kib": 22160,
+          "private_dirty_kib": 20700
+        },
+        {
+          "processes": 1,
+          "pss_kib": 21961,
+          "private_dirty_kib": 20516
+        }
+      ]
+    },
+    {
+      "service": "snuba-profiling-profiles-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 161330,
+          "private_dirty_kib": 159316
+        },
+        {
+          "processes": 1,
+          "pss_kib": 18990,
+          "private_dirty_kib": 17616
+        },
+        {
+          "processes": 1,
+          "pss_kib": 19583,
+          "private_dirty_kib": 18020
+        },
+        {
+          "processes": 1,
+          "pss_kib": 21987,
+          "private_dirty_kib": 20532
+        }
+      ]
+    },
+    {
+      "service": "snuba-replacer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 188426,
+          "private_dirty_kib": 186504
+        },
+        {
+          "processes": 1,
+          "pss_kib": 188869,
+          "private_dirty_kib": 186540
+        },
+        {
+          "processes": 1,
+          "pss_kib": 188772,
+          "private_dirty_kib": 186540
+        },
+        {
+          "processes": 1,
+          "pss_kib": 181174,
+          "private_dirty_kib": 178992
+        }
+      ]
+    },
+    {
+      "service": "snuba-replays-consumer",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 162613,
+          "private_dirty_kib": 160672
+        },
+        {
+          "processes": 1,
+          "pss_kib": 23366,
+          "private_dirty_kib": 21992
+        },
+        {
+          "processes": 1,
+          "pss_kib": 23588,
+          "private_dirty_kib": 22148
+        },
+        {
+          "processes": 1,
+          "pss_kib": 23339,
+          "private_dirty_kib": 21876
+        }
+      ]
+    },
+    {
+      "service": "snuba-subscription-consumer-eap-items",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 175388,
+          "private_dirty_kib": 173112
+        },
+        {
+          "processes": 1,
+          "pss_kib": 175809,
+          "private_dirty_kib": 173148
+        },
+        {
+          "processes": 1,
+          "pss_kib": 175752,
+          "private_dirty_kib": 173152
+        },
+        {
+          "processes": 1,
+          "pss_kib": 161619,
+          "private_dirty_kib": 159080
+        }
+      ]
+    },
+    {
+      "service": "snuba-subscription-consumer-events",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 212545,
+          "private_dirty_kib": 210336
+        },
+        {
+          "processes": 1,
+          "pss_kib": 212958,
+          "private_dirty_kib": 210360
+        },
+        {
+          "processes": 1,
+          "pss_kib": 212901,
+          "private_dirty_kib": 210376
+        },
+        {
+          "processes": 1,
+          "pss_kib": 161488,
+          "private_dirty_kib": 159008
+        }
+      ]
+    },
+    {
+      "service": "snuba-subscription-consumer-metrics",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 173831,
+          "private_dirty_kib": 171596
+        },
+        {
+          "processes": 1,
+          "pss_kib": 174240,
+          "private_dirty_kib": 171636
+        },
+        {
+          "processes": 1,
+          "pss_kib": 174166,
+          "private_dirty_kib": 171636
+        },
+        {
+          "processes": 1,
+          "pss_kib": 161787,
+          "private_dirty_kib": 159380
+        }
+      ]
+    },
+    {
+      "service": "snuba-subscription-consumer-transactions",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 185155,
+          "private_dirty_kib": 182876
+        },
+        {
+          "processes": 1,
+          "pss_kib": 185584,
+          "private_dirty_kib": 182916
+        },
+        {
+          "processes": 1,
+          "pss_kib": 185558,
+          "private_dirty_kib": 182984
+        },
+        {
+          "processes": 1,
+          "pss_kib": 162605,
+          "private_dirty_kib": 160192
+        }
+      ]
+    },
+    {
+      "service": "snuba-transactions-consumer",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 274575,
+          "private_dirty_kib": 270452
+        },
+        {
+          "processes": 4,
+          "pss_kib": 627775,
+          "private_dirty_kib": 623256
+        },
+        {
+          "processes": 4,
+          "pss_kib": 273645,
+          "private_dirty_kib": 269168
+        },
+        {
+          "processes": 4,
+          "pss_kib": 287752,
+          "private_dirty_kib": 283244
+        }
+      ]
+    },
+    {
+      "service": "symbolicator",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 163394,
+          "private_dirty_kib": 101872
+        },
+        {
+          "processes": 2,
+          "pss_kib": 163394,
+          "private_dirty_kib": 101872
+        },
+        {
+          "processes": 2,
+          "pss_kib": 163394,
+          "private_dirty_kib": 101872
+        },
+        {
+          "processes": 2,
+          "pss_kib": 165399,
+          "private_dirty_kib": 106096
+        }
+      ]
+    },
+    {
+      "service": "symbolicator-cleanup",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 147890,
+          "private_dirty_kib": 86384
+        },
+        {
+          "processes": 2,
+          "pss_kib": 147890,
+          "private_dirty_kib": 86384
+        },
+        {
+          "processes": 2,
+          "pss_kib": 147890,
+          "private_dirty_kib": 86384
+        },
+        {
+          "processes": 2,
+          "pss_kib": 149729,
+          "private_dirty_kib": 90540
+        }
+      ]
+    },
+    {
+      "service": "taskbroker",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 50130,
+          "private_dirty_kib": 48360
+        },
+        {
+          "processes": 1,
+          "pss_kib": 50762,
+          "private_dirty_kib": 48992
+        },
+        {
+          "processes": 1,
+          "pss_kib": 51226,
+          "private_dirty_kib": 49456
+        },
+        {
+          "processes": 1,
+          "pss_kib": 48830,
+          "private_dirty_kib": 47056
+        }
+      ]
+    },
+    {
+      "service": "taskscheduler",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 281620,
+          "private_dirty_kib": 278692
+        },
+        {
+          "processes": 2,
+          "pss_kib": 282252,
+          "private_dirty_kib": 279324
+        },
+        {
+          "processes": 2,
+          "pss_kib": 282710,
+          "private_dirty_kib": 279788
+        },
+        {
+          "processes": 2,
+          "pss_kib": 281896,
+          "private_dirty_kib": 277688
+        }
+      ]
+    },
+    {
+      "service": "taskworker",
+      "samples": [
+        {
+          "processes": 5,
+          "pss_kib": 830492,
+          "private_dirty_kib": 819920
+        },
+        {
+          "processes": 5,
+          "pss_kib": 830600,
+          "private_dirty_kib": 820028
+        },
+        {
+          "processes": 5,
+          "pss_kib": 830846,
+          "private_dirty_kib": 820548
+        },
+        {
+          "processes": 5,
+          "pss_kib": 827240,
+          "private_dirty_kib": 812988
+        }
+      ]
+    },
+    {
+      "service": "transactions-consumer",
+      "samples": [
+        {
+          "processes": 4,
+          "pss_kib": 518946,
+          "private_dirty_kib": 514384
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518966,
+          "private_dirty_kib": 514404
+        },
+        {
+          "processes": 4,
+          "pss_kib": 518957,
+          "private_dirty_kib": 514408
+        },
+        {
+          "processes": 2,
+          "pss_kib": 258198,
+          "private_dirty_kib": 254896
+        }
+      ]
+    },
+    {
+      "service": "uptime-checker",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 49280,
+          "private_dirty_kib": 48772
+        },
+        {
+          "processes": 2,
+          "pss_kib": 49332,
+          "private_dirty_kib": 48824
+        },
+        {
+          "processes": 2,
+          "pss_kib": 49376,
+          "private_dirty_kib": 48868
+        },
+        {
+          "processes": 2,
+          "pss_kib": 49928,
+          "private_dirty_kib": 49404
+        }
+      ]
+    },
+    {
+      "service": "uptime-results",
+      "samples": [
+        {
+          "processes": 2,
+          "pss_kib": 256236,
+          "private_dirty_kib": 253960
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256236,
+          "private_dirty_kib": 253960
+        },
+        {
+          "processes": 2,
+          "pss_kib": 256231,
+          "private_dirty_kib": 253960
+        },
+        {
+          "processes": 2,
+          "pss_kib": 257116,
+          "private_dirty_kib": 253920
+        }
+      ]
+    },
+    {
+      "service": "vroom",
+      "samples": [
+        {
+          "processes": 1,
+          "pss_kib": 34812,
+          "private_dirty_kib": 34812
+        },
+        {
+          "processes": 1,
+          "pss_kib": 34836,
+          "private_dirty_kib": 34836
+        },
+        {
+          "processes": 1,
+          "pss_kib": 34872,
+          "private_dirty_kib": 34872
+        },
+        {
+          "processes": 1,
+          "pss_kib": 34936,
+          "private_dirty_kib": 34936
+        }
+      ]
+    },
+    {
+      "service": "web",
+      "samples": [
+        {
+          "processes": 5,
+          "pss_kib": 1053689,
+          "private_dirty_kib": 964444
+        },
+        {
+          "processes": 5,
+          "pss_kib": 1056869,
+          "private_dirty_kib": 968216
+        },
+        {
+          "processes": 5,
+          "pss_kib": 1064510,
+          "private_dirty_kib": 976612
+        },
+        {
+          "processes": 3,
+          "pss_kib": 532816,
+          "private_dirty_kib": 453972
+        }
+      ]
+    }
+  ]
+}

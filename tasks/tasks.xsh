@@ -12,6 +12,7 @@ let actions = [
   ["up", "errors", "up"],
   ["stop", "errors", "stop"],
   ["status", "errors", "status"],
+  ["full-backlog", "errors", "backlog"],
   ["qualify", "errors", "qualify"],
   ["reference-up", "reference", "up"],
   ["reference-stop", "reference", "stop"],
@@ -28,10 +29,18 @@ let image_steps = [task_runner.Step(
   action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/images.xsh", action])
 ) for action in ["pack", "load", "pack-upstream", "load-upstream"]]
 
+let concurrency_steps = [task_runner.Step(
+  name: "full-" + mode, needs: [], resources: ["docker"], effects: [.Write],
+  action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/concurrency.xsh", mode])
+) for mode in ["inline", "standard"]]
+
 let catalog = task_runner.Catalog(
   steps: [
     @runtime_steps,
     @image_steps,
+    @concurrency_steps,
+    task_runner.Step(name: "snuba-prepare", needs: [], resources: ["docker"], effects: [.Write],
+                     action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/snuba.xsh"])),
     task_runner.Step(name: "kafka-test", needs: [], resources: ["docker"], effects: [.Write],
                      action: .Argv(["sh", "scripts/xsh/run", "scripts/reference/kafka.xsh"])),
     task_runner.Step(name: "worker-test", needs: [], resources: ["docker"], effects: [.Write],
@@ -53,8 +62,11 @@ let catalog = task_runner.Catalog(
   ],
   tasks: [
     @runtime_tasks,
+    task_runner.Task(name: "full-inline", summary: "use inline Arroyo tasks and one web worker", targets: ["full-inline"]),
+    task_runner.Task(name: "full-standard", summary: "restore the standard Sentry configuration", targets: ["full-standard"]),
     task_runner.Task(name: "full-pack-upstream", summary: "archive the pinned upstream images", targets: ["full-pack-upstream"]),
     task_runner.Task(name: "full-load-upstream", summary: "load upstream images on an empty daemon", targets: ["full-load-upstream"]),
+    task_runner.Task(name: "snuba-prepare", summary: "prepare the Snuba exec experiment", targets: ["snuba-prepare"]),
     task_runner.Task(name: "full-pack", summary: "archive the three local images", targets: ["full-pack"]),
     task_runner.Task(name: "full-load", summary: "load and verify the local images", targets: ["full-load"]),
     task_runner.Task(name: "kafka-test", summary: "compare Kafka heap settings with ordered replay", targets: ["kafka-test"]),

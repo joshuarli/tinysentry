@@ -1,5 +1,6 @@
 use parity
 use seed
+use startup
 
 const BASE = "http://127.0.0.1:9000"
 const PROJECT = "projects/sentry/internal"
@@ -16,9 +17,18 @@ proc compose(candidate: Bool) -> Result[List[Str], Error] {
   let kafka = env.get_or("TINYSENTRY_KAFKA", "default")?
   guard kafka == "default" or (candidate and kafka == "small") else { fail "unexpected Kafka configuration" }
   let experiment = if kafka == "small" { ["-f", "oci/kafka.json"] } else { [] }
+  let parallel = startup.parallel()?
+  guard !parallel or (candidate and full) else { fail "parallel startup requires a full candidate" }
+  let reexec = startup.reexec()?
+  if reexec {
+    guard candidate and full else { fail "exec Snuba requires a full candidate" }
+    startup.check_consumer(fp"{root}/rust_consumer.py")
+  }
+  let consumers = if reexec { ["-f", "oci/snuba.json"] } else { [] }
+  let probes = if parallel { ["-f", "oci/startup.json"] } else { [] }
   let argv = ["--host", "unix:///var/run/docker.sock", "compose", "-p", project, "--project-directory", root,
               "--env-file", f"{root}/.env", "--env-file", f"{root}/.env.custom",
-              "-f", f"{root}/docker-compose.yml", @overlay, @experiment]
+              "-f", f"{root}/docker-compose.yml", @overlay, @experiment, @probes, @consumers]
   let resolved = run.text docker @argv config --format json
   let spec = json.decode(resolved)?
   let services = json.get(spec, ["services"], {}).require(Map[Any])?
@@ -178,6 +188,46 @@ proc issues(jar: Path, ids: List[Str]) -> Result[List[Str], Error] {
   Ok(groups)
 }
 
+proc resume_worker(dc: List[Str]) {
+  run docker @dc unpause taskworker
+}
+
+proc queued(dc: List[Str], jar: Path) -> Result[List[List[Str]], Error] {
+  run docker @dc pause taskworker
+  defer resume_worker(dc)
+  let batches = collect {
+    for _ in range(10) {
+      yield submit(jar)?
+    }
+  }
+  Ok(batches)
+}
+
+proc backlog(dc: List[Str]) {
+  guard "oci/full.json" in dc else { fail "requires the full candidate" }
+  let jar = fs.temp_sibling(p".work/tmp/cookies")?
+  defer jar.remove()
+  jar.write("", mode: 0o600)
+  login(dc, jar)
+  let started = time.now()
+  let batches = queued(dc, jar)?
+  let resumed = time.now()
+  let seen = collect {
+    for batch in batches {
+      for id in batch { yield id }
+    }
+  }
+  let groups = issues(jar, batches[0])?
+  for index, batch in batches {
+    if index > 0 {
+      guard issues(jar, batch)? == groups else { fail "grouping changed between batches" }
+    }
+  }
+  guard set.from(seen).len() == 40 else { fail "expected forty distinct events" }
+  let verified = time.now()
+  print f"verified 40 events in three issues, pause cycle {resumed - started} ms, verification {verified - resumed} ms"
+}
+
 proc qualify(dc: List[Str], candidate: Bool) {
   let jar = fs.temp_sibling(p".work/tmp/cookies")?
   defer jar.remove()
@@ -267,7 +317,8 @@ proc initialize(dc: List[Str], profile: Str, action: Str) {
   fp"{root}/relay/credentials.json".write(relay)
   run docker @dc run --no-deps --rm -T --pull never --user 0 --entrypoint mkdir web -p /data/files
   run docker @dc run --no-deps --rm -T --pull never --user 0 --entrypoint chown web "999:999" /data /data/files
-  run docker @dc up --wait --wait-timeout 180 --pull never --no-build seaweedfs postgres pgbouncer
+  let early = if "oci/startup.json" in dc { ["clickhouse", "kafka", "redis", "memcached"] } else { [] }
+  run docker @dc up --wait --wait-timeout 180 --pull never --no-build seaweedfs postgres pgbouncer @early
   run docker @dc exec -T seaweedfs mkdir -p /data/idx
   input(["docker", @dc, "exec", "-T", "seaweedfs", "weed", "shell"], "s3.bucket.create -name=nodestore\n")
   if profile == "feature-complete" {
@@ -289,6 +340,7 @@ proc initialize(dc: List[Str], profile: Str, action: Str) {
 
 proc main() {
   if args == ["errors", "init"] or (args.len() == 2 and args[0] == "full" and args[1] in ["init", "seed", "restore"]) {
+    guard !startup.reexec() else { fail "initialize before enabling exec Snuba" }
     let profile = if args[0] == "full" { "feature-complete" } else { "errors-only" }
     acquire(SETTINGS.replace("errors-only", with: profile), args[1] == "restore")
     initialize(compose(true)?, profile, args[1])
@@ -298,7 +350,7 @@ proc main() {
     fail "expected reference or errors and an action"
   }
   let candidate = args[0] == "errors"
-  if candidate and args[1] in ["up", "qualify"] {
+  if candidate and args[1] in ["up", "qualify", "backlog"] {
     let marker = p".work/tmp/tinysentry/.initialized"
     guard marker.exists() else {
       fail "incomplete initialization, see docs/errors.md before retrying"
@@ -309,6 +361,7 @@ proc main() {
   }
   let dc = compose(candidate)?
   match args[1] {
+    "backlog" => { backlog(dc) }
     "qualify" => { qualify(dc, candidate) }
     "up" => { up(dc) }
     "stop" => { stop(dc) }

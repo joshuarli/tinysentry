@@ -8,6 +8,8 @@ proc metric(lines: List[Str], key: Str) -> Result[Int, Error] {
 
 proc sample(project: Str) {
   guard project in ["tinysentry", "sentry-self-hosted"] else { fail "unknown Compose project" }
+  let parent = env.get_or("TINYSENTRY_SLICE", "system.slice")?
+  guard parent in ["system.slice", "tinysentry.slice"] else { fail "unsupported Docker cgroup parent" }
   let selector = f"label=com.docker.compose.project={project}"
   let format = "{{.ID}} {{.Label \"com.docker.compose.service\"}}"
   let rows = (run.text docker --host "unix:///var/run/docker.sock" ps --filter $selector --no-trunc --format $format).trim().lines()
@@ -21,7 +23,7 @@ proc sample(project: Str) {
       guard fields.len() == 2 and rx"^[a-f0-9]{64}$".matches(fields[0]) and rx"^[a-z0-9-]+$".matches(fields[1]) else {
         fail "unexpected container or service"
       }
-      let dir = fp"/sys/fs/cgroup/system.slice/docker-{fields[0]}.scope"
+      let dir = fp"/sys/fs/cgroup/{parent}/docker-{fields[0]}.scope"
       let memory = fp"{dir}/memory.current".read_text()?.trim() as Int
       let cpu = metric(fp"{dir}/cpu.stat".read_lines()?, "usage_usec ")?
       let pids = fp"{dir}/cgroup.procs".read_lines()?

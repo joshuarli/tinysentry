@@ -7,7 +7,8 @@ export pure identity(inputs: List[Str]) -> Str {
 
 proc runtime_id() -> Result[Str, Error] {
   let inputs = collect {
-    for path in [p"reference/pins.json", p"oci/errors.json", p"oci/full.json", p"scripts/seed.xsh", p"scripts/reference/runtime.xsh"] {
+    for path in [p"reference/pins.json", p"oci/errors.json", p"oci/full.json",
+                 p"oci/startup.json", p"scripts/startup.xsh", p"scripts/seed.xsh", p"scripts/reference/runtime.xsh"] {
       yield hash.digest_file(path, "sha256")?.hex()
     }
   }

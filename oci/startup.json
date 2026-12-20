@@ -1,0 +1,16 @@
+{
+  "services": {
+    "clickhouse": {"healthcheck": {"start_interval": "1s", "start_period": "10s"}},
+    "kafka": {"healthcheck": {"start_interval": "1s"}},
+    "memcached": {"healthcheck": {"start_interval": "1s"}},
+    "nginx": {"healthcheck": {"start_interval": "1s"}},
+    "pgbouncer": {"healthcheck": {"start_interval": "1s"}},
+    "postgres": {"healthcheck": {"start_interval": "1s"}},
+    "redis": {"healthcheck": {"start_interval": "1s"}},
+    "seaweedfs": {"healthcheck": {"start_interval": "1s"}},
+    "snuba-api": {"healthcheck": {"start_interval": "1s"}},
+    "symbolicator": {"healthcheck": {"start_interval": "1s"}},
+    "vroom": {"healthcheck": {"start_interval": "1s"}},
+    "web": {"healthcheck": {"start_interval": "1s"}}
+  }
+}

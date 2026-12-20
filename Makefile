@@ -1,4 +1,4 @@
-RUNTIME_TASKS = full-pack-upstream full-load-upstream full-pack full-load kafka-test worker-test full-init full-seed full-restore full-test errors-init up stop status qualify reference-up reference-stop reference-qualify envelopes
+RUNTIME_TASKS = full-pack-upstream full-load-upstream snuba-prepare full-inline full-standard full-backlog full-pack full-load kafka-test worker-test full-init full-seed full-restore full-test errors-init up stop status qualify reference-up reference-stop reference-qualify envelopes
 .PHONY: $(RUNTIME_TASKS) test lint reference reference-check clean help
 
 # The lint/test closure is the task graph in tasks/tasks.xsh, run by the pinned

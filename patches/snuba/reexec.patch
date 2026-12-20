@@ -1,0 +1,31 @@
+--- a/snuba/cli/rust_consumer.py
++++ b/snuba/cli/rust_consumer.py
+@@ -1,0 +2 @@
++import os
+@@ -2,0 +4,8 @@
++
++if __name__ == "__main__":
++    import rust_snuba
++
++    with os.fdopen(int(sys.argv[1])) as config:
++        arguments = json.load(config)
++    sys.exit(rust_snuba.consumer(*arguments))
++
+@@ -10,0 +20,9 @@
++
++
++def _exec_consumer(*args: object) -> int:
++    fd = os.memfd_create("snuba-consumer")
++    with os.fdopen(fd, "w", closefd=False) as config:
++        json.dump(args, config, allow_nan=False)
++    os.lseek(fd, 0, os.SEEK_SET)
++    os.set_inheritable(fd, True)
++    os.execv(sys.executable, [sys.executable, "-I", "/usr/src/snuba/snuba/cli/rust_consumer.py", str(fd)])
+@@ -307,2 +324,0 @@
+-    import os
+-
+@@ -327 +343,3 @@
+-    exitcode = rust_snuba.consumer(  # type: ignore[attr-defined]
++    if not use_rust_processor:
++        raise ValueError("requires a Rust processor")
++    exitcode = _exec_consumer(

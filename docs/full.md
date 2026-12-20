@@ -124,7 +124,7 @@ to the respective trusted archive digests. Run these commands in order.
 ```sh
 make full-load-upstream
 make full-load
-make full-restore
+TINYSENTRY_STARTUP=parallel make full-restore
 ```
 
 Import rejects a populated image store and checks every resolved upstream
@@ -165,6 +165,156 @@ IDs remain unchanged. Discard incomplete runs and any run with a
 service restart. The last trial leaves concurrency at one. Use
 `SENTRY_TASKWORKER_CONCURRENCY=1 make full-test` to test that configuration
 and `make up` with the variable unset to restore the default.
+
+## Parallel dependencies
+
+Set `TINYSENTRY_STARTUP=parallel` on every command, including initialization
+and upstream tests, to try the full-profile startup overlay. It starts
+ClickHouse, Kafka, Valkey and Memcached alongside PostgreSQL and object
+storage. The existing Compose dependency on PostgreSQL still gates
+PgBouncer. Twelve services use a one-second probe interval during startup.
+ClickHouse gets a ten-second startup period. Steady-state intervals and
+the heartbeat-file checks are unchanged. This does not bypass schema
+validation or topic creation. Regenerate caches after changing the
+initializer or its inputs.
+
+## Snuba interpreter experiment
+
+Run `make snuba-prepare` after full initialization in a dedicated Linux
+guest with `patch` installed. Set `TINYSENTRY_SNUBA=exec` for subsequent
+`make up`, `make full-test`, `make qualify` and `make stop` commands.
+Stop the stack before changing modes. Leave the variable unset to use
+the original image without a bind mount.
+
+The [pinned CLI](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/snuba/cli/rust_consumer.py)
+resolves storage settings and serializes the configuration before calling
+the native extension. The experiment applies a source patch to that CLI
+from the locked image, checks both file hashes and mounts it read-only in
+nine of the twelve `rust-consumer` services. Keep the generated upstream source private.
+
+The patched call preserves the argument list in an anonymous memory file,
+then replaces the process with an isolated interpreter. It closes the
+descriptor before invoking the same Rust extension. Consumer group,
+partition, offset and health-file arguments stay separate per service.
+This still runs Python and repeats configuration work at startup. The
+[Rust factory](https://github.com/getsentry/snuba/blob/d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d/rust_snuba/src/factory_v2.rs)
+can fall back to a Python processor. Qualify individual storage processors
+and error paths before considering a change to the default.
+
+### Empty-store and consumer trials
+
+In a 10-vCPU, 36 GiB x86_64 guest, Docker and containerd restarted with
+new empty data stores on tmpfs. Images, volumes and containers all
+counted zero. External IP and DNS access failed before import. The OS,
+Docker tools, source archive, bootstrap caches, SDKs and integration
+dependencies were staged. This checks daemon independence on the same
+guest kernel. A new disconnected OS installation remains untested.
+
+The upstream import took 24 s, local import 17 s and parallel logical
+restore 40 s. Relative to restore start, six dependencies started by
+4 s and were healthy by 8 s. The Snuba bootstrap container ran from
+21 to 27 s and web upgrade from 30 to 41 s (rounded Docker event times).
+PostgreSQL had 775 migration records, no users, one project and one key.
+The project key, Sentry configuration and Relay identity differed from
+the producer. After a manual inspection pause, `make up` took 69 s.
+The busy host and manual gaps preclude a provisioning benchmark.
+
+Both taskworker concurrency settings were one throughout. Run the
+parallel profile with `SENTRY_TASKWORKER_CONCURRENCY=1` and
+`LAUNCHPAD_TASKWORKER_CONCURRENCY=1`. Use `make full-test` and the
+memory sampler after each variant. For a Docker daemon configured with
+`cgroup-parent=tinysentry.slice`, set `TINYSENTRY_SLICE=tinysentry.slice`
+for sampling. This only selects the accounting path.
+
+| Post-suite sample | Nine services (KiB PSS) | Other three (KiB PSS) | All 53 (KiB PSS) |
+|---|---:|---:|---:|
+| Original Snuba | 1,457,622 | 826,763 | 14,795,519 |
+| Re-exec all twelve | 189,813 | 1,905,525 | 14,586,690 |
+| Re-exec nine | 189,292 | 873,084 | 13,581,219 |
+
+Each variant passed ten tests. The first prototype failed because the
+CLI loader omitted `__file__`. The corrected patch uses the mounted path.
+The all-twelve trial also mounted the patch for group attributes, issue
+occurrences and transactions. Each of these retained child processes.
+Their combined PSS more than doubled. The checked-in overlay leaves
+those three on the original launcher. During the switch back, 50
+container IDs stayed unchanged. Samples share state, differ in age
+and include warm caches. Repeat with fresh state and sustained traffic
+before drawing throughput or long-term memory conclusions. Retire the
+patch when the pinned Snuba CLI supports releasing initialization state
+while preserving processor selection, supervision and shutdown.
+
+## Inline Sentry tasks and one web worker
+
+The pinned Sentry `utils/arroyo.py` uses a subprocess pool by default.
+`KAFKA_CONSUMER_FORCE_DISABLE_MULTIPROCESSING` skips pool creation,
+calls the initializer locally and uses synchronous `RunTask`. This changes
+batching and failure isolation. It does not affect every pipeline.
+Granian reads its worker count from `SENTRY_WEB_OPTIONS`. Avoid forking
+an initialized worker with live database connections or Kafka clients.
+
+```sh
+export TINYSENTRY_STARTUP=parallel TINYSENTRY_SNUBA=exec
+export SENTRY_TASKWORKER_CONCURRENCY=1 LAUNCHPAD_TASKWORKER_CONCURRENCY=1
+make stop
+make full-inline
+make up
+make full-test
+make qualify
+make full-backlog
+make stop
+make full-standard
+```
+
+Prepare Snuba first as above. The configuration change persists until
+reversed. Both commands check the exact template hash, reject custom
+configuration and require a stopped deployment. Unset the experiment
+variables after stopping to return to upstream settings. In an isolated
+guest with Docker configured to use `tinysentry.slice`, set the service
+budget before startup with
+`systemctl set-property --runtime tinysentry.slice MemoryMax=12G MemorySwapMax=0`.
+
+The [four samples](../reference/consolidation.json) include a final
+combined run with inline tasks and one web worker. Process count fell
+from 136 to 116 and PSS from 13,581,219 to 10,477,720 KiB relative
+to the nine-service trial. The web service had one worker. Events and
+attachments each ran without a separate Python worker. The spans
+processor retained children. This comparison also changes service
+uptime and the cgroup budget. It does not isolate each effect.
+
+All 53 services started and ten tests passed. The taskworker was paused
+for 19 seconds during a separate SDK run. Four events resolved to issue
+IDs 6, 6, 7 and 8. The same events, groups and release searches passed
+after restart. There were no service restarts outside the lifecycle
+commands or cgroup OOM kills in the 12 GiB trial. The host OS, daemon
+and separately charged tmpfs storage were outside the service limit.
+
+`make full-backlog` pauses the taskworker while ten Python and Node SDK
+batches submit 40 errors. After resuming it checks each event payload,
+grouping and release queries. The pause cycle took 4,283 ms and subsequent
+verification took 15,268 ms including API polling. ClickHouse error rows
+and distinct event IDs both increased from 8 to 48. These timings include
+client work and do not measure queue latency. Sustained throughput,
+partition stalls and duplicate task side effects remain open.
+
+### Eight GiB failed during startup
+
+After a clean stop (48 exits with status 0 and five with 143), the same
+configuration started with `MemoryMax=8G` and no swap. The kernel killed
+ClickHouse and Snuba. A monitor restored 12 GiB on observing the first
+kill. Two OOM kills had occurred by then. ClickHouse and the Snuba
+outcomes consumer each restarted once. Compose eventually reported
+success under the raised limit. Always inspect `memory.events`, the
+actual limit and container restart counts alongside readiness.
+
+ClickHouse still contained 48 distinct error IDs. All ten upstream
+tests and another 40-event pause cycle passed after recovery. ClickHouse
+then held 89 rows with 89 distinct IDs, including one new upstream test
+error. Docker temporarily reported the taskworker unhealthy after the
+pause. The next probe returned healthy without a restart. This checks counts and fresh API reads. It cannot establish
+exactly-once execution. Internal SDK error reporting also logged failures
+to reach the loopback endpoint from inside containers. The external
+fixture results do not qualify internal telemetry delivery.
 
 ## Qualification results
 

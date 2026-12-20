@@ -31,7 +31,7 @@ test incomplete_instances_never_start { |ctx|
   let launcher = p"scripts/xsh/run".resolve()?
   let script = p"scripts/reference/runtime.xsh".resolve()?
   cd (root) {
-    for action in ["up", "qualify"] {
+    for action in ["up", "qualify", "backlog"] {
       let result = run.capture --text sh $launcher $script errors $action
       assert !result.status.ok
       assert "incomplete initialization" in result.stderr
