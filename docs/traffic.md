@@ -69,7 +69,7 @@ groups. The seed controls their order. Keep the genuine SDK cases and the
 [five-minute mixed workload](full.md#live-workloads) as separate checks.
 
 The ladder accepts 1, 10, 100, 500, 1000 and 5000 requests per second.
-The default is 1 for 10 seconds. Each trial is bounded to 300 seconds and
+The default is 1 for 10 seconds. Each `make traffic` trial is bounded to 300 seconds and
 5000 envelopes. These are input limits. The high rungs permit brief bursts
 only. Stop escalating after a failure, schedule slip, growing backlog,
 or resource pressure. Never extrapolate sustainable throughput from a burst.
@@ -84,8 +84,9 @@ or resource pressure. Never extrapolate sustainable throughput from a burst.
   and transactions and the unique trace ID for each log. The API checks
   every exception, issue group, transaction's child and parent span IDs,
   and log body and trace ID. They do not count duplicate child spans.
-  During replay a sender worker reads ClickHouse after the response to
-  each ten-second boundary request. The last sample starts after the
+  Each sender owns every sixteenth request. A separate worker reads
+  ClickHouse at ten-second deadlines, so waiting for a query cannot
+  occupy a sender or stall a later batch. The last sample starts after the
   final HTTP response. Each sample counts acknowledged IDs absent from
   the query result by family. Rows arriving during the query can lower
   that count. This measures pending storage work at sample points and
@@ -136,6 +137,29 @@ Use the exit status for qualification. The command prints measurements
 even when a final threshold fails. Only a passing trial writes the private
 observer handoff. These thresholds are experimental regression budgets.
 A bounded five-minute run cannot determine maximum sustainable throughput.
+
+For repeatability run `make sustain` three times in sequence on the same
+installation without resetting state. Stop on any failed gate. Preserve
+the second JSON record from each trial separately. Every invocation uses a
+fresh set of IDs and grouping keys.
+
+### Capacity trial
+
+After the three passes, use `TINYSENTRY_RPS=100 make sustain` to try the
+next five-minute rung. This is the only exception to the 5,000-item cap.
+The fixed mix produces 10,000 of each family, 2,503 issue groups and
+10,800 item lookups. The same ten seconds of traffic now allows up to
+1,000 pending items per observation. The final drain budget stays at
+ten seconds. The API verifier has a separate 45-minute timeout.
+
+The larger trial cancels dispatch on HTTP failure, a schedule miss over
+100 ms, sampled memory below 512 MiB or clear evidence of excess backlog.
+For that early stop it discounts up to 16 in-flight requests from the
+scheduled count before subtracting stored rows. A completed
+trial still checks the exact acknowledged IDs at every probe. Early
+stops can leave data in flight and do not produce a passing report.
+The sender shares the guest's CPU and memory budget. Keep this result
+separate from any future experiment with an isolated generator.
 
 ## Observe a completed trial
 

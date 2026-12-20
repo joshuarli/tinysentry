@@ -106,7 +106,7 @@ let catalog = task_runner.Catalog(
     @runtime_tasks,
     task_runner.Task(name: "capture-traffic", summary: "capture synthetic SDK envelopes offline", targets: ["capture-traffic"]),
     task_runner.Task(name: "traffic", summary: "measure and reconcile captured traffic", targets: ["traffic"]),
-    task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at ten envelopes per second", targets: ["sustain"]),
+    task_runner.Task(name: "sustain", summary: "verify five minutes of mixed replay at 10 or 100 envelopes per second", targets: ["sustain"]),
     task_runner.Task(name: "observe", summary: "verify a trial summary on a separate observer", targets: ["observe"]),
     task_runner.Task(name: "standard-population", summary: "exercise real SDK behavior on standard", targets: ["standard-population"]),
     task_runner.Task(name: "compact-population", summary: "exercise real SDK behavior on compact", targets: ["compact-population"]),

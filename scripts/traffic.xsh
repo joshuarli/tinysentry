@@ -1,16 +1,22 @@
 ##! Synthetic application traffic for disposable loopback guests.
 use rollup
 
+const SENDERS = 16
+
 ## One scheduled envelope and its application-level expectations.
 export type Event = {kind: Str, id: Str, expected: Map[Str], body: Str}
 ## Monotonic dispatch and completion times. Status zero means transport failure.
 export type Receipt = {sent_ns: Int, done_ns: Int, late_us: Int, status: Int}
 
 ## Schedule a bounded trial. The seed controls the mix, the nonce isolates each trial.
-export proc corpus(nonce: Str, seed: Int, rate: Int, seconds: Int, mixed = false) -> Result[List[Event], Error] {
+export proc corpus(nonce: Str, seed: Int, rate: Int, seconds: Int, mixed = false, sustain = false) -> Result[List[Event], Error] {
   guard rx"^[0-9a-f]{32}$".matches(nonce) and seed >= 0 and seed <= 65535 else { fail "invalid trial identity or seed" }
-  guard rate in [1, 10, 100, 500, 1000, 5000] and seconds >= 1 and seconds <= 300 and rate * seconds <= 5000 else {
-    fail "expected a ladder rate and 1–300 seconds, at most 5000 envelopes"
+  if sustain {
+    guard rate in [10, 100] and seconds == 300 and mixed and seed == 0 else { fail "expected five minutes of mixed seed 0 at 10 or 100/s" }
+  } else {
+    guard rate in [1, 10, 100, 500, 1000, 5000] and seconds >= 1 and seconds <= 300 and rate * seconds <= 5000 else {
+      fail "expected a ladder rate and 1–300 seconds, at most 5000 envelopes"
+    }
   }
   let source = json.decode(p"reference/traffic-v1.json".read_text()?)?
   let templates = json.get(source, ["events"], null).require(List[Map[Any]])?
@@ -123,11 +129,12 @@ export proc backlog(events: List[Event], receipts: List[Receipt], rows: List[Str
 }
 
 ## Enforce the compact five-minute budget after full identity reconciliation.
-export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lookups: Int) {
+export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lookups: Int, rate: Int) {
+  guard rate in [10, 100] else { fail "invalid sustained rate" }
   guard backlog.len() == 30 else { fail "expected thirty backlog observations" }
   guard drain_ms >= 0 and drain_ms <= 10000 else { fail "storage drain exceeded ten seconds" }
   guard available_kib >= 524288 else { fail "less than 512 MiB available" }
-  guard lookups == 1080 else { fail "expected 1000 error and 80 dataset lookups" }
+  guard lookups == rate * 108 else { fail "incomplete error and dataset lookups" }
   for index, point in backlog {
     let elapsed = json.get(point, ["elapsed_ms"], null).require(Int)?
     let boundary = (index + 1) * 10000
@@ -138,7 +145,7 @@ export proc qualify(backlog: List[Record], drain_ms: Int, available_kib: Int, lo
       guard count >= 0 else { fail "negative backlog" }
       total += count
     }
-    guard total <= 100 else { fail "backlog exceeded ten seconds of traffic" }
+    guard total <= rate * 10 else { fail "backlog exceeded ten seconds of traffic" }
   }
 }
 
@@ -148,26 +155,54 @@ export type Observation = {at: Int, rows: List[Str], available: Int}
 ## A replay's HTTP receipts and periodic storage observations.
 export type Trial = {receipts: List[Receipt], samples: List[Observation]}
 
-## The sender uses absolute deadlines. A missed schedule invalidates the trial.
-export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Result[Trial, Error] {
-  let jobs = collect {
-    for index, event in events {
-      yield {body: event.body, offset: index * 1000000000 / rate, probe: index > 0 and index % (rate * 10) == 0}
+## Allow one in-flight response per sender at a sampling boundary.
+export proc capacity_probe(index: Int, stored_count: Int, available: Int) {
+  guard available >= 524288 else { fail "capacity trial below 512 MiB available" }
+  let minimum_accepted = index - SENDERS
+  guard minimum_accepted - stored_count <= 1000 else {
+    fail f"capacity backlog after {index} scheduled requests, only {stored_count} stored"
+  }
+}
+
+proc observe(prefix: Str, mixed: Bool, start: Int, count: Int, rate: Int) -> Result[List[Observation], Error] {
+  let samples = collect {
+    for i in range((count - 1) / (rate * 10)) {
+      let due = start + (i + 1) * 10000000000
+      let remaining = due - time.monotonic()?
+      if remaining > 0 { time.sleep((remaining + 999999) / 1000000 * 1ms) }
+      let at = time.monotonic()?
+      let rows = stored(prefix, mixed)?
+      let available = rollup.kib(p"/proc/meminfo".read_lines()?, "MemAvailable")?
+      guard available >= 262144 else { fail "memory pressure during replay" }
+      if count > 5000 { capacity_probe((i + 1) * rate * 10, rows.len(), available) }
+      yield {at: at, rows: rows, available: available}
     }
   }
+  Ok(samples)
+}
+
+## Each sender owns every sixteenth deadline. Restore ledger order for comparison.
+export proc send(events: List[Event], rate: Int, key: Str, mixed: Bool) -> Result[Trial, Error] {
+  let count = events.len()
   let prefix = events[0].id[..16]
-  let start = time.monotonic()? + 100000000
-  let replies = jobs |> par-map(jobs: 16) {
-    let receipt = post(key, .body, start + .offset)?
-    let at = time.monotonic()?
-    let rows = if .probe { stored(prefix, mixed)? } else { [] }
-    let available = if .probe { rollup.kib(p"/proc/meminfo".read_lines()?, "MemAvailable")? } else { 0 }
-    guard !.probe or available >= 262144 else { fail "memory pressure during replay" }
-    {receipt: receipt, at: at, rows: rows, available: available}
+  let start = time.monotonic()? + 500000000
+  let lanes = range(SENDERS + 1) |> par-map(jobs: SENDERS + 1) { |slot|
+    let samples: List[Observation] = if slot == SENDERS { observe(prefix, mixed, start, count, rate)? } else { [] }
+    let receipts = collect {
+      for n in range((count + SENDERS - 1) / SENDERS) {
+        let index = n * SENDERS + slot
+        break when slot == SENDERS or index >= count
+        let reply = post(key, events[index].body, start + index * 1000000000 / rate)?
+        guard count <= 5000 or (reply.status == 200 and reply.late_us <= 100000) else {
+          fail f"capacity request {index + 1}: HTTP {reply.status}, dispatch lag {reply.late_us} us"
+        }
+        yield reply
+      }
+    }
+    {receipts: receipts, samples: samples}
   } |> collect()
-  let receipts = [reply.receipt for reply in replies]
-  let samples = [{at: reply.at, rows: reply.rows, available: reply.available} for reply in replies if reply.available > 0]
-  Ok({receipts: receipts, samples: samples})
+  let receipts = [lanes[i % SENDERS].receipts[i / SENDERS] for i in range(count)]
+  Ok({receipts: receipts, samples: lanes[SENDERS].samples})
 }
 
 ## Container and guest counters bracket dispatch through the storage check.

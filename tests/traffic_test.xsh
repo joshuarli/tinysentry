@@ -94,13 +94,42 @@ test backlog_counts_only_acknowledged_items_by_family {
 test sustained_gate_rejects_pressure_and_missing_checks {
   let edge = {error: 40, transaction: 30, log: 30}
   let samples: List[Record] = [{elapsed_ms: (i + 1) * 10000, pending: edge} for i in range(30)]
-  traffic.qualify(samples, 10000, 524288, 1080)
-  assert traffic.qualify(samples, 10001, 524288, 1080) is Err(_)
-  assert traffic.qualify(samples, 9999, 524287, 1080) is Err(_)
-  assert traffic.qualify(samples, 9999, 524288, 1079) is Err(_)
-  assert traffic.qualify(samples[1..], 9999, 524288, 1080) is Err(_)
+  traffic.qualify(samples, 10000, 524288, 1080, 10)
+  assert traffic.qualify(samples, 10001, 524288, 1080, 10) is Err(_)
+  assert traffic.qualify(samples, 9999, 524287, 1080, 10) is Err(_)
+  assert traffic.qualify(samples, 9999, 524288, 1079, 10) is Err(_)
+  assert traffic.qualify(samples[1..], 9999, 524288, 1080, 10) is Err(_)
   let late: Record = {elapsed_ms: 301001, pending: edge}
-  assert traffic.qualify([@samples[..29], late], 9999, 524288, 1080) is Err(_)
+  assert traffic.qualify([@samples[..29], late], 9999, 524288, 1080, 10) is Err(_)
   let spike: Record = {elapsed_ms: 300000, pending: {error: 40, transaction: 31, log: 30}}
-  assert traffic.qualify([@samples[1..], spike], 9999, 524288, 1080) is Err(_)
+  assert traffic.qualify([@samples[..29], spike], 9999, 524288, 1080, 10) is Err(_)
+  traffic.qualify([@samples[..29], spike], 9999, 524288, 10800, 100)
+  assert traffic.qualify(samples, 9999, 524288, 1080, 100) is Err(_)
+  let overload: Record = {elapsed_ms: 300000, pending: {error: 500, transaction: 300, log: 201}}
+  assert traffic.qualify([@samples[..29], overload], 9000, 524288, 10800, 100) is Err(_)
+}
+
+test capacity_requires_the_fixed_sustained_scenario {
+  traffic.capacity_probe(2000, 984, 524288)
+  assert traffic.capacity_probe(2000, 983, 524288) is Err(_)
+  assert traffic.capacity_probe(2000, 1000, 524287) is Err(_)
+  assert traffic.corpus(NONCE, 0, 100, 300, true) is Err(_)
+  assert traffic.corpus(NONCE, 1, 100, 300, true, true) is Err(_)
+  assert traffic.corpus(NONCE, 0, 100, 299, true, true) is Err(_)
+  assert traffic.corpus(NONCE, 0, 100, 300, false, true) is Err(_)
+  assert traffic.corpus(NONCE, 0, 500, 300, true, true) is Err(_)
+}
+
+test capacity_trial_has_ten_thousand_complete_triples {
+  let events = traffic.corpus(NONCE, 0, 100, 300, true, true)?
+  assert events.len() == 30000
+  assert set.from([e.id for e in events]).len() == 30000
+  assert set.from([e.expected.get("group")? for e in events if e.kind == "error"]).len() == 2503
+  for i in range(10000) {
+    let base = i * 3
+    assert events[base].kind == "error"
+    assert events[base + 1].kind == "transaction"
+    assert events[base + 2].kind == "log"
+    assert events[base + 1].expected.get("trace")? == events[base + 2].id
+  }
 }

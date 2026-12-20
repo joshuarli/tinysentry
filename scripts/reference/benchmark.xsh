@@ -10,7 +10,7 @@ proc verify(expected: Record, test: Str) {
   defer ledger.remove()
   env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test", SENTRY_TEST_HOST: "http://127.0.0.1:9000",
         PYTHONDONTWRITEBYTECODE: "1"}) {
-    run --timeout=900s .work/tmp/pytest-env/bin/pytest -q --tb=no --noconftest -p no:cacheprovider f"tests/upstream/test_delivery.py::{test}"
+    run --timeout=2700s .work/tmp/pytest-env/bin/pytest -q --tb=no --noconftest -p no:cacheprovider f"tests/upstream/test_delivery.py::{test}"
   }
 }
 
@@ -55,12 +55,11 @@ proc main() {
   guard scenario in ["errors", "mixed"] else { fail "expected mixed or errors" }
   let mixed = scenario == "mixed"
   if sustain {
-    guard rate == 10 and seconds == 300 and mixed and seed_value == 0 else { fail "sustain requires the fixed mixed workload" }
     let _ = budget.sample(p"/proc/meminfo".read_lines()?, p"/proc/vmstat".read_lines()?, 8)?
     let cpus = run.text getconf _NPROCESSORS_ONLN
     guard cpus.trim() == "4" else { fail "sustain requires four guest CPUs" }
   }
-  let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed)?
+  let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed, sustain)?
   let initial = traffic.sample()?
   guard !sustain or initial.services.len() == 23 else { fail "sustain requires compact execution" }
   let trial = traffic.send(events, rate, key, mixed)?
@@ -133,7 +132,7 @@ proc main() {
                  min_available_kib: available[0], http_p99_us: json.get(delivery, ["http_us", "p99"], null).require(Int)?,
                  lookup_p99_us: json.get(result, ["lookup_us", "p99"], null).require(Int)?}
   if sustain {
-    traffic.qualify(backlog, drain_ms, available[0], lookups.len())
+    traffic.qualify(backlog, drain_ms, available[0], lookups.len(), rate)
   }
   report.write_atomic(json.encode({origin: origin, duration_ms: duration, offered: receipts.len(), accepted: accepted, metrics: metrics})?)
 }
