@@ -196,7 +196,13 @@ or zero counts when the first poll was complete.
 Before dispatch the harness checks Kafka assignments for the taskworker,
 ingest occurrences, event and transaction ingestion, Snuba errors,
 transactions and EAP. A missing owner on any pinned partition blocks the
-run even at zero lag. Sustained trials repeat the check after verification.
+run even at zero lag. Sustained and recovery trials repeat the check after verification.
+Both require each of `ingest-events`, `events`, `ingest-transactions`
+and `transactions` to advance by exactly one record per expected event
+of that family. Run with no other producers. Competing writes or offset
+resets invalidate this isolated test. These counts complement the ID
+checks because a ReplacingMergeTree merge can conceal an earlier duplicate.
+Normal traffic also requires numeric taskworker commit and lag readings.
 Use `docker exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server
 localhost:9092 --describe --all-groups` inside the guest to diagnose.
 These endpoint samples cannot detect every transient reassignment.
@@ -210,9 +216,9 @@ freezes the running Taskbroker container, disrupting all task delivery.
 If the harness itself is killed, check `docker ps --filter status=paused`
 and run `docker unpause tinysentry-taskbroker-1` in that guest if necessary.
 
-Replay schedules 90 envelopes at one per second. Ten seconds into the
-run, a separate lane pauses Taskbroker for 52 seconds plus the assignment
-query. The query must find the taskworker partition unassigned, with
+Replay schedules 120 envelopes at one per second. Ten seconds into the
+run, a separate lane pauses Taskbroker for 67 seconds plus the assignment
+query, exceeding the pinned 60-second Kafka session timeout. The query must find the taskworker partition unassigned, with
 positive lag, while the other checked partitions retain owners. The
 harness resumes the original container on normal and error returns.
 The run needs successful requests before the pause, entirely inside it,
@@ -221,8 +227,8 @@ full reconciliation but do not count towards those three checks.
 After full storage and API reconciliation the partition must have an
 owner and its committed offset must reach at least the log end sampled
 while frozen. New tasks can arrive after that sample. Container IDs and
-start times must survive. The final JSON record reports the two offset
-samples. This recovery exercise does not qualify steady-state throughput
+start times must survive. The recovery JSON record reports both offset samples, topic counts
+and the observed overlap. This recovery exercise does not qualify steady-state throughput
 or exactly-once execution of background jobs.
 
 ## Live candidate probe

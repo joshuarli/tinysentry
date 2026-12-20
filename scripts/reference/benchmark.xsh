@@ -92,7 +92,7 @@ proc main() {
   let recovery = args == ["recover-taskbroker"]
   let sustain = args == ["sustain"]
   let rate = env.get_or("TINYSENTRY_RPS", if sustain { "10" } else { "1" })? as Int
-  let seconds = env.get_or("TINYSENTRY_SECONDS", if sustain { "300" } else if recovery { "90" } else { "10" })? as Int
+  let seconds = env.get_or("TINYSENTRY_SECONDS", if sustain { "300" } else if recovery { "120" } else { "10" })? as Int
   let seed_value = env.get_or("TINYSENTRY_SEED", "0")? as Int
   let nonce = (run.text openssl rand -hex 16).trim()
   let scenario = env.get_or("TINYSENTRY_SCENARIO", "mixed")?
@@ -103,8 +103,8 @@ proc main() {
     let cpus = run.text getconf _NPROCESSORS_ONLN
     guard cpus.trim() == "4" else { fail "sustain requires four guest CPUs" }
   }
-  guard !recovery or (rate == 1 and seconds == 90 and mixed and seed_value == 0) else { fail "recovery requires 90 mixed requests at 1/s, seed 0" }
-  let _ = traffic.assignments()?
+  guard !recovery or (rate == 1 and seconds == 120 and mixed and seed_value == 0) else { fail "recovery requires 120 mixed requests at 1/s, seed 0" }
+  let baseline = traffic.assignments()?
   let events = traffic.corpus(nonce, seed_value, rate, seconds, mixed, sustain)?
   let initial = traffic.sample()?
   guard !(sustain or recovery) or initial.services.len() == 23 else { fail "requires compact execution" }
@@ -161,6 +161,17 @@ proc main() {
   guard initial.services == final.services and initial.oom == final.oom else { fail "service change or guest OOM during readback" }
   let complete = (time.monotonic()? - sent[0]) / 1000000
   let storage_ms = (drained - sent[0]) / 1000000
+  if recovery or sustain {
+    let current = traffic.assignments()?
+    let counts = traffic.volume(baseline, current)?
+    if recovery {
+      let outage = trial.outage.require(traffic.Interruption)?
+      let overlap = traffic.overlap(receipts, outage)?
+      print --flush (json.encode({overlap: overlap, unassigned: outage.offsets, recovered: current.worker, records: counts})?)
+      traffic.recovered(outage.offsets, current.worker)
+    }
+    traffic.exactly(counts, events.len() / 3)
+  }
   let pending = traffic.backlog(events, receipts, first, first_at)?
   let samples = [traffic.backlog(events, receipts, check.rows, check.at)? for check in trial.samples]
   let backlog = [@samples, pending]
@@ -188,17 +199,9 @@ proc main() {
                  min_available_kib: available[0], http_p99_us: json.get(delivery, ["http_us", "p99"], null).require(Int)?,
                  lookup_p99_us: json.get(result, ["lookup_us", "p99"], null).require(Int)?}
   if sustain {
-    let _ = traffic.assignments()?
     traffic.qualify(backlog, drain_ms, available[0], lookups.len(), rate)
   }
-  if recovery {
-    let outage = trial.outage.require(traffic.Interruption)?
-    let overlap = traffic.overlap(receipts, outage)?
-    let current = traffic.assignments()?
-    traffic.recovered(outage.offsets, current)
-    print (json.encode({overlap: overlap, unassigned: outage.offsets, recovered: current})?)
-    return
-  }
+  return when recovery
   report.write_atomic(json.encode({origin: origin, duration_ms: duration, offered: receipts.len(), accepted: accepted, metrics: metrics})?)
 }
 

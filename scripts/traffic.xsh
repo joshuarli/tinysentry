@@ -2,10 +2,14 @@
 use rollup
 
 const SENDERS = 16
+const EVENT_TOPICS = ["ingest-events", "events", "ingest-transactions", "transactions"]
 const SUSTAINED_RATES = [10, 20, 30, 50, 100]
 
 ## Committed and end offsets must explain the reported lag on the pinned partition.
 export type Offsets = {committed: Int, end: Int, lag: Int}
+
+## Log ends for the fixed single-partition topics and Taskbroker's commit position.
+export type Kafka = {worker: Offsets, ends: Map[Int]}
 
 ## One scheduled envelope and its application-level expectations.
 export type Event = {kind: Str, id: Str, expected: Map[Str], body: Str}
@@ -261,11 +265,11 @@ export proc sample() -> Result[Sample, Error] {
 }
 
 ## Only a paused Taskbroker should lack its taskworker assignment.
-export proc check_assignments(description: Str, paused = false) -> Result[Offsets, Error] {
+export proc check_assignments(description: Str, paused = false) -> Result[Kafka, Error] {
   let required = ["taskworker/taskworker", "ingest-occurrences/ingest-occurrences", "ingest-consumer/ingest-events",
                   "ingest-consumer/ingest-transactions", "snuba-consumers/events", "transactions_group/transactions", "eap_items_group/snuba-items"]
   let header = ["GROUP", "TOPIC", "PARTITION", "CURRENT-OFFSET", "LOG-END-OFFSET", "LAG", "CONSUMER-ID", "HOST", "CLIENT-ID"]
-  var found = []
+  var ends: Map[Int] = {}
   var worker = []
   var seen_header = false
   for row in description.lines() {
@@ -281,16 +285,34 @@ export proc check_assignments(description: Str, paused = false) -> Result[Offset
     continue when path not in required
     let task = path == "taskworker/taskworker"
     let unassigned = fields[6] == "-"
-    guard fields[2] == "0" and unassigned == (task and paused) and path not in found else {
+    guard fields[2] == "0" and unassigned == (task and paused) and fields[1] not in ends else {
       fail f"unexpected Kafka partition or owner for {path}"
     }
     if task { worker = fields }
-    found = [@found, path]
+    guard rx"^[0-9]+$".matches(fields[4]) else { fail f"missing log end for {path}" }
+    ends = ends.set(fields[1], fields[4] as Int)
   }
   for path in required {
-    guard path in found else { fail f"missing Kafka partition for {path}" }
+    guard path.split("/")[1] in ends else { fail f"missing Kafka partition for {path}" }
   }
-  offsets(worker)
+  Ok({worker: offsets(worker)?, ends: ends})
+}
+
+## Count records before storage compaction can erase duplicate error or transaction IDs.
+export proc volume(before: Kafka, after: Kafka) -> Result[Map[Int], Error] {
+  var counts: Map[Int] = {}
+  for topic in EVENT_TOPICS {
+    counts = counts.set(topic, after.ends.get(topic)? - before.ends.get(topic)?)
+  }
+  Ok(counts)
+}
+
+## The dedicated guest must have no competing producers during the trial.
+export proc exactly(counts: Map[Int], expected: Int) {
+  for topic in EVENT_TOPICS {
+    let value = counts.get(topic)?
+    guard value == expected else { fail f"expected {expected} Kafka records on {topic}, observed {value}" }
+  }
 }
 
 proc offsets(row: List[Str]) -> Result[Offsets, Error] {
@@ -310,7 +332,7 @@ export proc recovered(stalled: Offsets, current: Offsets) {
 }
 
 ## Query all required assignments through the guest's pinned Kafka CLI.
-export proc assignments(paused = false) -> Result[Offsets, Error] {
+export proc assignments(paused = false) -> Result[Kafka, Error] {
   let groups = run.text --timeout=30s docker --host unix:///var/run/docker.sock exec tinysentry-kafka-1 kafka-consumer-groups --bootstrap-server localhost:9092 --describe --all-groups --timeout 10000
   check_assignments(groups, paused)
 }
@@ -336,9 +358,9 @@ proc freeze_broker(id: Str) -> Result[Frozen, Error] {
   let _ = run.text --timeout=30s docker --host unix:///var/run/docker.sock pause $id
   defer resume_broker(id)
   let paused = time.monotonic()?
-  time.sleep(52s)
+  time.sleep(67s)
   let checkpoint = assignments(true)?
-  Ok({paused_ns: paused, sampled_ns: time.monotonic()?, offsets: checkpoint})
+  Ok({paused_ns: paused, sampled_ns: time.monotonic()?, offsets: checkpoint.worker})
 }
 
 ## Require acknowledged work before, during and after the interruption.

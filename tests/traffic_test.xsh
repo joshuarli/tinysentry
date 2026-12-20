@@ -150,10 +150,19 @@ test unassigned_taskworker_fails_even_with_zero_lag {
   assert traffic.check_assignments(rows + worker, true) is Err(_)
   assert traffic.check_assignments(snapshot.replace("284", with: "285"), true) is Err(_)
   let missing = traffic.check_assignments(snapshot, true)?
-  assert missing.lag == 284
-  assert traffic.recovered(missing, healthy) is Err(_)
-  assert traffic.recovered(healthy, healthy) is Err(_)
-  traffic.recovered(missing, {committed: 49267, end: 49269, lag: 2})
+  assert missing.worker.lag == 284
+  assert traffic.recovered(missing.worker, healthy.worker) is Err(_)
+  assert traffic.recovered(healthy.worker, healthy.worker) is Err(_)
+  traffic.recovered(missing.worker, {committed: 49267, end: 49269, lag: 2})
+  let next = traffic.check_assignments(rows.replace("42 42", with: "82 82") + worker)?
+  let counts = traffic.volume(healthy, next)?
+  traffic.exactly(counts, 40)
+  assert traffic.exactly({}, 40) is Err(_)
+  for topic in ["ingest-events", "events", "ingest-transactions", "transactions"] {
+    assert counts.get(topic)? == 40
+    assert traffic.exactly(counts.set(topic, 41), 40) is Err(_)
+    assert traffic.exactly(counts.set(topic, 39), 40) is Err(_)
+  }
   assert traffic.check_assignments(rows.replace("CONSUMER-ID", with: "OWNER") + worker) is Err(_)
   assert traffic.check_assignments(rows + worker + " unexpected") is Err(_)
   assert traffic.check_assignments(rows.replace(header, with: "") + worker) is Err(_)
