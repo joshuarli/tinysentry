@@ -1,0 +1,118 @@
+{
+  "schema": "tinysentry.reference.pins.v1",
+  "as_of": "2026-12-19",
+  "upstream": {
+    "self-hosted": {
+      "url": "https://github.com/getsentry/self-hosted",
+      "tag": "26.12.1",
+      "commit": "30b769c563c717b31f47da2a4f8c11748bfff63c",
+      "committed_at": "2026-12-18T15:35:00Z",
+      "release_published_at": "2026-12-18T16:13:15Z",
+      "license_file": "LICENSE.md"
+    },
+    "sentry": {
+      "url": "https://github.com/getsentry/sentry",
+      "tag": "26.12.1",
+      "commit": "af516a4c77469b3661ccc3f08a8d2756dcad9882",
+      "committed_at": "2026-12-18T14:31:02Z",
+      "license_file": "LICENSE.md"
+    },
+    "snuba": {
+      "url": "https://github.com/getsentry/snuba",
+      "tag": "26.12.1",
+      "commit": "d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d",
+      "committed_at": "2026-12-18T14:32:39Z",
+      "license_file": "LICENSE.md"
+    },
+    "relay": {
+      "url": "https://github.com/getsentry/relay",
+      "tag": "26.12.1",
+      "commit": "0a84f5643df8b6e03f81bb3d7dca847c88a78a2e",
+      "license_file": "LICENSE.md"
+    },
+    "symbolicator": {
+      "url": "https://github.com/getsentry/symbolicator",
+      "tag": "26.12.1",
+      "commit": "3e6b2528d297c51658e56d019016613373565ac1",
+      "license_file": "LICENSE.md"
+    },
+    "taskbroker": {
+      "url": "https://github.com/getsentry/taskbroker",
+      "tag": "26.12.1",
+      "commit": "258a4deba7b7e45b0f184984068743ce57b5ebd3",
+      "license_file": "LICENSE.md"
+    },
+    "vroom": {
+      "url": "https://github.com/getsentry/vroom",
+      "tag": "26.12.1",
+      "commit": "a70dda53d63dc1dfa3419e7f64ba0bffdcdaf53b",
+      "license_file": "LICENSE.md"
+    },
+    "uptime-checker": {
+      "url": "https://github.com/getsentry/uptime-checker",
+      "tag": "26.12.1",
+      "commit": "1f271a53af7cddac9876b3e1e4f532050b8452f6",
+      "license_file": "LICENSE.md"
+    },
+    "launchpad": {
+      "url": "https://github.com/getsentry/launchpad",
+      "tag": "26.12.1",
+      "commit": "249468091d25d528839437ee0352e31b315dc17d",
+      "license_file": "LICENSE"
+    },
+    "devservices": {
+      "url": "https://github.com/getsentry/devservices",
+      "tag": "1.6.1",
+      "commit": "c7a55c15b6c363e286494f8f56c29bf179047ec2",
+      "committed_at": "2026-12-16T18:32:12Z",
+      "release_published_at": "2026-12-16T18:34:49Z",
+      "license_file": "LICENSE.md"
+    }
+  },
+  "third_party_sources": {
+    "sentry-nodestore-s3": {
+      "url": "https://github.com/getsentry/sentry-nodestore-s3",
+      "ref": "main",
+      "observed_commit": "2087f641bd3d1699fc8f984e651c33be0b57aa06",
+      "license_file": "LICENSE"
+    },
+    "egos-tech-smtp": {
+      "url": "https://gitlab.com/egos-tech/smtp",
+      "tag": "2.0.16",
+      "commit": "90187412c32e8eb4282f9b6e9adaa4d74ad02bc3",
+      "license_file": "LICENSE"
+    }
+  },
+  "tooling": {
+    "buildlib": {
+      "url": "https://github.com/laputa-systems/buildlib",
+      "release_tag": "release-57aabfcf3b933e810193cf271f84a95f17e5ae0f",
+      "release_commit": "57aabfcf3b933e810193cf271f84a95f17e5ae0f",
+      "archive_sha256": "1f8615baa96a37151e284a91aa042fc0869b221b416d874600ab2fa9356f2a3d",
+      "archive_size": 273735
+    },
+    "xsh": {
+      "url": "https://github.com/laputa-systems/xsh",
+      "version": "0.0.1",
+      "release_tag": "release-a9b1734fa817c90c79a9cfc93c350408751c9e1e",
+      "release_commit": "a9b1734fa817c90c79a9cfc93c350408751c9e1e"
+    }
+  },
+  "blockers": [
+    {
+      "id": "sentry-nodestore-s3-unpinned",
+      "source": "getsentry/self-hosted:sentry/Dockerfile",
+      "detail": "Builds run pip install https://github.com/getsentry/sentry-nodestore-s3/archive/main.zip; main is not pinned to a commit or hash.",
+      "observed": "2087f641bd3d1699fc8f984e651c33be0b57aa06"
+    },
+    {
+      "id": "mutable-image-tags",
+      "detail": "Most Compose images use tags without repository digests; only seaweedfs, smtp and the ClickHouse base image are digest-pinned in the resolved manifest."
+    },
+    {
+      "id": "xsh-license-missing",
+      "source": "laputa-systems/xsh",
+      "detail": "No LICENSE file or repository license metadata was found at pinned commit a9b1734fa817c90c79a9cfc93c350408751c9e1e; redistribution terms need owner confirmation."
+    }
+  ]
+}

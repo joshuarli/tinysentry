@@ -1,0 +1,1457 @@
+{
+  "schema": "tinysentry.reference.upstream-facts.v1",
+  "as_of": "2026-12-19",
+  "derived_from": {
+    "self-hosted": "30b769c563c717b31f47da2a4f8c11748bfff63c",
+    "sentry": "af516a4c77469b3661ccc3f08a8d2756dcad9882",
+    "snuba": "d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d",
+    "devservices": "c7a55c15b6c363e286494f8f56c29bf179047ec2"
+  },
+  "self_hosted": {
+    "env_defaults": {
+      "COMPOSE_PROFILES": "feature-complete",
+      "COMPOSE_PROJECT_NAME": "sentry-self-hosted",
+      "HEALTHCHECK_FILE_INTERVAL": "60s",
+      "HEALTHCHECK_FILE_RETRIES": "3",
+      "HEALTHCHECK_FILE_START_PERIOD": "600s",
+      "HEALTHCHECK_FILE_TIMEOUT": "10s",
+      "HEALTHCHECK_INTERVAL": "30s",
+      "HEALTHCHECK_RETRIES": "10",
+      "HEALTHCHECK_START_PERIOD": "10s",
+      "HEALTHCHECK_TIMEOUT": "1m30s",
+      "LAUNCHPAD_IMAGE": "ghcr.io/getsentry/launchpad:26.12.1",
+      "RELAY_IMAGE": "ghcr.io/getsentry/relay:26.12.1",
+      "SENTRY_BIND": "9000",
+      "SENTRY_EVENT_RETENTION_DAYS": "90",
+      "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1",
+      "SENTRY_TASKWORKER_CONCURRENCY": "4",
+      "SNUBA_IMAGE": "ghcr.io/getsentry/snuba:26.12.1",
+      "SYMBOLICATOR_IMAGE": "ghcr.io/getsentry/symbolicator:26.12.1",
+      "TASKBROKER_IMAGE": "ghcr.io/getsentry/taskbroker:26.12.1",
+      "UPTIME_CHECKER_IMAGE": "ghcr.io/getsentry/uptime-checker:26.12.1",
+      "VROOM_IMAGE": "ghcr.io/getsentry/vroom:26.12.1"
+    },
+    "env_defaults_omitted": [
+      {
+        "key": "LAUNCHPAD_RPC_SHARED_SECRET",
+        "reason": "Upstream .env ships a placeholder value for this secret; the value is not copied into the reference."
+      }
+    ],
+    "install_helpers": [
+      "_logging",
+      "_lib"
+    ],
+    "install_steps": [
+      "parse-cli",
+      "detect-platform",
+      "dc-detect-version",
+      "error-handling",
+      "check-latest-commit",
+      "check-minimum-requirements",
+      "upgrade-clickhouse",
+      "cleanup-clickhouse",
+      "update-docker-images",
+      "turn-things-off",
+      "create-docker-volumes",
+      "ensure-files-from-examples",
+      "check-memcached-backend",
+      "ensure-relay-credentials",
+      "generate-secret-key",
+      "build-docker-images",
+      "ensure-sentry-data-ownership",
+      "migrate-replay-storage",
+      "migrate-seaweedfs-kek",
+      "upgrade-postgres",
+      "bootstrap-s3-nodestore",
+      "bootstrap-snuba",
+      "bootstrap-s3-profiles",
+      "set-up-and-migrate-database",
+      "migrate-pgbouncer",
+      "geoip",
+      "setup-js-sdk-assets",
+      "setup-custom-ca-certificate",
+      "wrap-up"
+    ],
+    "feature_gates": [
+      {
+        "id": "errors-only-profile",
+        "source": "sentry/sentry.conf.example.py",
+        "rule": "SENTRY_SELF_HOSTED_ERRORS_ONLY = env(\"COMPOSE_PROFILES\") != \"feature-complete\""
+      },
+      {
+        "id": "air-gap-disabled",
+        "source": "sentry/sentry.conf.example.py",
+        "rule": "SENTRY_AIR_GAP = False"
+      },
+      {
+        "id": "s3-profiles-bootstrap-feature-complete",
+        "source": "install/bootstrap-s3-profiles.sh",
+        "rule": "runs only when COMPOSE_PROFILES == feature-complete"
+      },
+      {
+        "id": "skip-sentry-migrations",
+        "source": "install/set-up-and-migrate-database.sh",
+        "rule": "SKIP_SENTRY_MIGRATIONS skips web upgrade --create-kafka-topics"
+      },
+      {
+        "id": "skip-snuba-migrations",
+        "source": "install/bootstrap-snuba.sh",
+        "rule": "SKIP_SNUBA_MIGRATIONS skips snuba-api bootstrap --force"
+      },
+      {
+        "id": "skip-user-creation",
+        "source": "install/set-up-and-migrate-database.sh",
+        "rule": "SKIP_USER_CREATION or CI runs web upgrade --noinput"
+      },
+      {
+        "id": "skip-sse42-requirements",
+        "source": "install/check-minimum-requirements.sh",
+        "rule": "SKIP_SSE42_REQUIREMENTS skips x86_64 KVM check"
+      },
+      {
+        "id": "skip-commit-check",
+        "source": "install/check-latest-commit.sh",
+        "rule": "SKIP_COMMIT_CHECK=1 skips latest commit warning"
+      },
+      {
+        "id": "setup-js-sdk-assets",
+        "source": "install/setup-js-sdk-assets.sh",
+        "rule": "SETUP_JS_SDK_ASSETS=1 enables JS SDK asset setup"
+      },
+      {
+        "id": "setup-custom-ca-certificate",
+        "source": "install/setup-custom-ca-certificate.sh",
+        "rule": "SETUP_CUSTOM_CA_CERTIFICATE=1 enables custom CA bundle setup"
+      }
+    ],
+    "sentry_conf_env_keys": [
+      "COMPOSE_PROFILES",
+      "SENTRY_EVENT_RETENTION_DAYS",
+      "SENTRY_MAIL_HOST",
+      "SENTRY_STATSD_ADDR",
+      "SENTRY_SYSTEM_SECRET_KEY"
+    ],
+    "config_files": [
+      "taskbroker/config.yml",
+      "relay/config.example.yml",
+      "symbolicator/config.example.yml",
+      "sentry/config.example.yml",
+      "sentry/sentry.conf.example.py"
+    ],
+    "taskbroker": {
+      "kafka_session_timeout_ms": 60000,
+      "kafka_deadletter_topic": "taskworker-dlq",
+      "kafka_retry_topic": "taskworker",
+      "topics": [
+        {
+          "name": "events-subscription-results",
+          "cluster": "default",
+          "consumer_group": "query-subscription-consumer",
+          "raw": {
+            "namespace": "snuba.subscriptions.events.raw",
+            "application": "sentry",
+            "taskname": "sentry.snuba.query_subscriptions.run.process_events_subscription_from_kafka",
+            "processing_deadline_duration": 60
+          }
+        },
+        {
+          "name": "ingest-replay-recordings",
+          "cluster": "default",
+          "consumer_group": "ingest-replay-recordings",
+          "raw": {
+            "namespace": "replays.raw",
+            "application": "sentry",
+            "taskname": "sentry.replays.tasks.process_replay_recording",
+            "processing_deadline_duration": 90
+          }
+        },
+        {
+          "name": "metrics-subscription-results",
+          "cluster": "default",
+          "consumer_group": "query-subscription-consumer",
+          "raw": {
+            "namespace": "snuba.subscriptions.metrics.raw",
+            "application": "sentry",
+            "taskname": "sentry.snuba.query_subscriptions.run.process_metrics_subscription_from_kafka",
+            "processing_deadline_duration": 60
+          }
+        },
+        {
+          "name": "profiles",
+          "cluster": "default",
+          "consumer_group": "ingest-profiles-consumers-0",
+          "raw": {
+            "namespace": "ingest.profiling.passthrough",
+            "application": "sentry",
+            "taskname": "sentry.profiles.task.process_profile_from_kafka",
+            "processing_deadline_duration": 60
+          }
+        },
+        {
+          "name": "subscription-results-eap-items",
+          "cluster": "default",
+          "consumer_group": "subscription-results-eap-items",
+          "raw": {
+            "namespace": "snuba.subscriptions.eap.raw",
+            "application": "sentry",
+            "taskname": "sentry.snuba.query_subscriptions.run.process_eap_subscription_from_kafka",
+            "processing_deadline_duration": 60
+          }
+        },
+        {
+          "name": "taskworker",
+          "cluster": "default",
+          "consumer_group": "taskworker"
+        },
+        {
+          "name": "taskworker-dlq",
+          "cluster": "default",
+          "consumer_group": "taskworker",
+          "produce_only": true
+        },
+        {
+          "name": "transactions-subscription-results",
+          "cluster": "default",
+          "consumer_group": "query-subscription-consumer",
+          "raw": {
+            "namespace": "snuba.subscriptions.transactions.raw",
+            "application": "sentry",
+            "taskname": "sentry.snuba.query_subscriptions.run.process_transactions_subscription_from_kafka",
+            "processing_deadline_duration": 60
+          }
+        }
+      ]
+    }
+  },
+  "sentry": {
+    "kafka_topics": [
+      {
+        "name": "BUFFERED_SEGMENTS",
+        "value": "buffered-segments"
+      },
+      {
+        "name": "EAP_ITEMS_SUBSCRIPTIONS_RESULTS",
+        "value": "subscription-results-eap-items"
+      },
+      {
+        "name": "EVENTS",
+        "value": "events"
+      },
+      {
+        "name": "EVENTSTREAM_GENERIC",
+        "value": "generic-events"
+      },
+      {
+        "name": "EVENTS_COMMIT_LOG",
+        "value": "snuba-commit-log"
+      },
+      {
+        "name": "EVENTS_SUBSCRIPTIONS_RESULTS",
+        "value": "events-subscription-results"
+      },
+      {
+        "name": "GENERIC_EVENTS_COMMIT_LOG",
+        "value": "snuba-generic-events-commit-log"
+      },
+      {
+        "name": "GENERIC_METRICS_SUBSCRIPTIONS_RESULTS",
+        "value": "generic-metrics-subscription-results"
+      },
+      {
+        "name": "GROUP_ATTRIBUTES",
+        "value": "group-attributes"
+      },
+      {
+        "name": "INGEST_ATTACHMENTS",
+        "value": "ingest-attachments"
+      },
+      {
+        "name": "INGEST_ATTACHMENTS_DLQ",
+        "value": "ingest-attachments-dlq"
+      },
+      {
+        "name": "INGEST_EVENTS",
+        "value": "ingest-events"
+      },
+      {
+        "name": "INGEST_EVENTS_BACKLOG",
+        "value": "ingest-events-backlog"
+      },
+      {
+        "name": "INGEST_EVENTS_DLQ",
+        "value": "ingest-events-dlq"
+      },
+      {
+        "name": "INGEST_FEEDBACK_EVENTS",
+        "value": "ingest-feedback-events"
+      },
+      {
+        "name": "INGEST_FEEDBACK_EVENTS_DLQ",
+        "value": "ingest-feedback-events-dlq"
+      },
+      {
+        "name": "INGEST_METRICS",
+        "value": "ingest-metrics"
+      },
+      {
+        "name": "INGEST_METRICS_DLQ",
+        "value": "ingest-metrics-dlq"
+      },
+      {
+        "name": "INGEST_MONITORS",
+        "value": "ingest-monitors"
+      },
+      {
+        "name": "INGEST_OCCURRENCES",
+        "value": "ingest-occurrences"
+      },
+      {
+        "name": "INGEST_REPLAYS_RECORDINGS",
+        "value": "ingest-replay-recordings"
+      },
+      {
+        "name": "INGEST_REPLAY_EVENTS",
+        "value": "ingest-replay-events"
+      },
+      {
+        "name": "INGEST_SPANS",
+        "value": "ingest-spans"
+      },
+      {
+        "name": "INGEST_SPANS_DLQ",
+        "value": "ingest-spans-dlq"
+      },
+      {
+        "name": "INGEST_TRANSACTIONS",
+        "value": "ingest-transactions"
+      },
+      {
+        "name": "INGEST_TRANSACTIONS_BACKLOG",
+        "value": "ingest-transactions-backlog"
+      },
+      {
+        "name": "INGEST_TRANSACTIONS_DLQ",
+        "value": "ingest-transactions-dlq"
+      },
+      {
+        "name": "LLM_PROXY_COST",
+        "value": "snuba-llm-proxy-cost"
+      },
+      {
+        "name": "METRICS_SUBSCRIPTIONS_RESULTS",
+        "value": "metrics-subscription-results"
+      },
+      {
+        "name": "MONITORS_CLOCK_TASKS",
+        "value": "monitors-clock-tasks"
+      },
+      {
+        "name": "MONITORS_CLOCK_TICK",
+        "value": "monitors-clock-tick"
+      },
+      {
+        "name": "MONITORS_INCIDENT_OCCURRENCES",
+        "value": "monitors-incident-occurrences"
+      },
+      {
+        "name": "OUTCOMES",
+        "value": "outcomes"
+      },
+      {
+        "name": "OUTCOMES_BILLING",
+        "value": "outcomes-billing"
+      },
+      {
+        "name": "OUTCOMES_BILLING_DLQ",
+        "value": "outcomes-billing-dlq"
+      },
+      {
+        "name": "OUTCOMES_DLQ",
+        "value": "outcomes-dlq"
+      },
+      {
+        "name": "PROCESSED_PROFILES",
+        "value": "processed-profiles"
+      },
+      {
+        "name": "PROFILES",
+        "value": "profiles"
+      },
+      {
+        "name": "PROFILES_CALL_TREE",
+        "value": "profiles-call-tree"
+      },
+      {
+        "name": "PROFILE_CHUNKS",
+        "value": "snuba-profile-chunks"
+      },
+      {
+        "name": "SHARED_RESOURCES_USAGE",
+        "value": "shared-resources-usage"
+      },
+      {
+        "name": "SNUBA_ITEMS",
+        "value": "snuba-items"
+      },
+      {
+        "name": "SNUBA_METRICS",
+        "value": "snuba-metrics"
+      },
+      {
+        "name": "TASKWORKER",
+        "value": "taskworker"
+      },
+      {
+        "name": "TASKWORKER_CONTROL",
+        "value": "taskworker-control"
+      },
+      {
+        "name": "TRANSACTIONS",
+        "value": "transactions"
+      },
+      {
+        "name": "TRANSACTIONS_COMMIT_LOG",
+        "value": "snuba-transactions-commit-log"
+      },
+      {
+        "name": "TRANSACTIONS_SUBSCRIPTIONS_RESULTS",
+        "value": "transactions-subscription-results"
+      },
+      {
+        "name": "UPTIME_RESULTS",
+        "value": "uptime-results"
+      }
+    ],
+    "migrations": {
+      "files": 178,
+      "count": 177,
+      "initial": "0001_squashed_1118_add_group_derived_data.py",
+      "latest": "1294_drop_projectkeymapping_table.py",
+      "numeric_prefix_range": [
+        1,
+        1294
+      ]
+    }
+  },
+  "snuba": {
+    "kafka_topics": [
+      {
+        "name": "CDC",
+        "value": "cdc"
+      },
+      {
+        "name": "COGS_SHARED_RESOURCES_USAGE",
+        "value": "shared-resources-usage"
+      },
+      {
+        "name": "COMMIT_LOG",
+        "value": "snuba-commit-log"
+      },
+      {
+        "name": "DEAD_LETTER_GENERIC_EVENTS",
+        "value": "snuba-dead-letter-generic-events"
+      },
+      {
+        "name": "DEAD_LETTER_GROUP_ATTRIBUTES",
+        "value": "snuba-dead-letter-group-attributes"
+      },
+      {
+        "name": "DEAD_LETTER_ITEMS",
+        "value": "snuba-dead-letter-items"
+      },
+      {
+        "name": "DEAD_LETTER_METRICS",
+        "value": "snuba-dead-letter-metrics"
+      },
+      {
+        "name": "DEAD_LETTER_QUERYLOG",
+        "value": "snuba-dead-letter-querylog"
+      },
+      {
+        "name": "DEAD_LETTER_REPLAYS",
+        "value": "snuba-dead-letter-replays"
+      },
+      {
+        "name": "EAP_MUTATIONS",
+        "value": "snuba-eap-mutations"
+      },
+      {
+        "name": "EAP_SPANS_COMMIT_LOG",
+        "value": "snuba-eap-spans-commit-log"
+      },
+      {
+        "name": "EVENTS",
+        "value": "events"
+      },
+      {
+        "name": "EVENT_REPLACEMENTS",
+        "value": "event-replacements"
+      },
+      {
+        "name": "GENERIC_EVENTS",
+        "value": "generic-events"
+      },
+      {
+        "name": "GENERIC_EVENTS_COMMIT_LOG",
+        "value": "snuba-generic-events-commit-log"
+      },
+      {
+        "name": "GROUP_ATTRIBUTES",
+        "value": "group-attributes"
+      },
+      {
+        "name": "ITEMS",
+        "value": "snuba-items"
+      },
+      {
+        "name": "ITEMS_COMMIT_LOG",
+        "value": "snuba-items-commit-log"
+      },
+      {
+        "name": "LLM_PROXY_COST",
+        "value": "snuba-llm-proxy-cost"
+      },
+      {
+        "name": "LW_DELETIONS_EAP_ITEMS",
+        "value": "snuba-lw-deletions-eap-items"
+      },
+      {
+        "name": "LW_DELETIONS_GENERIC_EVENTS",
+        "value": "snuba-lw-deletions-generic-events"
+      },
+      {
+        "name": "METRICS",
+        "value": "snuba-metrics"
+      },
+      {
+        "name": "METRICS_COMMIT_LOG",
+        "value": "snuba-metrics-commit-log"
+      },
+      {
+        "name": "OURLOGS",
+        "value": "snuba-ourlogs"
+      },
+      {
+        "name": "OUTCOMES",
+        "value": "outcomes"
+      },
+      {
+        "name": "OUTCOMES_BILLING",
+        "value": "outcomes-billing"
+      },
+      {
+        "name": "PROFILES",
+        "value": "processed-profiles"
+      },
+      {
+        "name": "PROFILES_FUNCTIONS",
+        "value": "profiles-call-tree"
+      },
+      {
+        "name": "PROFILE_CHUNKS",
+        "value": "snuba-profile-chunks"
+      },
+      {
+        "name": "QUERYLOG",
+        "value": "snuba-queries"
+      },
+      {
+        "name": "REPLAYEVENTS",
+        "value": "ingest-replay-events"
+      },
+      {
+        "name": "SUBSCRIPTION_RESULTS_EAP_ITEMS",
+        "value": "subscription-results-eap-items"
+      },
+      {
+        "name": "SUBSCRIPTION_RESULTS_EAP_SPANS",
+        "value": "eap-spans-subscription-results"
+      },
+      {
+        "name": "SUBSCRIPTION_RESULTS_EVENTS",
+        "value": "events-subscription-results"
+      },
+      {
+        "name": "SUBSCRIPTION_RESULTS_METRICS",
+        "value": "metrics-subscription-results"
+      },
+      {
+        "name": "SUBSCRIPTION_RESULTS_TRANSACTIONS",
+        "value": "transactions-subscription-results"
+      },
+      {
+        "name": "SUBSCRIPTION_SCHEDULED_EAP_ITEMS",
+        "value": "scheduled-subscriptions-eap-items"
+      },
+      {
+        "name": "SUBSCRIPTION_SCHEDULED_EAP_SPANS",
+        "value": "scheduled-subscriptions-eap-spans"
+      },
+      {
+        "name": "SUBSCRIPTION_SCHEDULED_EVENTS",
+        "value": "scheduled-subscriptions-events"
+      },
+      {
+        "name": "SUBSCRIPTION_SCHEDULED_METRICS",
+        "value": "scheduled-subscriptions-metrics"
+      },
+      {
+        "name": "SUBSCRIPTION_SCHEDULED_TRANSACTIONS",
+        "value": "scheduled-subscriptions-transactions"
+      },
+      {
+        "name": "TRANSACTIONS",
+        "value": "transactions"
+      },
+      {
+        "name": "TRANSACTIONS_COMMIT_LOG",
+        "value": "snuba-transactions-commit-log"
+      }
+    ],
+    "migrations": {
+      "count": 246,
+      "groups": {
+        "discover": 9,
+        "events": 30,
+        "events_analytics_platform": 71,
+        "functions": 5,
+        "group_attributes": 4,
+        "metrics": 35,
+        "outcomes": 13,
+        "profile_chunks": 2,
+        "profiles": 4,
+        "querylog": 11,
+        "replays": 25,
+        "search_issues": 12,
+        "test_migration": 2,
+        "transactions": 23
+      },
+      "test_groups": [
+        "test_migration"
+      ]
+    }
+  },
+  "devservices": {
+    "schema_version": "0.1",
+    "valid_versions": [
+      "0.1"
+    ],
+    "minimum_compose_version": "2.29.7",
+    "dependency_types": [
+      "service",
+      "compose",
+      "supervisor"
+    ],
+    "healthcheck_timeout_default": 180,
+    "dir_name": "devservices",
+    "config_file_name": "config.yml",
+    "docker_network_name": "devservices",
+    "configs": {
+      "launchpad": {
+        "service_name": "launchpad",
+        "version": "0.1",
+        "dependencies": {
+          "launchpad": {
+            "type": "compose"
+          },
+          "taskbroker": {
+            "type": "service",
+            "remote": {
+              "repo_name": "taskbroker",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/taskbroker.git",
+              "mode": "containerized"
+            }
+          }
+        },
+        "modes": {
+          "containerized": [
+            "launchpad"
+          ],
+          "default": [
+
+          ]
+        },
+        "compose_services": [
+          "launchpad"
+        ],
+        "programs": [
+          "devserver"
+        ]
+      },
+      "relay": {
+        "service_name": "relay",
+        "version": "0.1",
+        "dependencies": {
+          "kafka": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-kafka",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+              "mode": "default"
+            }
+          },
+          "objectstore": {
+            "type": "service",
+            "remote": {
+              "repo_name": "objectstore",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/objectstore.git",
+              "mode": "containerized"
+            }
+          },
+          "redis": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-redis",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+              "mode": "default"
+            }
+          },
+          "relay": {
+            "type": "compose"
+          }
+        },
+        "modes": {
+          "containerized": [
+            "redis",
+            "kafka",
+            "objectstore",
+            "relay"
+          ],
+          "default": [
+            "redis",
+            "kafka",
+            "objectstore"
+          ]
+        },
+        "compose_services": [
+          "relay"
+        ],
+        "programs": [
+          "devserver"
+        ]
+      },
+      "sentry": {
+        "service_name": "sentry",
+        "version": "0.1",
+        "dependencies": {
+          "bigtable": {
+            "type": "compose"
+          },
+          "chartcuterie": {
+            "type": "service",
+            "remote": {
+              "repo_name": "chartcuterie",
+              "branch": "master",
+              "repo_link": "https://github.com/getsentry/chartcuterie.git",
+              "mode": "default"
+            }
+          },
+          "conduit": {
+            "type": "service",
+            "remote": {
+              "repo_name": "conduit",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/conduit.git",
+              "mode": "containerized"
+            }
+          },
+          "ingest-attachments": {
+            "type": "supervisor"
+          },
+          "ingest-events": {
+            "type": "supervisor"
+          },
+          "ingest-feedback-events": {
+            "type": "supervisor"
+          },
+          "ingest-metrics": {
+            "type": "supervisor"
+          },
+          "ingest-monitors": {
+            "type": "supervisor"
+          },
+          "ingest-occurrences": {
+            "type": "supervisor"
+          },
+          "ingest-transactions": {
+            "type": "supervisor"
+          },
+          "kafka": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-kafka",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+              "mode": "default"
+            }
+          },
+          "launchpad": {
+            "type": "service",
+            "remote": {
+              "repo_name": "launchpad",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/launchpad.git",
+              "mode": "containerized"
+            }
+          },
+          "memcached": {
+            "type": "compose"
+          },
+          "monitors-clock-tasks": {
+            "type": "supervisor"
+          },
+          "monitors-clock-tick": {
+            "type": "supervisor"
+          },
+          "monitors-incident-occurrences": {
+            "type": "supervisor"
+          },
+          "objectstore": {
+            "type": "service",
+            "remote": {
+              "repo_name": "objectstore",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/objectstore.git",
+              "mode": "containerized"
+            }
+          },
+          "post-process-forwarder-errors": {
+            "type": "supervisor"
+          },
+          "post-process-forwarder-issue-platform": {
+            "type": "supervisor"
+          },
+          "post-process-forwarder-transactions": {
+            "type": "supervisor"
+          },
+          "postgres": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-postgres",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-postgres.git",
+              "mode": "default"
+            }
+          },
+          "process-spans": {
+            "type": "supervisor"
+          },
+          "redis": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-redis",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+              "mode": "default"
+            }
+          },
+          "redis-cluster": {
+            "type": "compose"
+          },
+          "relay": {
+            "type": "service",
+            "remote": {
+              "repo_name": "relay",
+              "branch": "master",
+              "repo_link": "https://github.com/getsentry/relay.git",
+              "mode": "containerized"
+            }
+          },
+          "snuba": {
+            "type": "service",
+            "remote": {
+              "repo_name": "snuba",
+              "branch": "master",
+              "repo_link": "https://github.com/getsentry/snuba.git",
+              "mode": "containerized"
+            }
+          },
+          "snuba-metrics": {
+            "type": "service",
+            "remote": {
+              "repo_name": "snuba",
+              "branch": "master",
+              "repo_link": "https://github.com/getsentry/snuba.git",
+              "mode": "containerized-metrics-dev"
+            }
+          },
+          "snuba-profiling": {
+            "type": "service",
+            "remote": {
+              "repo_name": "snuba",
+              "branch": "master",
+              "repo_link": "https://github.com/getsentry/snuba.git",
+              "mode": "containerized-profiles"
+            }
+          },
+          "spotlight": {
+            "type": "compose"
+          },
+          "symbolicator": {
+            "type": "service",
+            "remote": {
+              "repo_name": "symbolicator",
+              "branch": "master",
+              "repo_link": "https://github.com/getsentry/symbolicator.git",
+              "mode": "default"
+            }
+          },
+          "taskbroker": {
+            "type": "service",
+            "remote": {
+              "repo_name": "taskbroker",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/taskbroker.git",
+              "mode": "containerized"
+            }
+          },
+          "taskbroker-sentry": {
+            "type": "compose"
+          },
+          "taskworker": {
+            "type": "supervisor"
+          },
+          "taskworker-scheduler": {
+            "type": "supervisor"
+          },
+          "taskworker-sentry": {
+            "type": "supervisor"
+          },
+          "uptime-checker": {
+            "type": "service",
+            "remote": {
+              "repo_name": "uptime-checker",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/uptime-checker.git",
+              "mode": "containerized"
+            }
+          },
+          "uptime-results": {
+            "type": "supervisor"
+          },
+          "vroom": {
+            "type": "service",
+            "remote": {
+              "repo_name": "vroom",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/vroom.git",
+              "mode": "default"
+            }
+          }
+        },
+        "modes": {
+          "acceptance-ci": [
+            "postgres",
+            "snuba",
+            "chartcuterie"
+          ],
+          "backend-ci": [
+            "snuba",
+            "postgres",
+            "redis",
+            "bigtable",
+            "redis-cluster",
+            "symbolicator",
+            "objectstore"
+          ],
+          "chartcuterie": [
+            "postgres",
+            "snuba",
+            "chartcuterie",
+            "spotlight"
+          ],
+          "conduit": [
+            "postgres",
+            "snuba",
+            "redis",
+            "conduit",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry"
+          ],
+          "crons": [
+            "postgres",
+            "snuba",
+            "relay",
+            "spotlight",
+            "ingest-monitors",
+            "monitors-clock-tick",
+            "monitors-clock-tasks",
+            "monitors-incident-occurrences",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry"
+          ],
+          "default": [
+            "snuba",
+            "postgres",
+            "relay",
+            "spotlight",
+            "objectstore"
+          ],
+          "evals": [
+            "snuba",
+            "postgres",
+            "relay",
+            "spotlight",
+            "objectstore",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "ingest-events",
+            "post-process-forwarder-errors"
+          ],
+          "full": [
+            "snuba",
+            "postgres",
+            "relay",
+            "symbolicator",
+            "spotlight",
+            "vroom",
+            "ingest-events",
+            "ingest-attachments",
+            "ingest-transactions",
+            "ingest-monitors",
+            "ingest-feedback-events",
+            "monitors-clock-tick",
+            "monitors-clock-tasks",
+            "monitors-incident-occurrences",
+            "ingest-occurrences",
+            "objectstore",
+            "process-spans",
+            "ingest-metrics",
+            "uptime-checker",
+            "uptime-results",
+            "post-process-forwarder-errors",
+            "post-process-forwarder-transactions",
+            "post-process-forwarder-issue-platform",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "taskworker-scheduler"
+          ],
+          "ingest": [
+            "snuba",
+            "postgres",
+            "relay",
+            "spotlight",
+            "objectstore",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "ingest-events",
+            "ingest-transactions",
+            "ingest-attachments",
+            "post-process-forwarder-errors",
+            "post-process-forwarder-transactions",
+            "post-process-forwarder-issue-platform"
+          ],
+          "ingest-all": [
+            "ingest-attachments",
+            "ingest-events",
+            "ingest-feedback-events",
+            "ingest-metrics",
+            "ingest-monitors",
+            "ingest-occurrences",
+            "ingest-transactions",
+            "monitors-clock-tasks",
+            "monitors-clock-tick",
+            "monitors-incident-occurrences",
+            "post-process-forwarder-errors",
+            "post-process-forwarder-issue-platform",
+            "post-process-forwarder-transactions",
+            "postgres",
+            "process-spans",
+            "relay",
+            "symbolicator",
+            "objectstore",
+            "snuba",
+            "spotlight",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "vroom"
+          ],
+          "launchpad": [
+            "snuba",
+            "postgres",
+            "launchpad",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "objectstore"
+          ],
+          "memcached": [
+            "postgres",
+            "snuba",
+            "memcached",
+            "spotlight"
+          ],
+          "migrations": [
+            "postgres",
+            "redis",
+            "kafka"
+          ],
+          "minimal": [
+            "postgres",
+            "snuba"
+          ],
+          "profiling": [
+            "postgres",
+            "snuba-profiling",
+            "relay",
+            "vroom",
+            "spotlight",
+            "ingest-events",
+            "ingest-transactions",
+            "ingest-occurrences",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "post-process-forwarder-errors",
+            "post-process-forwarder-transactions"
+          ],
+          "replay": [
+            "postgres",
+            "snuba",
+            "relay",
+            "spotlight",
+            "ingest-events",
+            "ingest-transactions",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry"
+          ],
+          "symbolicator": [
+            "postgres",
+            "snuba",
+            "symbolicator",
+            "spotlight",
+            "objectstore"
+          ],
+          "symbolicator-tests": [
+            "postgres",
+            "snuba",
+            "objectstore"
+          ],
+          "taskbroker": [
+            "snuba",
+            "postgres",
+            "relay",
+            "spotlight",
+            "taskbroker",
+            "taskbroker-sentry"
+          ],
+          "taskworker": [
+            "snuba",
+            "postgres",
+            "relay",
+            "taskbroker",
+            "taskbroker-sentry",
+            "spotlight",
+            "taskworker",
+            "taskworker-sentry",
+            "taskworker-scheduler"
+          ],
+          "tracing": [
+            "postgres",
+            "snuba-metrics",
+            "relay",
+            "spotlight",
+            "ingest-events",
+            "ingest-transactions",
+            "ingest-metrics",
+            "post-process-forwarder-errors",
+            "post-process-forwarder-transactions",
+            "post-process-forwarder-issue-platform",
+            "process-spans",
+            "ingest-occurrences",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry"
+          ],
+          "uptime": [
+            "snuba",
+            "postgres",
+            "relay",
+            "taskbroker",
+            "taskbroker-sentry",
+            "taskworker",
+            "taskworker-sentry",
+            "ingest-events",
+            "ingest-transactions",
+            "uptime-checker",
+            "uptime-results"
+          ]
+        },
+        "compose_services": [
+          "bigtable",
+          "memcached",
+          "redis-cluster",
+          "spotlight",
+          "taskbroker-sentry"
+        ],
+        "programs": [
+          "devserver",
+          "ingest-attachments",
+          "ingest-events",
+          "ingest-feedback-events",
+          "ingest-metrics",
+          "ingest-monitors",
+          "ingest-occurrences",
+          "ingest-transactions",
+          "monitors-clock-tasks",
+          "monitors-clock-tick",
+          "monitors-incident-occurrences",
+          "post-process-forwarder-errors",
+          "post-process-forwarder-issue-platform",
+          "post-process-forwarder-transactions",
+          "process-spans",
+          "taskworker",
+          "taskworker-scheduler",
+          "taskworker-sentry",
+          "uptime-results"
+        ]
+      },
+      "snuba": {
+        "service_name": "snuba",
+        "version": "0.1",
+        "dependencies": {
+          "clickhouse": {
+            "type": "compose"
+          },
+          "functions-consumer": {
+            "type": "compose"
+          },
+          "kafka": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-kafka",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+              "mode": "default"
+            }
+          },
+          "metrics-consumer": {
+            "type": "compose"
+          },
+          "profile-chunks-consumer": {
+            "type": "compose"
+          },
+          "profiles-consumer": {
+            "type": "compose"
+          },
+          "redis": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-redis",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+              "mode": "default"
+            }
+          },
+          "snuba": {
+            "type": "compose"
+          }
+        },
+        "modes": {
+          "containerized": [
+            "clickhouse",
+            "redis",
+            "kafka",
+            "snuba"
+          ],
+          "containerized-metrics-dev": [
+            "clickhouse",
+            "redis",
+            "kafka",
+            "snuba",
+            "metrics-consumer"
+          ],
+          "containerized-profiles": [
+            "clickhouse",
+            "redis",
+            "kafka",
+            "snuba",
+            "profiles-consumer",
+            "profile-chunks-consumer",
+            "functions-consumer",
+            "functions-consumer"
+          ],
+          "default": [
+            "redis",
+            "kafka",
+            "clickhouse"
+          ]
+        },
+        "compose_services": [
+          "clickhouse",
+          "functions-consumer",
+          "metrics-consumer",
+          "profile-chunks-consumer",
+          "profiles-consumer",
+          "snuba"
+        ],
+        "programs": [
+          "devserver"
+        ]
+      },
+      "symbolicator": {
+        "service_name": "symbolicator",
+        "version": "0.1",
+        "dependencies": {
+          "symbolicator": {
+            "type": "compose"
+          }
+        },
+        "modes": {
+          "default": [
+            "symbolicator"
+          ]
+        },
+        "compose_services": [
+          "symbolicator"
+        ],
+        "programs": [
+
+        ]
+      },
+      "taskbroker": {
+        "service_name": "taskbroker",
+        "version": "0.1",
+        "dependencies": {
+          "kafka": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-kafka",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-kafka",
+              "mode": "default"
+            }
+          },
+          "postgres": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-postgres",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-postgres.git",
+              "mode": "default"
+            }
+          },
+          "redis": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-redis",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+              "mode": "default"
+            }
+          },
+          "taskbroker": {
+            "type": "compose"
+          }
+        },
+        "modes": {
+          "client": [
+            "kafka",
+            "redis",
+            "postgres"
+          ],
+          "containerized": [
+            "kafka",
+            "redis",
+            "postgres",
+            "taskbroker"
+          ],
+          "default": [
+            "kafka",
+            "postgres"
+          ]
+        },
+        "compose_services": [
+          "taskbroker"
+        ],
+        "programs": [
+          "devserver"
+        ]
+      },
+      "uptime-checker": {
+        "service_name": "uptime-checker",
+        "version": "0.1",
+        "dependencies": {
+          "kafka": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-kafka",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+              "mode": "default"
+            }
+          },
+          "redis": {
+            "type": "service",
+            "remote": {
+              "repo_name": "sentry-shared-redis",
+              "branch": "main",
+              "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+              "mode": "default"
+            }
+          },
+          "uptime-checker": {
+            "type": "compose"
+          }
+        },
+        "modes": {
+          "containerized": [
+            "kafka",
+            "redis",
+            "uptime-checker"
+          ],
+          "default": [
+            "redis"
+          ]
+        },
+        "compose_services": [
+          "uptime-checker"
+        ],
+        "programs": [
+          "devserver"
+        ]
+      },
+      "vroom": {
+        "service_name": "vroom",
+        "version": "0.1",
+        "dependencies": {
+          "vroom": {
+            "type": "compose"
+          }
+        },
+        "modes": {
+          "default": [
+            "vroom"
+          ]
+        },
+        "compose_services": [
+          "vroom"
+        ],
+        "programs": [
+
+        ]
+      }
+    }
+  }
+}

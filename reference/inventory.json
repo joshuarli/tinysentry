@@ -1,0 +1,6881 @@
+{
+  "as_of": "2026-12-19",
+  "baseline": {
+    "compose_manifests": {
+      "errors-only": "reference/compose/errors-only.json",
+      "feature-complete": "reference/compose/feature-complete.json",
+      "unprofiled": "reference/compose/unprofiled.json"
+    },
+    "pins": {
+      "as_of": "2026-12-19",
+      "blockers": [
+        {
+          "detail": "Builds run pip install https://github.com/getsentry/sentry-nodestore-s3/archive/main.zip; main is not pinned to a commit or hash.",
+          "id": "sentry-nodestore-s3-unpinned",
+          "observed": "2087f641bd3d1699fc8f984e651c33be0b57aa06",
+          "source": "getsentry/self-hosted:sentry/Dockerfile"
+        },
+        {
+          "detail": "Most Compose images use tags without repository digests; only seaweedfs, smtp and the ClickHouse base image are digest-pinned in the resolved manifest.",
+          "id": "mutable-image-tags"
+        },
+        {
+          "detail": "No LICENSE file or repository license metadata was found at pinned commit a9b1734fa817c90c79a9cfc93c350408751c9e1e; redistribution terms need owner confirmation.",
+          "id": "xsh-license-missing",
+          "source": "laputa-systems/xsh"
+        }
+      ],
+      "schema": "tinysentry.reference.pins.v1",
+      "third_party_sources": {
+        "egos-tech-smtp": {
+          "commit": "90187412c32e8eb4282f9b6e9adaa4d74ad02bc3",
+          "license_file": "LICENSE",
+          "tag": "2.0.16",
+          "url": "https://gitlab.com/egos-tech/smtp"
+        },
+        "sentry-nodestore-s3": {
+          "license_file": "LICENSE",
+          "observed_commit": "2087f641bd3d1699fc8f984e651c33be0b57aa06",
+          "ref": "main",
+          "url": "https://github.com/getsentry/sentry-nodestore-s3"
+        }
+      },
+      "tooling": {
+        "buildlib": {
+          "archive_sha256": "1f8615baa96a37151e284a91aa042fc0869b221b416d874600ab2fa9356f2a3d",
+          "archive_size": 273735,
+          "release_commit": "57aabfcf3b933e810193cf271f84a95f17e5ae0f",
+          "release_tag": "release-57aabfcf3b933e810193cf271f84a95f17e5ae0f",
+          "url": "https://github.com/laputa-systems/buildlib"
+        },
+        "xsh": {
+          "release_commit": "a9b1734fa817c90c79a9cfc93c350408751c9e1e",
+          "release_tag": "release-a9b1734fa817c90c79a9cfc93c350408751c9e1e",
+          "url": "https://github.com/laputa-systems/xsh",
+          "version": "0.0.1"
+        }
+      },
+      "upstream": {
+        "devservices": {
+          "commit": "c7a55c15b6c363e286494f8f56c29bf179047ec2",
+          "committed_at": "2026-12-16T18:32:12Z",
+          "license_file": "LICENSE.md",
+          "release_published_at": "2026-12-16T18:34:49Z",
+          "tag": "1.6.1",
+          "url": "https://github.com/getsentry/devservices"
+        },
+        "launchpad": {
+          "commit": "249468091d25d528839437ee0352e31b315dc17d",
+          "license_file": "LICENSE",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/launchpad"
+        },
+        "relay": {
+          "commit": "0a84f5643df8b6e03f81bb3d7dca847c88a78a2e",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/relay"
+        },
+        "self-hosted": {
+          "commit": "30b769c563c717b31f47da2a4f8c11748bfff63c",
+          "committed_at": "2026-12-18T15:35:00Z",
+          "license_file": "LICENSE.md",
+          "release_published_at": "2026-12-18T16:13:15Z",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/self-hosted"
+        },
+        "sentry": {
+          "commit": "af516a4c77469b3661ccc3f08a8d2756dcad9882",
+          "committed_at": "2026-12-18T14:31:02Z",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/sentry"
+        },
+        "snuba": {
+          "commit": "d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d",
+          "committed_at": "2026-12-18T14:32:39Z",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/snuba"
+        },
+        "symbolicator": {
+          "commit": "3e6b2528d297c51658e56d019016613373565ac1",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/symbolicator"
+        },
+        "taskbroker": {
+          "commit": "258a4deba7b7e45b0f184984068743ce57b5ebd3",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/taskbroker"
+        },
+        "uptime-checker": {
+          "commit": "1f271a53af7cddac9876b3e1e4f532050b8452f6",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/uptime-checker"
+        },
+        "vroom": {
+          "commit": "a70dda53d63dc1dfa3419e7f64ba0bffdcdaf53b",
+          "license_file": "LICENSE.md",
+          "tag": "26.12.1",
+          "url": "https://github.com/getsentry/vroom"
+        }
+      }
+    },
+    "self_hosted_release": "26.12.1"
+  },
+  "blockers": [
+    {
+      "detail": "Builds run pip install https://github.com/getsentry/sentry-nodestore-s3/archive/main.zip; main is not pinned to a commit or hash.",
+      "id": "sentry-nodestore-s3-unpinned",
+      "observed": "2087f641bd3d1699fc8f984e651c33be0b57aa06",
+      "source": "getsentry/self-hosted:sentry/Dockerfile"
+    },
+    {
+      "detail": "Most Compose images use tags without repository digests; only seaweedfs, smtp and the ClickHouse base image are digest-pinned in the resolved manifest.",
+      "id": "mutable-image-tags"
+    },
+    {
+      "detail": "No LICENSE file or repository license metadata was found at pinned commit a9b1734fa817c90c79a9cfc93c350408751c9e1e; redistribution terms need owner confirmation.",
+      "id": "xsh-license-missing",
+      "source": "laputa-systems/xsh"
+    }
+  ],
+  "generated_by": "scripts/reference/inventory.xsh",
+  "images": [
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": true,
+      "image": "chrislusf/seaweedfs:4.51_large_disk@sha256:f44a1d38dd2da974a16ccb26f9f9447152fd1c101ca03032e88819c6318d7bf6",
+      "license": "Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "seaweedfs"
+      ]
+    },
+    {
+      "build": {
+        "args": {
+          "BASE_IMAGE": "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7"
+        },
+        "context": "self-hosted/clickhouse",
+        "dockerfile": "Dockerfile"
+      },
+      "built": true,
+      "digest_pinned": false,
+      "image": "clickhouse-self-hosted-local",
+      "license": "Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "clickhouse"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "confluentinc/cp-kafka:7.6.15",
+      "license": "Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "kafka"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "edoburu/pgbouncer:v1.26.1-p0",
+      "license": "MIT",
+      "license_status": "review-pending",
+      "services": [
+        "pgbouncer"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/launchpad:26.12.1",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "launchpad-taskworker"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/relay:26.12.1",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "relay"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "snuba-api",
+        "snuba-eap-items-consumer",
+        "snuba-errors-consumer",
+        "snuba-group-attributes-consumer",
+        "snuba-issue-occurrence-consumer",
+        "snuba-metrics-consumer",
+        "snuba-outcomes-accepted-consumer",
+        "snuba-outcomes-billing-consumer",
+        "snuba-outcomes-consumer",
+        "snuba-profiling-functions-consumer",
+        "snuba-profiling-profile-chunks-consumer",
+        "snuba-profiling-profiles-consumer",
+        "snuba-replacer",
+        "snuba-replays-consumer",
+        "snuba-subscription-consumer-eap-items",
+        "snuba-subscription-consumer-events",
+        "snuba-subscription-consumer-metrics",
+        "snuba-subscription-consumer-transactions",
+        "snuba-transactions-consumer"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/symbolicator:26.12.1",
+      "license": "FSL-1.1-MIT",
+      "license_status": "review-pending",
+      "services": [
+        "symbolicator",
+        "symbolicator-cleanup"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/taskbroker:26.12.1",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "taskbroker"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/uptime-checker:26.12.1",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "uptime-checker"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "ghcr.io/getsentry/vroom:26.12.1",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "vroom"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "memcached:1.6.46-alpine",
+      "license": "BSD-3-Clause",
+      "license_status": "review-pending",
+      "services": [
+        "memcached"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "nginx:1.31.11-alpine",
+      "license": "BSD-2-Clause",
+      "license_status": "review-pending",
+      "services": [
+        "nginx"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "postgres:18.7-trixie",
+      "license": "PostgreSQL",
+      "license_status": "review-pending",
+      "services": [
+        "postgres"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": true,
+      "image": "registry.gitlab.com/egos-tech/smtp:2.0.16@sha256:a539d83db2ab1a7f694e6e94482a42c3e0140674849c13c1dc76118d1e2410c0",
+      "license": "MIT",
+      "license_status": "review-pending",
+      "services": [
+        "smtp"
+      ]
+    },
+    {
+      "build": {
+        "args": {
+          "BASE_IMAGE": "sentry-self-hosted-local"
+        },
+        "context": "self-hosted/cron",
+        "dockerfile": "Dockerfile"
+      },
+      "built": true,
+      "digest_pinned": false,
+      "image": "sentry-cleanup-self-hosted-local",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "sentry-cleanup"
+      ]
+    },
+    {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "built": true,
+      "digest_pinned": false,
+      "image": "sentry-self-hosted-local",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_status": "review-pending",
+      "services": [
+        "attachments-consumer",
+        "events-consumer",
+        "ingest-feedback-events",
+        "ingest-monitors",
+        "ingest-occurrences",
+        "metrics-consumer",
+        "monitors-clock-tasks",
+        "monitors-clock-tick",
+        "post-process-forwarder-errors",
+        "post-process-forwarder-issue-platform",
+        "post-process-forwarder-transactions",
+        "process-spans",
+        "taskscheduler",
+        "taskworker",
+        "transactions-consumer",
+        "uptime-results",
+        "web"
+      ]
+    },
+    {
+      "build": null,
+      "built": false,
+      "digest_pinned": false,
+      "image": "valkey/valkey:8.1.12-alpine",
+      "license": "BSD-3-Clause",
+      "license_status": "review-pending",
+      "services": [
+        "redis"
+      ]
+    }
+  ],
+  "licenses": {
+    "component_count": 31,
+    "exclusions": [
+      {
+        "id": "seer",
+        "reason": "Seer and other closed-source or internal AI/ML services, weights, and private images are excluded. Snuba's public LLM_PROXY_COST topic enum is recorded as an upstream enum value only; no Seer service or code is included."
+      },
+      {
+        "id": "private-consumer-configs",
+        "reason": "Private downstream consumer repositories and their devservices configs are not copied into this public inventory; consumer integration is evaluated in the owning repository."
+      },
+      {
+        "id": "private-registries-and-credentials",
+        "reason": "No private registries, credentials, customer data, or production exports are permitted in reference artifacts."
+      },
+      {
+        "id": "saas-only-features",
+        "reason": "Sentry SaaS-only capabilities are out of scope; upstream self-hosted exclusions are followed rather than emulated."
+      }
+    ],
+    "source": "reference/licenses.json",
+    "status_counts": {
+      "blocked-unpinned": 1,
+      "review-pending": 20,
+      "verified": 10
+    },
+    "tooling": [
+      {
+        "id": "tool:buildlib",
+        "kind": "tooling",
+        "license": "Apache-2.0",
+        "license_evidence": "LICENSE and pyproject.toml at pinned commit",
+        "repo": "laputa-systems/buildlib",
+        "revision": "57aabfcf3b933e810193cf271f84a95f17e5ae0f",
+        "status": "verified"
+      },
+      {
+        "id": "tool:xsh",
+        "kind": "tooling",
+        "license": null,
+        "license_evidence": "No LICENSE file or repository license metadata found at pinned commit",
+        "repo": "laputa-systems/xsh",
+        "revision": "a9b1734fa817c90c79a9cfc93c350408751c9e1e",
+        "status": "blocked-missing-license"
+      }
+    ]
+  },
+  "measurements": {
+    "reason": "P0 reference measurements require identical Linux hosts with a Docker daemon; no benchmark host was authorized or configured in this environment.",
+    "status": "not-collected"
+  },
+  "named_volumes": [
+    "sentry-clickhouse",
+    "sentry-clickhouse-log",
+    "sentry-data",
+    "sentry-kafka",
+    "sentry-kafka-log",
+    "sentry-nginx-cache",
+    "sentry-nginx-www",
+    "sentry-postgres",
+    "sentry-redis",
+    "sentry-seaweedfs",
+    "sentry-secrets",
+    "sentry-smtp",
+    "sentry-smtp-log",
+    "sentry-symbolicator",
+    "sentry-taskbroker",
+    "sentry-vroom"
+  ],
+  "networks": [
+    "default"
+  ],
+  "ports": [
+    {
+      "mode": "ingress",
+      "protocol": "tcp",
+      "published": "9000",
+      "service": "nginx",
+      "target": 80
+    }
+  ],
+  "profiles": {
+    "errors-only": {
+      "manifest": "reference/compose/errors-only.json",
+      "service_count": 28,
+      "services": [
+        "attachments-consumer",
+        "clickhouse",
+        "events-consumer",
+        "kafka",
+        "memcached",
+        "nginx",
+        "pgbouncer",
+        "post-process-forwarder-errors",
+        "postgres",
+        "redis",
+        "relay",
+        "seaweedfs",
+        "sentry-cleanup",
+        "smtp",
+        "snuba-api",
+        "snuba-errors-consumer",
+        "snuba-group-attributes-consumer",
+        "snuba-outcomes-billing-consumer",
+        "snuba-outcomes-consumer",
+        "snuba-replacer",
+        "snuba-subscription-consumer-eap-items",
+        "snuba-subscription-consumer-events",
+        "symbolicator",
+        "symbolicator-cleanup",
+        "taskbroker",
+        "taskscheduler",
+        "taskworker",
+        "web"
+      ]
+    },
+    "feature-complete": {
+      "manifest": "reference/compose/feature-complete.json",
+      "profiled_services": [
+        "ingest-feedback-events",
+        "ingest-monitors",
+        "ingest-occurrences",
+        "launchpad-taskworker",
+        "metrics-consumer",
+        "monitors-clock-tasks",
+        "monitors-clock-tick",
+        "post-process-forwarder-issue-platform",
+        "post-process-forwarder-transactions",
+        "process-spans",
+        "snuba-eap-items-consumer",
+        "snuba-issue-occurrence-consumer",
+        "snuba-metrics-consumer",
+        "snuba-outcomes-accepted-consumer",
+        "snuba-profiling-functions-consumer",
+        "snuba-profiling-profile-chunks-consumer",
+        "snuba-profiling-profiles-consumer",
+        "snuba-replays-consumer",
+        "snuba-subscription-consumer-metrics",
+        "snuba-subscription-consumer-transactions",
+        "snuba-transactions-consumer",
+        "transactions-consumer",
+        "uptime-checker",
+        "uptime-results",
+        "vroom"
+      ],
+      "service_count": 53,
+      "services": [
+        "attachments-consumer",
+        "clickhouse",
+        "events-consumer",
+        "ingest-feedback-events",
+        "ingest-monitors",
+        "ingest-occurrences",
+        "kafka",
+        "launchpad-taskworker",
+        "memcached",
+        "metrics-consumer",
+        "monitors-clock-tasks",
+        "monitors-clock-tick",
+        "nginx",
+        "pgbouncer",
+        "post-process-forwarder-errors",
+        "post-process-forwarder-issue-platform",
+        "post-process-forwarder-transactions",
+        "postgres",
+        "process-spans",
+        "redis",
+        "relay",
+        "seaweedfs",
+        "sentry-cleanup",
+        "smtp",
+        "snuba-api",
+        "snuba-eap-items-consumer",
+        "snuba-errors-consumer",
+        "snuba-group-attributes-consumer",
+        "snuba-issue-occurrence-consumer",
+        "snuba-metrics-consumer",
+        "snuba-outcomes-accepted-consumer",
+        "snuba-outcomes-billing-consumer",
+        "snuba-outcomes-consumer",
+        "snuba-profiling-functions-consumer",
+        "snuba-profiling-profile-chunks-consumer",
+        "snuba-profiling-profiles-consumer",
+        "snuba-replacer",
+        "snuba-replays-consumer",
+        "snuba-subscription-consumer-eap-items",
+        "snuba-subscription-consumer-events",
+        "snuba-subscription-consumer-metrics",
+        "snuba-subscription-consumer-transactions",
+        "snuba-transactions-consumer",
+        "symbolicator",
+        "symbolicator-cleanup",
+        "taskbroker",
+        "taskscheduler",
+        "taskworker",
+        "transactions-consumer",
+        "uptime-checker",
+        "uptime-results",
+        "vroom",
+        "web"
+      ],
+      "unprofiled_services": [
+        "attachments-consumer",
+        "clickhouse",
+        "events-consumer",
+        "kafka",
+        "memcached",
+        "nginx",
+        "pgbouncer",
+        "post-process-forwarder-errors",
+        "postgres",
+        "redis",
+        "relay",
+        "seaweedfs",
+        "sentry-cleanup",
+        "smtp",
+        "snuba-api",
+        "snuba-errors-consumer",
+        "snuba-group-attributes-consumer",
+        "snuba-outcomes-billing-consumer",
+        "snuba-outcomes-consumer",
+        "snuba-replacer",
+        "snuba-subscription-consumer-eap-items",
+        "snuba-subscription-consumer-events",
+        "symbolicator",
+        "symbolicator-cleanup",
+        "taskbroker",
+        "taskscheduler",
+        "taskworker",
+        "web"
+      ]
+    },
+    "unprofiled": {
+      "manifest": "reference/compose/unprofiled.json",
+      "service_count": 28,
+      "services": [
+        "attachments-consumer",
+        "clickhouse",
+        "events-consumer",
+        "kafka",
+        "memcached",
+        "nginx",
+        "pgbouncer",
+        "post-process-forwarder-errors",
+        "postgres",
+        "redis",
+        "relay",
+        "seaweedfs",
+        "sentry-cleanup",
+        "smtp",
+        "snuba-api",
+        "snuba-errors-consumer",
+        "snuba-group-attributes-consumer",
+        "snuba-outcomes-billing-consumer",
+        "snuba-outcomes-consumer",
+        "snuba-replacer",
+        "snuba-subscription-consumer-eap-items",
+        "snuba-subscription-consumer-events",
+        "symbolicator",
+        "symbolicator-cleanup",
+        "taskbroker",
+        "taskscheduler",
+        "taskworker",
+        "web"
+      ]
+    }
+  },
+  "schema": "tinysentry.reference.inventory.v1",
+  "services": {
+    "attachments-consumer": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-attachments",
+        "--consumer-group",
+        "ingest-consumer",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "attachments-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "ingest-consumer",
+        "consumer_topic": "ingest-attachments",
+        "role": "sentry-consumer"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "clickhouse": {
+      "build": {
+        "args": {
+          "BASE_IMAGE": "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7"
+        },
+        "context": "self-hosted/clickhouse",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [
+        "MAX_MEMORY_USAGE_RATIO"
+      ],
+      "healthcheck": {
+        "interval": "10s",
+        "retries": 30,
+        "test": [
+          "CMD-SHELL",
+          "HTTP_PROXY='' http_proxy='' wget -nv -t1 --spider 'http://localhost:8123/' || exit 1"
+        ],
+        "timeout": "10s"
+      },
+      "image": "clickhouse-self-hosted-local",
+      "name": "clickhouse",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "clickhouse"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "clickhouse",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-clickhouse",
+          "target": "/var/lib/clickhouse",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "sentry-clickhouse-log",
+          "target": "/var/log/clickhouse-server",
+          "type": "volume"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/clickhouse/config.xml",
+          "target": "/etc/clickhouse-server/config.d/sentry.xml",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/clickhouse/default-password.xml",
+          "target": "/etc/clickhouse-server/users.d/default-password.xml",
+          "type": "bind"
+        }
+      ]
+    },
+    "events-consumer": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-events",
+        "--consumer-group",
+        "ingest-consumer",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "events-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "ingest-consumer",
+        "consumer_topic": "ingest-events",
+        "role": "sentry-consumer"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "ingest-feedback-events": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-feedback-events",
+        "--consumer-group",
+        "ingest-feedback",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "ingest-feedback-events",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "ingest-feedback",
+        "consumer_topic": "ingest-feedback-events",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "ingest-monitors": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-monitors",
+        "--consumer-group",
+        "ingest-monitors",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "ingest-monitors",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "ingest-monitors",
+        "consumer_topic": "ingest-monitors",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "ingest-occurrences": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-occurrences",
+        "--consumer-group",
+        "ingest-occurrences",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "ingest-occurrences",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "ingest-occurrences",
+        "consumer_topic": "ingest-occurrences",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "kafka": {
+      "build": null,
+      "command": [],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLUSTER_ID",
+        "CONFLUENT_SUPPORT_METRICS_ENABLE",
+        "KAFKA_ADVERTISED_LISTENERS",
+        "KAFKA_CONTROLLER_LISTENER_NAMES",
+        "KAFKA_CONTROLLER_QUORUM_VOTERS",
+        "KAFKA_INTER_BROKER_LISTENER_NAME",
+        "KAFKA_LISTENERS",
+        "KAFKA_LISTENER_SECURITY_PROTOCOL_MAP",
+        "KAFKA_LOG4J_LOGGERS",
+        "KAFKA_LOG4J_ROOT_LOGLEVEL",
+        "KAFKA_LOG_RETENTION_HOURS",
+        "KAFKA_MAX_REQUEST_SIZE",
+        "KAFKA_MESSAGE_MAX_BYTES",
+        "KAFKA_NODE_ID",
+        "KAFKA_OFFSETS_TOPIC_NUM_PARTITIONS",
+        "KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR",
+        "KAFKA_PROCESS_ROLES",
+        "KAFKA_TOOLS_LOG4J_LOGLEVEL"
+      ],
+      "healthcheck": {
+        "interval": "10s",
+        "retries": 30,
+        "start_period": "10s",
+        "test": [
+          "CMD-SHELL",
+          "nc -z localhost 9092"
+        ],
+        "timeout": "10s"
+      },
+      "image": "confluentinc/cp-kafka:7.6.15",
+      "name": "kafka",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "kafka"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "kafka",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-kafka",
+          "target": "/var/lib/kafka/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "sentry-kafka-log",
+          "target": "/var/lib/kafka/log",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "sentry-secrets",
+          "target": "/etc/kafka/secrets",
+          "type": "volume"
+        }
+      ]
+    },
+    "launchpad-taskworker": {
+      "build": null,
+      "command": [
+        "worker",
+        "--verbose"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "taskbroker"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "web"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "KAFKA_BOOTSTRAP_SERVERS",
+        "LAUNCHPAD_ENV",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "LAUNCHPAD_WORKER_CONCURRENCY",
+        "LAUNCHPAD_WORKER_HEALTH_CHECK_FILE_PATH",
+        "LAUNCHPAD_WORKER_RPC_HOST",
+        "SENTRY_BASE_URL"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/launchpad:26.12.1",
+      "name": "launchpad-taskworker",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "role": "launchpad-worker"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "launchpad-worker",
+      "volumes": []
+    },
+    "memcached": {
+      "build": null,
+      "command": [
+        "-I",
+        "1M"
+      ],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD-SHELL",
+          "echo stats | nc 127.0.0.1 11211"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "memcached:1.6.46-alpine",
+      "name": "memcached",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "memcached"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "memcached",
+      "volumes": []
+    },
+    "metrics-consumer": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-metrics",
+        "--consumer-group",
+        "metrics-consumer",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "metrics-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "metrics-consumer",
+        "consumer_topic": "ingest-metrics",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "monitors-clock-tasks": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "monitors-clock-tasks",
+        "--consumer-group",
+        "monitors-clock-tasks",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "monitors-clock-tasks",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "monitors-clock-tasks",
+        "consumer_topic": "monitors-clock-tasks",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "monitors-clock-tick": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "monitors-clock-tick",
+        "--consumer-group",
+        "monitors-clock-tick",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "monitors-clock-tick",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "monitors-clock-tick",
+        "consumer_topic": "monitors-clock-tick",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "nginx": {
+      "build": null,
+      "command": [],
+      "depends_on": [
+        {
+          "condition": "service_started",
+          "service": "relay"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "web"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD",
+          "/usr/bin/curl",
+          "http://localhost"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "nginx:1.31.11-alpine",
+      "name": "nginx",
+      "networks": [
+        "default"
+      ],
+      "ports": [
+        {
+          "mode": "ingress",
+          "protocol": "tcp",
+          "published": "9000",
+          "target": 80
+        }
+      ],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "nginx"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "nginx",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "self-hosted/nginx.conf",
+          "target": "/etc/nginx/nginx.conf",
+          "type": "bind"
+        },
+        {
+          "read_only": false,
+          "source": "sentry-nginx-cache",
+          "target": "/var/cache/nginx",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "sentry-nginx-www",
+          "target": "/var/www",
+          "type": "volume"
+        }
+      ]
+    },
+    "pgbouncer": {
+      "build": null,
+      "command": [],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "postgres"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "ADMIN_USERS",
+        "AUTH_TYPE",
+        "DB_HOST",
+        "DB_NAME",
+        "DB_USER",
+        "MAX_CLIENT_CONN",
+        "POOL_MODE"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD-SHELL",
+          "psql -U postgres -p 5432 -h 127.0.0.1 -tA -c \"select 1;\" -d postgres >/dev/null"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "edoburu/pgbouncer:v1.26.1-p0",
+      "name": "pgbouncer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "pgbouncer"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "pgbouncer",
+      "volumes": []
+    },
+    "post-process-forwarder-errors": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "post-process-forwarder-errors",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--consumer-group",
+        "post-process-forwarder",
+        "--synchronize-commit-log-topic=snuba-commit-log",
+        "--synchronize-commit-group=snuba-consumers",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "post-process-forwarder-errors",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "post-process-forwarder",
+        "consumer_topic": "post-process-forwarder-errors",
+        "role": "sentry-consumer",
+        "synchronize_commit_group": "snuba-consumers",
+        "synchronize_commit_log_topic": "snuba-commit-log"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "post-process-forwarder-issue-platform": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "post-process-forwarder-issue-platform",
+        "--consumer-group",
+        "post-process-forwarder",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--synchronize-commit-log-topic=snuba-generic-events-commit-log",
+        "--synchronize-commit-group",
+        "generic_events_group",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "post-process-forwarder-issue-platform",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "post-process-forwarder",
+        "consumer_topic": "post-process-forwarder-issue-platform",
+        "role": "sentry-consumer",
+        "synchronize_commit_group": "generic_events_group",
+        "synchronize_commit_log_topic": "snuba-generic-events-commit-log"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "post-process-forwarder-transactions": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "post-process-forwarder-transactions",
+        "--consumer-group",
+        "post-process-forwarder",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--synchronize-commit-log-topic=snuba-transactions-commit-log",
+        "--synchronize-commit-group",
+        "transactions_group",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "post-process-forwarder-transactions",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "post-process-forwarder",
+        "consumer_topic": "post-process-forwarder-transactions",
+        "role": "sentry-consumer",
+        "synchronize_commit_group": "transactions_group",
+        "synchronize_commit_log_topic": "snuba-transactions-commit-log"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "postgres": {
+      "build": null,
+      "command": [
+        "postgres"
+      ],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [
+        "POSTGRES_HOST_AUTH_METHOD"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD-SHELL",
+          "pg_isready -U postgres"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "postgres:18.7-trixie",
+      "name": "postgres",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "postgres"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "postgres",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-postgres",
+          "target": "/var/lib/postgresql",
+          "type": "volume"
+        }
+      ]
+    },
+    "process-spans": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "process-spans",
+        "--consumer-group",
+        "process-spans",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "process-spans",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "process-spans",
+        "consumer_topic": "process-spans",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "redis": {
+      "build": null,
+      "command": [
+        "valkey-server",
+        "/usr/local/etc/redis/redis.conf"
+      ],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD-SHELL",
+          "valkey-cli ping | grep PONG"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "valkey/valkey:8.1.12-alpine",
+      "name": "redis",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "redis"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "redis",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-redis",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/redis.conf",
+          "target": "/usr/local/etc/redis/redis.conf",
+          "type": "bind"
+        }
+      ]
+    },
+    "relay": {
+      "build": null,
+      "command": [],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "web"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "RELAY_STATSD_ADDR"
+      ],
+      "healthcheck": null,
+      "image": "ghcr.io/getsentry/relay:26.12.1",
+      "name": "relay",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "relay"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "relay",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "self-hosted/relay",
+          "target": "/work/.relay",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        }
+      ]
+    },
+    "seaweedfs": {
+      "build": null,
+      "command": [
+        "mini",
+        "-dir=/data",
+        "-filer.defaultReplicaPlacement=000",
+        "-master.telemetry=false",
+        "-metricsPort=9091",
+        "-volume.dir.idx=/data/idx",
+        "-volume.index=leveldbLarge",
+        "-volume.preStopSeconds=8",
+        "-volume.readMode=redirect",
+        "-ip.bind=0.0.0.0",
+        "-webdav=false"
+      ],
+      "depends_on": [],
+      "entrypoint": [
+        "weed"
+      ],
+      "environment_keys": [
+        "AWS_ACCESS_KEY_ID",
+        "AWS_SECRET_ACCESS_KEY",
+        "HTTPS_PROXY",
+        "HTTP_PROXY",
+        "http_proxy",
+        "https_proxy"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 5,
+        "start_period": "1m0s",
+        "test": [
+          "CMD-SHELL",
+          "http_proxy='' wget -q -O- http://seaweedfs:9340/healthz http://seaweedfs:9333/cluster/healthz http://seaweedfs:8333/healthz || exit 1"
+        ],
+        "timeout": "20s"
+      },
+      "image": "chrislusf/seaweedfs:4.51_large_disk@sha256:f44a1d38dd2da974a16ccb26f9f9447152fd1c101ca03032e88819c6318d7bf6",
+      "name": "seaweedfs",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "seaweedfs"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "seaweedfs",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-seaweedfs",
+          "target": "/data",
+          "type": "volume"
+        }
+      ]
+    },
+    "sentry-cleanup": {
+      "build": {
+        "args": {
+          "BASE_IMAGE": "sentry-self-hosted-local"
+        },
+        "context": "self-hosted/cron",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "0 0 * * * gosu sentry sentry cleanup --days 90"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": null,
+      "image": "sentry-cleanup-self-hosted-local",
+      "name": "sentry-cleanup",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "sentry-cleanup"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-cleanup",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "smtp": {
+      "build": null,
+      "command": [],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [
+        "MAILNAME",
+        "SES_PASSWORD",
+        "SES_REGION",
+        "SES_USER"
+      ],
+      "healthcheck": null,
+      "image": "registry.gitlab.com/egos-tech/smtp:2.0.16@sha256:a539d83db2ab1a7f694e6e94482a42c3e0140674849c13c1dc76118d1e2410c0",
+      "name": "smtp",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "smtp"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "smtp",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-smtp",
+          "target": "/var/spool/exim4",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "sentry-smtp-log",
+          "target": "/var/log/exim4",
+          "type": "volume"
+        }
+      ]
+    },
+    "snuba-api": {
+      "build": null,
+      "command": [],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD",
+          "python3",
+          "/healthcheck/check_http.py",
+          "http://127.0.0.1:1218/health"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-api",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "snuba-api"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-api",
+      "volumes": [
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "snuba-eap-items-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "eap_items",
+        "--consumer-group",
+        "eap_items_group",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "1000",
+        "--no-strict-offset-reset",
+        "--use-rust-processor",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-eap-items-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "eap_items_group",
+        "role": "snuba-rust-consumer",
+        "storage": "eap_items"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-errors-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "errors",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-errors-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "errors"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-group-attributes-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "group_attributes",
+        "--consumer-group",
+        "snuba-group-attributes-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-group-attributes-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "snuba-group-attributes-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "group_attributes"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-issue-occurrence-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "search_issues",
+        "--consumer-group",
+        "generic_events_group",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-issue-occurrence-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "generic_events_group",
+        "role": "snuba-rust-consumer",
+        "storage": "search_issues"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-metrics-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "metrics_raw",
+        "--consumer-group",
+        "snuba-metrics-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-metrics-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-metrics-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "metrics_raw"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-outcomes-accepted-consumer": {
+      "build": null,
+      "command": [
+        "accepted-outcomes-consumer",
+        "--storage",
+        "eap_items",
+        "--consumer-group",
+        "accepted_outcomes",
+        "--auto-offset-reset=earliest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--accepted-outcomes-topic",
+        "outcomes-billing",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": null,
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-outcomes-accepted-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "accepted_outcomes_topic": "outcomes-billing",
+        "consumer_group": "accepted_outcomes",
+        "role": "snuba-accepted-outcomes-consumer",
+        "storage": "eap_items"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-accepted-outcomes-consumer",
+      "volumes": []
+    },
+    "snuba-outcomes-billing-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "outcomes_raw",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=earliest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--raw-events-topic",
+        "outcomes-billing",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-outcomes-billing-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "raw_events_topic": "outcomes-billing",
+        "role": "snuba-rust-consumer",
+        "storage": "outcomes_raw"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-outcomes-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "outcomes_raw",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=earliest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-outcomes-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "outcomes_raw"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-profiling-functions-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "functions_raw",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "1000",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-profiling-functions-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "functions_raw"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-profiling-profile-chunks-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "profile_chunks",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "1000",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-profiling-profile-chunks-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "profile_chunks"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-profiling-profiles-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "profiles",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "1000",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-profiling-profiles-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "profiles"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-replacer": {
+      "build": null,
+      "command": [
+        "replacer",
+        "--storage",
+        "errors",
+        "--auto-offset-reset=latest",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-replacer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "snuba-replacer",
+        "storage": "errors"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-replacer",
+      "volumes": []
+    },
+    "snuba-replays-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "replays",
+        "--consumer-group",
+        "snuba-consumers",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-replays-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-consumers",
+        "role": "snuba-rust-consumer",
+        "storage": "replays"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "snuba-subscription-consumer-eap-items": {
+      "build": null,
+      "command": [
+        "subscriptions-scheduler-executor",
+        "--dataset",
+        "events_analytics_platform",
+        "--entity",
+        "eap_items",
+        "--auto-offset-reset=latest",
+        "--no-strict-offset-reset",
+        "--consumer-group=snuba-eap-items-subscriptions-consumers",
+        "--followed-consumer-group=eap_items_group",
+        "--schedule-ttl=60",
+        "--stale-threshold-seconds=900",
+        "--health-check-file",
+        "/tmp/health.txt"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-subscription-consumer-eap-items",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "snuba-eap-items-subscriptions-consumers",
+        "dataset": "events_analytics_platform",
+        "followed_consumer_group": "eap_items_group",
+        "role": "snuba-subscription-scheduler"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-subscription-scheduler",
+      "volumes": []
+    },
+    "snuba-subscription-consumer-events": {
+      "build": null,
+      "command": [
+        "subscriptions-scheduler-executor",
+        "--dataset",
+        "events",
+        "--entity",
+        "events",
+        "--auto-offset-reset=latest",
+        "--no-strict-offset-reset",
+        "--consumer-group=snuba-events-subscriptions-consumers",
+        "--followed-consumer-group=snuba-consumers",
+        "--schedule-ttl=60",
+        "--stale-threshold-seconds=900",
+        "--health-check-file",
+        "/tmp/health.txt"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-subscription-consumer-events",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "consumer_group": "snuba-events-subscriptions-consumers",
+        "dataset": "events",
+        "followed_consumer_group": "snuba-consumers",
+        "role": "snuba-subscription-scheduler"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-subscription-scheduler",
+      "volumes": []
+    },
+    "snuba-subscription-consumer-metrics": {
+      "build": null,
+      "command": [
+        "subscriptions-scheduler-executor",
+        "--dataset",
+        "metrics",
+        "--entity",
+        "metrics_sets",
+        "--entity",
+        "metrics_counters",
+        "--auto-offset-reset=latest",
+        "--no-strict-offset-reset",
+        "--consumer-group=snuba-metrics-subscriptions-consumers",
+        "--followed-consumer-group=snuba-metrics-consumers",
+        "--schedule-ttl=60",
+        "--stale-threshold-seconds=900",
+        "--health-check-file",
+        "/tmp/health.txt"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-subscription-consumer-metrics",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-metrics-subscriptions-consumers",
+        "dataset": "metrics",
+        "followed_consumer_group": "snuba-metrics-consumers",
+        "role": "snuba-subscription-scheduler"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-subscription-scheduler",
+      "volumes": []
+    },
+    "snuba-subscription-consumer-transactions": {
+      "build": null,
+      "command": [
+        "subscriptions-scheduler-executor",
+        "--dataset",
+        "transactions",
+        "--entity",
+        "transactions",
+        "--auto-offset-reset=latest",
+        "--no-strict-offset-reset",
+        "--consumer-group=snuba-transactions-subscriptions-consumers",
+        "--followed-consumer-group=transactions_group",
+        "--schedule-ttl=60",
+        "--stale-threshold-seconds=900",
+        "--health-check-file",
+        "/tmp/health.txt"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-subscription-consumer-transactions",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "snuba-transactions-subscriptions-consumers",
+        "dataset": "transactions",
+        "followed_consumer_group": "transactions_group",
+        "role": "snuba-subscription-scheduler"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-subscription-scheduler",
+      "volumes": []
+    },
+    "snuba-transactions-consumer": {
+      "build": null,
+      "command": [
+        "rust-consumer",
+        "--storage",
+        "transactions",
+        "--consumer-group",
+        "transactions_group",
+        "--auto-offset-reset=latest",
+        "--max-batch-time-ms",
+        "750",
+        "--no-strict-offset-reset",
+        "--health-check-file",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "clickhouse"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "CLICKHOUSE_HOST",
+        "DEFAULT_BROKERS",
+        "REDIS_HOST",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SNUBA_SETTINGS",
+        "SNUBA_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "name": "snuba-transactions-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "transactions_group",
+        "role": "snuba-rust-consumer",
+        "storage": "transactions"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "snuba-rust-consumer",
+      "volumes": []
+    },
+    "symbolicator": {
+      "build": null,
+      "command": [
+        "run",
+        "-c",
+        "/etc/symbolicator/config.yml"
+      ],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [
+        "SYMBOLICATOR_STATSD_ADDR"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD",
+          "/bin/symbolicator",
+          "healthcheck",
+          "-c",
+          "/etc/symbolicator/config.yml"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "ghcr.io/getsentry/symbolicator:26.12.1",
+      "name": "symbolicator",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "symbolicator"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "symbolicator",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-symbolicator",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/symbolicator",
+          "target": "/etc/symbolicator",
+          "type": "bind"
+        }
+      ]
+    },
+    "symbolicator-cleanup": {
+      "build": null,
+      "command": [
+        "cleanup",
+        "-c",
+        "/etc/symbolicator/config.yml",
+        "--repeat",
+        "1h"
+      ],
+      "depends_on": [],
+      "entrypoint": [],
+      "environment_keys": [
+        "SYMBOLICATOR_STATSD_ADDR"
+      ],
+      "healthcheck": null,
+      "image": "ghcr.io/getsentry/symbolicator:26.12.1",
+      "name": "symbolicator-cleanup",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "symbolicator-cleanup"
+      },
+      "profiles": [],
+      "pull_policy": null,
+      "restart": "unless-stopped",
+      "role": "symbolicator-cleanup",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-symbolicator",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/symbolicator",
+          "target": "/etc/symbolicator",
+          "type": "bind"
+        }
+      ]
+    },
+    "taskbroker": {
+      "build": null,
+      "command": [
+        "/opt/taskbroker",
+        "-c",
+        "/etc/taskbroker/config.yml"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "TASKBROKER_DB_PATH",
+        "TASKBROKER_KAFKA_CLUSTERS__DEFAULT__ADDRESS",
+        "TASKBROKER_STATSD_ADDR"
+      ],
+      "healthcheck": null,
+      "image": "ghcr.io/getsentry/taskbroker:26.12.1",
+      "name": "taskbroker",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "taskbroker"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "taskbroker",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-taskbroker",
+          "target": "/opt/sqlite",
+          "type": "volume"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/taskbroker",
+          "target": "/etc/taskbroker",
+          "type": "bind"
+        }
+      ]
+    },
+    "taskscheduler": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "taskworker-scheduler"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": null,
+      "image": "sentry-self-hosted-local",
+      "name": "taskscheduler",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "sentry-task-scheduler"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-task-scheduler",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "taskworker": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "taskworker",
+        "--concurrency=4",
+        "--rpc-host=taskbroker:50051",
+        "--health-check-file-path=/tmp/health.txt",
+        "--max-child-task-count=10000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "taskworker",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "sentry-taskworker"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-taskworker",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "transactions-consumer": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "ingest-transactions",
+        "--consumer-group",
+        "ingest-consumer",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "transactions-consumer",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "ingest-consumer",
+        "consumer_topic": "ingest-transactions",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "uptime-checker": {
+      "build": null,
+      "command": [
+        "run"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "UPTIME_CHECKER_ALLOW_INTERNAL_IPS",
+        "UPTIME_CHECKER_FAILURE_RETRIES",
+        "UPTIME_CHECKER_REDIS_HOST",
+        "UPTIME_CHECKER_RESULTS_KAFKA_CLUSTER",
+        "UPTIME_CHECKER_STATSD_ADDR"
+      ],
+      "healthcheck": null,
+      "image": "ghcr.io/getsentry/uptime-checker:26.12.1",
+      "name": "uptime-checker",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "role": "uptime-checker"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "uptime-checker",
+      "volumes": []
+    },
+    "uptime-results": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "consumer",
+        "uptime-results",
+        "--consumer-group",
+        "uptime-results",
+        "--auto-offset-reset=earliest",
+        "--no-strict-offset-reset",
+        "--healthcheck-file-path",
+        "/tmp/health.txt",
+        "--max-poll-interval-ms",
+        "300000"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "1m0s",
+        "retries": 3,
+        "start_period": "10m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "-c",
+          "import os, sys\ntry:\n    os.remove('/tmp/health.txt')\nexcept FileNotFoundError:\n    print('consumer heartbeat file missing: /tmp/health.txt', file=sys.stderr)\n    sys.exit(1)\n"
+        ],
+        "timeout": "10s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "uptime-results",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "consumer_group": "uptime-results",
+        "consumer_topic": "uptime-results",
+        "role": "sentry-consumer"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-consumer",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    },
+    "vroom": {
+      "build": null,
+      "command": [],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        }
+      ],
+      "entrypoint": [],
+      "environment_keys": [
+        "AWS_ACCESS_KEY",
+        "AWS_SECRET_KEY",
+        "SENTRY_BUCKET_PROFILES",
+        "SENTRY_KAFKA_BROKERS_OCCURRENCES",
+        "SENTRY_KAFKA_BROKERS_PROFILING",
+        "SENTRY_SNUBA_HOST"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "10s",
+        "test": [
+          "CMD",
+          "/bin/vroom",
+          "healthcheck"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "ghcr.io/getsentry/vroom:26.12.1",
+      "name": "vroom",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "feature-complete"
+      ],
+      "process": {
+        "role": "vroom"
+      },
+      "profiles": [
+        "feature-complete"
+      ],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "vroom",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-vroom",
+          "target": "/var/vroom/sentry-profiles",
+          "type": "volume"
+        }
+      ]
+    },
+    "web": {
+      "build": {
+        "args": {
+          "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1"
+        },
+        "context": "self-hosted/sentry",
+        "dockerfile": "Dockerfile"
+      },
+      "command": [
+        "run",
+        "web"
+      ],
+      "depends_on": [
+        {
+          "condition": "service_healthy",
+          "service": "kafka"
+        },
+        {
+          "condition": "service_started",
+          "service": "memcached"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "pgbouncer"
+        },
+        {
+          "condition": "service_healthy",
+          "service": "redis"
+        },
+        {
+          "condition": "service_started",
+          "service": "seaweedfs"
+        },
+        {
+          "condition": "service_started",
+          "service": "smtp"
+        },
+        {
+          "condition": "service_started",
+          "service": "snuba-api"
+        },
+        {
+          "condition": "service_started",
+          "service": "symbolicator"
+        }
+      ],
+      "entrypoint": [
+        "/etc/sentry/entrypoint.sh"
+      ],
+      "environment_keys": [
+        "COMPOSE_PROFILES",
+        "DEFAULT_CA_BUNDLE",
+        "GRPC_DEFAULT_SSL_ROOTS_FILE_PATH",
+        "LAUNCHPAD_RPC_SHARED_SECRET",
+        "PYTHONUSERBASE",
+        "REQUESTS_CA_BUNDLE",
+        "SENTRY_CONF",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_KAFKA_MAX_POLL_INTERVAL_MS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_MAX_EXTERNAL_SOURCEMAP_SIZE",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY",
+        "SNUBA",
+        "VROOM"
+      ],
+      "healthcheck": {
+        "interval": "30s",
+        "retries": 10,
+        "start_period": "5m0s",
+        "test": [
+          "CMD",
+          "python3",
+          "/healthcheck/check_http.py",
+          "http://127.0.0.1:9000/_health/"
+        ],
+        "timeout": "1m30s"
+      },
+      "image": "sentry-self-hosted-local",
+      "name": "web",
+      "networks": [
+        "default"
+      ],
+      "ports": [],
+      "present_in": [
+        "errors-only",
+        "feature-complete",
+        "unprofiled"
+      ],
+      "process": {
+        "role": "sentry-web"
+      },
+      "profiles": [],
+      "pull_policy": "never",
+      "restart": "unless-stopped",
+      "role": "sentry-web",
+      "volumes": [
+        {
+          "read_only": false,
+          "source": "sentry-data",
+          "target": "/data",
+          "type": "volume"
+        },
+        {
+          "read_only": false,
+          "source": "self-hosted/sentry",
+          "target": "/etc/sentry",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/geoip",
+          "target": "/geoip",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/certificates",
+          "target": "/usr/local/share/ca-certificates",
+          "type": "bind"
+        },
+        {
+          "read_only": true,
+          "source": "self-hosted/healthcheck",
+          "target": "/healthcheck",
+          "type": "bind"
+        }
+      ]
+    }
+  },
+  "upstream": {
+    "devservices": {
+      "config_file_name": "config.yml",
+      "configs": {
+        "launchpad": {
+          "compose_services": [
+            "launchpad"
+          ],
+          "dependencies": {
+            "launchpad": {
+              "type": "compose"
+            },
+            "taskbroker": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/taskbroker.git",
+                "repo_name": "taskbroker"
+              },
+              "type": "service"
+            }
+          },
+          "modes": {
+            "containerized": [
+              "launchpad"
+            ],
+            "default": []
+          },
+          "programs": [
+            "devserver"
+          ],
+          "service_name": "launchpad",
+          "version": "0.1"
+        },
+        "relay": {
+          "compose_services": [
+            "relay"
+          ],
+          "dependencies": {
+            "kafka": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+                "repo_name": "sentry-shared-kafka"
+              },
+              "type": "service"
+            },
+            "objectstore": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/objectstore.git",
+                "repo_name": "objectstore"
+              },
+              "type": "service"
+            },
+            "redis": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+                "repo_name": "sentry-shared-redis"
+              },
+              "type": "service"
+            },
+            "relay": {
+              "type": "compose"
+            }
+          },
+          "modes": {
+            "containerized": [
+              "redis",
+              "kafka",
+              "objectstore",
+              "relay"
+            ],
+            "default": [
+              "redis",
+              "kafka",
+              "objectstore"
+            ]
+          },
+          "programs": [
+            "devserver"
+          ],
+          "service_name": "relay",
+          "version": "0.1"
+        },
+        "sentry": {
+          "compose_services": [
+            "bigtable",
+            "memcached",
+            "redis-cluster",
+            "spotlight",
+            "taskbroker-sentry"
+          ],
+          "dependencies": {
+            "bigtable": {
+              "type": "compose"
+            },
+            "chartcuterie": {
+              "remote": {
+                "branch": "master",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/chartcuterie.git",
+                "repo_name": "chartcuterie"
+              },
+              "type": "service"
+            },
+            "conduit": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/conduit.git",
+                "repo_name": "conduit"
+              },
+              "type": "service"
+            },
+            "ingest-attachments": {
+              "type": "supervisor"
+            },
+            "ingest-events": {
+              "type": "supervisor"
+            },
+            "ingest-feedback-events": {
+              "type": "supervisor"
+            },
+            "ingest-metrics": {
+              "type": "supervisor"
+            },
+            "ingest-monitors": {
+              "type": "supervisor"
+            },
+            "ingest-occurrences": {
+              "type": "supervisor"
+            },
+            "ingest-transactions": {
+              "type": "supervisor"
+            },
+            "kafka": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+                "repo_name": "sentry-shared-kafka"
+              },
+              "type": "service"
+            },
+            "launchpad": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/launchpad.git",
+                "repo_name": "launchpad"
+              },
+              "type": "service"
+            },
+            "memcached": {
+              "type": "compose"
+            },
+            "monitors-clock-tasks": {
+              "type": "supervisor"
+            },
+            "monitors-clock-tick": {
+              "type": "supervisor"
+            },
+            "monitors-incident-occurrences": {
+              "type": "supervisor"
+            },
+            "objectstore": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/objectstore.git",
+                "repo_name": "objectstore"
+              },
+              "type": "service"
+            },
+            "post-process-forwarder-errors": {
+              "type": "supervisor"
+            },
+            "post-process-forwarder-issue-platform": {
+              "type": "supervisor"
+            },
+            "post-process-forwarder-transactions": {
+              "type": "supervisor"
+            },
+            "postgres": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-postgres.git",
+                "repo_name": "sentry-shared-postgres"
+              },
+              "type": "service"
+            },
+            "process-spans": {
+              "type": "supervisor"
+            },
+            "redis": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+                "repo_name": "sentry-shared-redis"
+              },
+              "type": "service"
+            },
+            "redis-cluster": {
+              "type": "compose"
+            },
+            "relay": {
+              "remote": {
+                "branch": "master",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/relay.git",
+                "repo_name": "relay"
+              },
+              "type": "service"
+            },
+            "snuba": {
+              "remote": {
+                "branch": "master",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/snuba.git",
+                "repo_name": "snuba"
+              },
+              "type": "service"
+            },
+            "snuba-metrics": {
+              "remote": {
+                "branch": "master",
+                "mode": "containerized-metrics-dev",
+                "repo_link": "https://github.com/getsentry/snuba.git",
+                "repo_name": "snuba"
+              },
+              "type": "service"
+            },
+            "snuba-profiling": {
+              "remote": {
+                "branch": "master",
+                "mode": "containerized-profiles",
+                "repo_link": "https://github.com/getsentry/snuba.git",
+                "repo_name": "snuba"
+              },
+              "type": "service"
+            },
+            "spotlight": {
+              "type": "compose"
+            },
+            "symbolicator": {
+              "remote": {
+                "branch": "master",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/symbolicator.git",
+                "repo_name": "symbolicator"
+              },
+              "type": "service"
+            },
+            "taskbroker": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/taskbroker.git",
+                "repo_name": "taskbroker"
+              },
+              "type": "service"
+            },
+            "taskbroker-sentry": {
+              "type": "compose"
+            },
+            "taskworker": {
+              "type": "supervisor"
+            },
+            "taskworker-scheduler": {
+              "type": "supervisor"
+            },
+            "taskworker-sentry": {
+              "type": "supervisor"
+            },
+            "uptime-checker": {
+              "remote": {
+                "branch": "main",
+                "mode": "containerized",
+                "repo_link": "https://github.com/getsentry/uptime-checker.git",
+                "repo_name": "uptime-checker"
+              },
+              "type": "service"
+            },
+            "uptime-results": {
+              "type": "supervisor"
+            },
+            "vroom": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/vroom.git",
+                "repo_name": "vroom"
+              },
+              "type": "service"
+            }
+          },
+          "modes": {
+            "acceptance-ci": [
+              "postgres",
+              "snuba",
+              "chartcuterie"
+            ],
+            "backend-ci": [
+              "snuba",
+              "postgres",
+              "redis",
+              "bigtable",
+              "redis-cluster",
+              "symbolicator",
+              "objectstore"
+            ],
+            "chartcuterie": [
+              "postgres",
+              "snuba",
+              "chartcuterie",
+              "spotlight"
+            ],
+            "conduit": [
+              "postgres",
+              "snuba",
+              "redis",
+              "conduit",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry"
+            ],
+            "crons": [
+              "postgres",
+              "snuba",
+              "relay",
+              "spotlight",
+              "ingest-monitors",
+              "monitors-clock-tick",
+              "monitors-clock-tasks",
+              "monitors-incident-occurrences",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry"
+            ],
+            "default": [
+              "snuba",
+              "postgres",
+              "relay",
+              "spotlight",
+              "objectstore"
+            ],
+            "evals": [
+              "snuba",
+              "postgres",
+              "relay",
+              "spotlight",
+              "objectstore",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "ingest-events",
+              "post-process-forwarder-errors"
+            ],
+            "full": [
+              "snuba",
+              "postgres",
+              "relay",
+              "symbolicator",
+              "spotlight",
+              "vroom",
+              "ingest-events",
+              "ingest-attachments",
+              "ingest-transactions",
+              "ingest-monitors",
+              "ingest-feedback-events",
+              "monitors-clock-tick",
+              "monitors-clock-tasks",
+              "monitors-incident-occurrences",
+              "ingest-occurrences",
+              "objectstore",
+              "process-spans",
+              "ingest-metrics",
+              "uptime-checker",
+              "uptime-results",
+              "post-process-forwarder-errors",
+              "post-process-forwarder-transactions",
+              "post-process-forwarder-issue-platform",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "taskworker-scheduler"
+            ],
+            "ingest": [
+              "snuba",
+              "postgres",
+              "relay",
+              "spotlight",
+              "objectstore",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "ingest-events",
+              "ingest-transactions",
+              "ingest-attachments",
+              "post-process-forwarder-errors",
+              "post-process-forwarder-transactions",
+              "post-process-forwarder-issue-platform"
+            ],
+            "ingest-all": [
+              "ingest-attachments",
+              "ingest-events",
+              "ingest-feedback-events",
+              "ingest-metrics",
+              "ingest-monitors",
+              "ingest-occurrences",
+              "ingest-transactions",
+              "monitors-clock-tasks",
+              "monitors-clock-tick",
+              "monitors-incident-occurrences",
+              "post-process-forwarder-errors",
+              "post-process-forwarder-issue-platform",
+              "post-process-forwarder-transactions",
+              "postgres",
+              "process-spans",
+              "relay",
+              "symbolicator",
+              "objectstore",
+              "snuba",
+              "spotlight",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "vroom"
+            ],
+            "launchpad": [
+              "snuba",
+              "postgres",
+              "launchpad",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "objectstore"
+            ],
+            "memcached": [
+              "postgres",
+              "snuba",
+              "memcached",
+              "spotlight"
+            ],
+            "migrations": [
+              "postgres",
+              "redis",
+              "kafka"
+            ],
+            "minimal": [
+              "postgres",
+              "snuba"
+            ],
+            "profiling": [
+              "postgres",
+              "snuba-profiling",
+              "relay",
+              "vroom",
+              "spotlight",
+              "ingest-events",
+              "ingest-transactions",
+              "ingest-occurrences",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "post-process-forwarder-errors",
+              "post-process-forwarder-transactions"
+            ],
+            "replay": [
+              "postgres",
+              "snuba",
+              "relay",
+              "spotlight",
+              "ingest-events",
+              "ingest-transactions",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry"
+            ],
+            "symbolicator": [
+              "postgres",
+              "snuba",
+              "symbolicator",
+              "spotlight",
+              "objectstore"
+            ],
+            "symbolicator-tests": [
+              "postgres",
+              "snuba",
+              "objectstore"
+            ],
+            "taskbroker": [
+              "snuba",
+              "postgres",
+              "relay",
+              "spotlight",
+              "taskbroker",
+              "taskbroker-sentry"
+            ],
+            "taskworker": [
+              "snuba",
+              "postgres",
+              "relay",
+              "taskbroker",
+              "taskbroker-sentry",
+              "spotlight",
+              "taskworker",
+              "taskworker-sentry",
+              "taskworker-scheduler"
+            ],
+            "tracing": [
+              "postgres",
+              "snuba-metrics",
+              "relay",
+              "spotlight",
+              "ingest-events",
+              "ingest-transactions",
+              "ingest-metrics",
+              "post-process-forwarder-errors",
+              "post-process-forwarder-transactions",
+              "post-process-forwarder-issue-platform",
+              "process-spans",
+              "ingest-occurrences",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry"
+            ],
+            "uptime": [
+              "snuba",
+              "postgres",
+              "relay",
+              "taskbroker",
+              "taskbroker-sentry",
+              "taskworker",
+              "taskworker-sentry",
+              "ingest-events",
+              "ingest-transactions",
+              "uptime-checker",
+              "uptime-results"
+            ]
+          },
+          "programs": [
+            "devserver",
+            "ingest-attachments",
+            "ingest-events",
+            "ingest-feedback-events",
+            "ingest-metrics",
+            "ingest-monitors",
+            "ingest-occurrences",
+            "ingest-transactions",
+            "monitors-clock-tasks",
+            "monitors-clock-tick",
+            "monitors-incident-occurrences",
+            "post-process-forwarder-errors",
+            "post-process-forwarder-issue-platform",
+            "post-process-forwarder-transactions",
+            "process-spans",
+            "taskworker",
+            "taskworker-scheduler",
+            "taskworker-sentry",
+            "uptime-results"
+          ],
+          "service_name": "sentry",
+          "version": "0.1"
+        },
+        "snuba": {
+          "compose_services": [
+            "clickhouse",
+            "functions-consumer",
+            "metrics-consumer",
+            "profile-chunks-consumer",
+            "profiles-consumer",
+            "snuba"
+          ],
+          "dependencies": {
+            "clickhouse": {
+              "type": "compose"
+            },
+            "functions-consumer": {
+              "type": "compose"
+            },
+            "kafka": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+                "repo_name": "sentry-shared-kafka"
+              },
+              "type": "service"
+            },
+            "metrics-consumer": {
+              "type": "compose"
+            },
+            "profile-chunks-consumer": {
+              "type": "compose"
+            },
+            "profiles-consumer": {
+              "type": "compose"
+            },
+            "redis": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+                "repo_name": "sentry-shared-redis"
+              },
+              "type": "service"
+            },
+            "snuba": {
+              "type": "compose"
+            }
+          },
+          "modes": {
+            "containerized": [
+              "clickhouse",
+              "redis",
+              "kafka",
+              "snuba"
+            ],
+            "containerized-metrics-dev": [
+              "clickhouse",
+              "redis",
+              "kafka",
+              "snuba",
+              "metrics-consumer"
+            ],
+            "containerized-profiles": [
+              "clickhouse",
+              "redis",
+              "kafka",
+              "snuba",
+              "profiles-consumer",
+              "profile-chunks-consumer",
+              "functions-consumer",
+              "functions-consumer"
+            ],
+            "default": [
+              "redis",
+              "kafka",
+              "clickhouse"
+            ]
+          },
+          "programs": [
+            "devserver"
+          ],
+          "service_name": "snuba",
+          "version": "0.1"
+        },
+        "symbolicator": {
+          "compose_services": [
+            "symbolicator"
+          ],
+          "dependencies": {
+            "symbolicator": {
+              "type": "compose"
+            }
+          },
+          "modes": {
+            "default": [
+              "symbolicator"
+            ]
+          },
+          "programs": [],
+          "service_name": "symbolicator",
+          "version": "0.1"
+        },
+        "taskbroker": {
+          "compose_services": [
+            "taskbroker"
+          ],
+          "dependencies": {
+            "kafka": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-kafka",
+                "repo_name": "sentry-shared-kafka"
+              },
+              "type": "service"
+            },
+            "postgres": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-postgres.git",
+                "repo_name": "sentry-shared-postgres"
+              },
+              "type": "service"
+            },
+            "redis": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+                "repo_name": "sentry-shared-redis"
+              },
+              "type": "service"
+            },
+            "taskbroker": {
+              "type": "compose"
+            }
+          },
+          "modes": {
+            "client": [
+              "kafka",
+              "redis",
+              "postgres"
+            ],
+            "containerized": [
+              "kafka",
+              "redis",
+              "postgres",
+              "taskbroker"
+            ],
+            "default": [
+              "kafka",
+              "postgres"
+            ]
+          },
+          "programs": [
+            "devserver"
+          ],
+          "service_name": "taskbroker",
+          "version": "0.1"
+        },
+        "uptime-checker": {
+          "compose_services": [
+            "uptime-checker"
+          ],
+          "dependencies": {
+            "kafka": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-kafka.git",
+                "repo_name": "sentry-shared-kafka"
+              },
+              "type": "service"
+            },
+            "redis": {
+              "remote": {
+                "branch": "main",
+                "mode": "default",
+                "repo_link": "https://github.com/getsentry/sentry-shared-redis.git",
+                "repo_name": "sentry-shared-redis"
+              },
+              "type": "service"
+            },
+            "uptime-checker": {
+              "type": "compose"
+            }
+          },
+          "modes": {
+            "containerized": [
+              "kafka",
+              "redis",
+              "uptime-checker"
+            ],
+            "default": [
+              "redis"
+            ]
+          },
+          "programs": [
+            "devserver"
+          ],
+          "service_name": "uptime-checker",
+          "version": "0.1"
+        },
+        "vroom": {
+          "compose_services": [
+            "vroom"
+          ],
+          "dependencies": {
+            "vroom": {
+              "type": "compose"
+            }
+          },
+          "modes": {
+            "default": [
+              "vroom"
+            ]
+          },
+          "programs": [],
+          "service_name": "vroom",
+          "version": "0.1"
+        }
+      },
+      "dependency_types": [
+        "service",
+        "compose",
+        "supervisor"
+      ],
+      "dir_name": "devservices",
+      "docker_network_name": "devservices",
+      "healthcheck_timeout_default": 180,
+      "minimum_compose_version": "2.29.7",
+      "schema_version": "0.1",
+      "valid_versions": [
+        "0.1"
+      ]
+    },
+    "self_hosted": {
+      "config_files": [
+        "taskbroker/config.yml",
+        "relay/config.example.yml",
+        "symbolicator/config.example.yml",
+        "sentry/config.example.yml",
+        "sentry/sentry.conf.example.py"
+      ],
+      "env_defaults": {
+        "COMPOSE_PROFILES": "feature-complete",
+        "COMPOSE_PROJECT_NAME": "sentry-self-hosted",
+        "HEALTHCHECK_FILE_INTERVAL": "60s",
+        "HEALTHCHECK_FILE_RETRIES": "3",
+        "HEALTHCHECK_FILE_START_PERIOD": "600s",
+        "HEALTHCHECK_FILE_TIMEOUT": "10s",
+        "HEALTHCHECK_INTERVAL": "30s",
+        "HEALTHCHECK_RETRIES": "10",
+        "HEALTHCHECK_START_PERIOD": "10s",
+        "HEALTHCHECK_TIMEOUT": "1m30s",
+        "LAUNCHPAD_IMAGE": "ghcr.io/getsentry/launchpad:26.12.1",
+        "RELAY_IMAGE": "ghcr.io/getsentry/relay:26.12.1",
+        "SENTRY_BIND": "9000",
+        "SENTRY_EVENT_RETENTION_DAYS": "90",
+        "SENTRY_IMAGE": "ghcr.io/getsentry/sentry:26.12.1",
+        "SENTRY_TASKWORKER_CONCURRENCY": "4",
+        "SNUBA_IMAGE": "ghcr.io/getsentry/snuba:26.12.1",
+        "SYMBOLICATOR_IMAGE": "ghcr.io/getsentry/symbolicator:26.12.1",
+        "TASKBROKER_IMAGE": "ghcr.io/getsentry/taskbroker:26.12.1",
+        "UPTIME_CHECKER_IMAGE": "ghcr.io/getsentry/uptime-checker:26.12.1",
+        "VROOM_IMAGE": "ghcr.io/getsentry/vroom:26.12.1"
+      },
+      "env_defaults_omitted": [
+        {
+          "key": "LAUNCHPAD_RPC_SHARED_SECRET",
+          "reason": "Upstream .env ships a placeholder value for this secret; the value is not copied into the reference."
+        }
+      ],
+      "feature_gates": [
+        {
+          "id": "errors-only-profile",
+          "rule": "SENTRY_SELF_HOSTED_ERRORS_ONLY = env(\"COMPOSE_PROFILES\") != \"feature-complete\"",
+          "source": "sentry/sentry.conf.example.py"
+        },
+        {
+          "id": "air-gap-disabled",
+          "rule": "SENTRY_AIR_GAP = False",
+          "source": "sentry/sentry.conf.example.py"
+        },
+        {
+          "id": "s3-profiles-bootstrap-feature-complete",
+          "rule": "runs only when COMPOSE_PROFILES == feature-complete",
+          "source": "install/bootstrap-s3-profiles.sh"
+        },
+        {
+          "id": "skip-sentry-migrations",
+          "rule": "SKIP_SENTRY_MIGRATIONS skips web upgrade --create-kafka-topics",
+          "source": "install/set-up-and-migrate-database.sh"
+        },
+        {
+          "id": "skip-snuba-migrations",
+          "rule": "SKIP_SNUBA_MIGRATIONS skips snuba-api bootstrap --force",
+          "source": "install/bootstrap-snuba.sh"
+        },
+        {
+          "id": "skip-user-creation",
+          "rule": "SKIP_USER_CREATION or CI runs web upgrade --noinput",
+          "source": "install/set-up-and-migrate-database.sh"
+        },
+        {
+          "id": "skip-sse42-requirements",
+          "rule": "SKIP_SSE42_REQUIREMENTS skips x86_64 KVM check",
+          "source": "install/check-minimum-requirements.sh"
+        },
+        {
+          "id": "skip-commit-check",
+          "rule": "SKIP_COMMIT_CHECK=1 skips latest commit warning",
+          "source": "install/check-latest-commit.sh"
+        },
+        {
+          "id": "setup-js-sdk-assets",
+          "rule": "SETUP_JS_SDK_ASSETS=1 enables JS SDK asset setup",
+          "source": "install/setup-js-sdk-assets.sh"
+        },
+        {
+          "id": "setup-custom-ca-certificate",
+          "rule": "SETUP_CUSTOM_CA_CERTIFICATE=1 enables custom CA bundle setup",
+          "source": "install/setup-custom-ca-certificate.sh"
+        }
+      ],
+      "install_helpers": [
+        "_logging",
+        "_lib"
+      ],
+      "install_steps": [
+        "parse-cli",
+        "detect-platform",
+        "dc-detect-version",
+        "error-handling",
+        "check-latest-commit",
+        "check-minimum-requirements",
+        "upgrade-clickhouse",
+        "cleanup-clickhouse",
+        "update-docker-images",
+        "turn-things-off",
+        "create-docker-volumes",
+        "ensure-files-from-examples",
+        "check-memcached-backend",
+        "ensure-relay-credentials",
+        "generate-secret-key",
+        "build-docker-images",
+        "ensure-sentry-data-ownership",
+        "migrate-replay-storage",
+        "migrate-seaweedfs-kek",
+        "upgrade-postgres",
+        "bootstrap-s3-nodestore",
+        "bootstrap-snuba",
+        "bootstrap-s3-profiles",
+        "set-up-and-migrate-database",
+        "migrate-pgbouncer",
+        "geoip",
+        "setup-js-sdk-assets",
+        "setup-custom-ca-certificate",
+        "wrap-up"
+      ],
+      "sentry_conf_env_keys": [
+        "COMPOSE_PROFILES",
+        "SENTRY_EVENT_RETENTION_DAYS",
+        "SENTRY_MAIL_HOST",
+        "SENTRY_STATSD_ADDR",
+        "SENTRY_SYSTEM_SECRET_KEY"
+      ],
+      "taskbroker": {
+        "kafka_deadletter_topic": "taskworker-dlq",
+        "kafka_retry_topic": "taskworker",
+        "kafka_session_timeout_ms": 60000,
+        "topics": [
+          {
+            "cluster": "default",
+            "consumer_group": "query-subscription-consumer",
+            "name": "events-subscription-results",
+            "raw": {
+              "application": "sentry",
+              "namespace": "snuba.subscriptions.events.raw",
+              "processing_deadline_duration": 60,
+              "taskname": "sentry.snuba.query_subscriptions.run.process_events_subscription_from_kafka"
+            }
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "ingest-replay-recordings",
+            "name": "ingest-replay-recordings",
+            "raw": {
+              "application": "sentry",
+              "namespace": "replays.raw",
+              "processing_deadline_duration": 90,
+              "taskname": "sentry.replays.tasks.process_replay_recording"
+            }
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "query-subscription-consumer",
+            "name": "metrics-subscription-results",
+            "raw": {
+              "application": "sentry",
+              "namespace": "snuba.subscriptions.metrics.raw",
+              "processing_deadline_duration": 60,
+              "taskname": "sentry.snuba.query_subscriptions.run.process_metrics_subscription_from_kafka"
+            }
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "ingest-profiles-consumers-0",
+            "name": "profiles",
+            "raw": {
+              "application": "sentry",
+              "namespace": "ingest.profiling.passthrough",
+              "processing_deadline_duration": 60,
+              "taskname": "sentry.profiles.task.process_profile_from_kafka"
+            }
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "subscription-results-eap-items",
+            "name": "subscription-results-eap-items",
+            "raw": {
+              "application": "sentry",
+              "namespace": "snuba.subscriptions.eap.raw",
+              "processing_deadline_duration": 60,
+              "taskname": "sentry.snuba.query_subscriptions.run.process_eap_subscription_from_kafka"
+            }
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "taskworker",
+            "name": "taskworker"
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "taskworker",
+            "name": "taskworker-dlq",
+            "produce_only": true
+          },
+          {
+            "cluster": "default",
+            "consumer_group": "query-subscription-consumer",
+            "name": "transactions-subscription-results",
+            "raw": {
+              "application": "sentry",
+              "namespace": "snuba.subscriptions.transactions.raw",
+              "processing_deadline_duration": 60,
+              "taskname": "sentry.snuba.query_subscriptions.run.process_transactions_subscription_from_kafka"
+            }
+          }
+        ]
+      }
+    },
+    "sentry": {
+      "kafka_topics": [
+        {
+          "name": "BUFFERED_SEGMENTS",
+          "value": "buffered-segments"
+        },
+        {
+          "name": "EAP_ITEMS_SUBSCRIPTIONS_RESULTS",
+          "value": "subscription-results-eap-items"
+        },
+        {
+          "name": "EVENTS",
+          "value": "events"
+        },
+        {
+          "name": "EVENTSTREAM_GENERIC",
+          "value": "generic-events"
+        },
+        {
+          "name": "EVENTS_COMMIT_LOG",
+          "value": "snuba-commit-log"
+        },
+        {
+          "name": "EVENTS_SUBSCRIPTIONS_RESULTS",
+          "value": "events-subscription-results"
+        },
+        {
+          "name": "GENERIC_EVENTS_COMMIT_LOG",
+          "value": "snuba-generic-events-commit-log"
+        },
+        {
+          "name": "GENERIC_METRICS_SUBSCRIPTIONS_RESULTS",
+          "value": "generic-metrics-subscription-results"
+        },
+        {
+          "name": "GROUP_ATTRIBUTES",
+          "value": "group-attributes"
+        },
+        {
+          "name": "INGEST_ATTACHMENTS",
+          "value": "ingest-attachments"
+        },
+        {
+          "name": "INGEST_ATTACHMENTS_DLQ",
+          "value": "ingest-attachments-dlq"
+        },
+        {
+          "name": "INGEST_EVENTS",
+          "value": "ingest-events"
+        },
+        {
+          "name": "INGEST_EVENTS_BACKLOG",
+          "value": "ingest-events-backlog"
+        },
+        {
+          "name": "INGEST_EVENTS_DLQ",
+          "value": "ingest-events-dlq"
+        },
+        {
+          "name": "INGEST_FEEDBACK_EVENTS",
+          "value": "ingest-feedback-events"
+        },
+        {
+          "name": "INGEST_FEEDBACK_EVENTS_DLQ",
+          "value": "ingest-feedback-events-dlq"
+        },
+        {
+          "name": "INGEST_METRICS",
+          "value": "ingest-metrics"
+        },
+        {
+          "name": "INGEST_METRICS_DLQ",
+          "value": "ingest-metrics-dlq"
+        },
+        {
+          "name": "INGEST_MONITORS",
+          "value": "ingest-monitors"
+        },
+        {
+          "name": "INGEST_OCCURRENCES",
+          "value": "ingest-occurrences"
+        },
+        {
+          "name": "INGEST_REPLAYS_RECORDINGS",
+          "value": "ingest-replay-recordings"
+        },
+        {
+          "name": "INGEST_REPLAY_EVENTS",
+          "value": "ingest-replay-events"
+        },
+        {
+          "name": "INGEST_SPANS",
+          "value": "ingest-spans"
+        },
+        {
+          "name": "INGEST_SPANS_DLQ",
+          "value": "ingest-spans-dlq"
+        },
+        {
+          "name": "INGEST_TRANSACTIONS",
+          "value": "ingest-transactions"
+        },
+        {
+          "name": "INGEST_TRANSACTIONS_BACKLOG",
+          "value": "ingest-transactions-backlog"
+        },
+        {
+          "name": "INGEST_TRANSACTIONS_DLQ",
+          "value": "ingest-transactions-dlq"
+        },
+        {
+          "name": "LLM_PROXY_COST",
+          "value": "snuba-llm-proxy-cost"
+        },
+        {
+          "name": "METRICS_SUBSCRIPTIONS_RESULTS",
+          "value": "metrics-subscription-results"
+        },
+        {
+          "name": "MONITORS_CLOCK_TASKS",
+          "value": "monitors-clock-tasks"
+        },
+        {
+          "name": "MONITORS_CLOCK_TICK",
+          "value": "monitors-clock-tick"
+        },
+        {
+          "name": "MONITORS_INCIDENT_OCCURRENCES",
+          "value": "monitors-incident-occurrences"
+        },
+        {
+          "name": "OUTCOMES",
+          "value": "outcomes"
+        },
+        {
+          "name": "OUTCOMES_BILLING",
+          "value": "outcomes-billing"
+        },
+        {
+          "name": "OUTCOMES_BILLING_DLQ",
+          "value": "outcomes-billing-dlq"
+        },
+        {
+          "name": "OUTCOMES_DLQ",
+          "value": "outcomes-dlq"
+        },
+        {
+          "name": "PROCESSED_PROFILES",
+          "value": "processed-profiles"
+        },
+        {
+          "name": "PROFILES",
+          "value": "profiles"
+        },
+        {
+          "name": "PROFILES_CALL_TREE",
+          "value": "profiles-call-tree"
+        },
+        {
+          "name": "PROFILE_CHUNKS",
+          "value": "snuba-profile-chunks"
+        },
+        {
+          "name": "SHARED_RESOURCES_USAGE",
+          "value": "shared-resources-usage"
+        },
+        {
+          "name": "SNUBA_ITEMS",
+          "value": "snuba-items"
+        },
+        {
+          "name": "SNUBA_METRICS",
+          "value": "snuba-metrics"
+        },
+        {
+          "name": "TASKWORKER",
+          "value": "taskworker"
+        },
+        {
+          "name": "TASKWORKER_CONTROL",
+          "value": "taskworker-control"
+        },
+        {
+          "name": "TRANSACTIONS",
+          "value": "transactions"
+        },
+        {
+          "name": "TRANSACTIONS_COMMIT_LOG",
+          "value": "snuba-transactions-commit-log"
+        },
+        {
+          "name": "TRANSACTIONS_SUBSCRIPTIONS_RESULTS",
+          "value": "transactions-subscription-results"
+        },
+        {
+          "name": "UPTIME_RESULTS",
+          "value": "uptime-results"
+        }
+      ],
+      "migrations": {
+        "count": 177,
+        "files": 178,
+        "initial": "0001_squashed_1118_add_group_derived_data.py",
+        "latest": "1294_drop_projectkeymapping_table.py",
+        "numeric_prefix_range": [
+          1,
+          1294
+        ]
+      }
+    },
+    "snuba": {
+      "kafka_topics": [
+        {
+          "name": "CDC",
+          "value": "cdc"
+        },
+        {
+          "name": "COGS_SHARED_RESOURCES_USAGE",
+          "value": "shared-resources-usage"
+        },
+        {
+          "name": "COMMIT_LOG",
+          "value": "snuba-commit-log"
+        },
+        {
+          "name": "DEAD_LETTER_GENERIC_EVENTS",
+          "value": "snuba-dead-letter-generic-events"
+        },
+        {
+          "name": "DEAD_LETTER_GROUP_ATTRIBUTES",
+          "value": "snuba-dead-letter-group-attributes"
+        },
+        {
+          "name": "DEAD_LETTER_ITEMS",
+          "value": "snuba-dead-letter-items"
+        },
+        {
+          "name": "DEAD_LETTER_METRICS",
+          "value": "snuba-dead-letter-metrics"
+        },
+        {
+          "name": "DEAD_LETTER_QUERYLOG",
+          "value": "snuba-dead-letter-querylog"
+        },
+        {
+          "name": "DEAD_LETTER_REPLAYS",
+          "value": "snuba-dead-letter-replays"
+        },
+        {
+          "name": "EAP_MUTATIONS",
+          "value": "snuba-eap-mutations"
+        },
+        {
+          "name": "EAP_SPANS_COMMIT_LOG",
+          "value": "snuba-eap-spans-commit-log"
+        },
+        {
+          "name": "EVENTS",
+          "value": "events"
+        },
+        {
+          "name": "EVENT_REPLACEMENTS",
+          "value": "event-replacements"
+        },
+        {
+          "name": "GENERIC_EVENTS",
+          "value": "generic-events"
+        },
+        {
+          "name": "GENERIC_EVENTS_COMMIT_LOG",
+          "value": "snuba-generic-events-commit-log"
+        },
+        {
+          "name": "GROUP_ATTRIBUTES",
+          "value": "group-attributes"
+        },
+        {
+          "name": "ITEMS",
+          "value": "snuba-items"
+        },
+        {
+          "name": "ITEMS_COMMIT_LOG",
+          "value": "snuba-items-commit-log"
+        },
+        {
+          "name": "LLM_PROXY_COST",
+          "value": "snuba-llm-proxy-cost"
+        },
+        {
+          "name": "LW_DELETIONS_EAP_ITEMS",
+          "value": "snuba-lw-deletions-eap-items"
+        },
+        {
+          "name": "LW_DELETIONS_GENERIC_EVENTS",
+          "value": "snuba-lw-deletions-generic-events"
+        },
+        {
+          "name": "METRICS",
+          "value": "snuba-metrics"
+        },
+        {
+          "name": "METRICS_COMMIT_LOG",
+          "value": "snuba-metrics-commit-log"
+        },
+        {
+          "name": "OURLOGS",
+          "value": "snuba-ourlogs"
+        },
+        {
+          "name": "OUTCOMES",
+          "value": "outcomes"
+        },
+        {
+          "name": "OUTCOMES_BILLING",
+          "value": "outcomes-billing"
+        },
+        {
+          "name": "PROFILES",
+          "value": "processed-profiles"
+        },
+        {
+          "name": "PROFILES_FUNCTIONS",
+          "value": "profiles-call-tree"
+        },
+        {
+          "name": "PROFILE_CHUNKS",
+          "value": "snuba-profile-chunks"
+        },
+        {
+          "name": "QUERYLOG",
+          "value": "snuba-queries"
+        },
+        {
+          "name": "REPLAYEVENTS",
+          "value": "ingest-replay-events"
+        },
+        {
+          "name": "SUBSCRIPTION_RESULTS_EAP_ITEMS",
+          "value": "subscription-results-eap-items"
+        },
+        {
+          "name": "SUBSCRIPTION_RESULTS_EAP_SPANS",
+          "value": "eap-spans-subscription-results"
+        },
+        {
+          "name": "SUBSCRIPTION_RESULTS_EVENTS",
+          "value": "events-subscription-results"
+        },
+        {
+          "name": "SUBSCRIPTION_RESULTS_METRICS",
+          "value": "metrics-subscription-results"
+        },
+        {
+          "name": "SUBSCRIPTION_RESULTS_TRANSACTIONS",
+          "value": "transactions-subscription-results"
+        },
+        {
+          "name": "SUBSCRIPTION_SCHEDULED_EAP_ITEMS",
+          "value": "scheduled-subscriptions-eap-items"
+        },
+        {
+          "name": "SUBSCRIPTION_SCHEDULED_EAP_SPANS",
+          "value": "scheduled-subscriptions-eap-spans"
+        },
+        {
+          "name": "SUBSCRIPTION_SCHEDULED_EVENTS",
+          "value": "scheduled-subscriptions-events"
+        },
+        {
+          "name": "SUBSCRIPTION_SCHEDULED_METRICS",
+          "value": "scheduled-subscriptions-metrics"
+        },
+        {
+          "name": "SUBSCRIPTION_SCHEDULED_TRANSACTIONS",
+          "value": "scheduled-subscriptions-transactions"
+        },
+        {
+          "name": "TRANSACTIONS",
+          "value": "transactions"
+        },
+        {
+          "name": "TRANSACTIONS_COMMIT_LOG",
+          "value": "snuba-transactions-commit-log"
+        }
+      ],
+      "migrations": {
+        "count": 246,
+        "groups": {
+          "discover": 9,
+          "events": 30,
+          "events_analytics_platform": 71,
+          "functions": 5,
+          "group_attributes": 4,
+          "metrics": 35,
+          "outcomes": 13,
+          "profile_chunks": 2,
+          "profiles": 4,
+          "querylog": 11,
+          "replays": 25,
+          "search_issues": 12,
+          "test_migration": 2,
+          "transactions": 23
+        },
+        "test_groups": [
+          "test_migration"
+        ]
+      }
+    }
+  }
+}

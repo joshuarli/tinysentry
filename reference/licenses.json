@@ -1,0 +1,332 @@
+{
+  "schema": "tinysentry.reference.licenses.v1",
+  "as_of": "2026-12-19",
+  "scope": "Public-source runtime components and build inputs referenced by getsentry/self-hosted 26.12.1 and fleet tooling. Transitive packages inside container images and base images remain a GA release audit gate.",
+  "components": [
+    {
+      "id": "source:self-hosted",
+      "kind": "upstream-source",
+      "repo": "getsentry/self-hosted",
+      "revision": "30b769c563c717b31f47da2a4f8c11748bfff63c",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:sentry",
+      "kind": "upstream-source",
+      "repo": "getsentry/sentry",
+      "revision": "af516a4c77469b3661ccc3f08a8d2756dcad9882",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:snuba",
+      "kind": "upstream-source",
+      "repo": "getsentry/snuba",
+      "revision": "d6e0ef7fedfa18f68f6bb1d8d821bd2ad13a303d",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:relay",
+      "kind": "upstream-source",
+      "repo": "getsentry/relay",
+      "revision": "0a84f5643df8b6e03f81bb3d7dca847c88a78a2e",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:symbolicator",
+      "kind": "upstream-source",
+      "repo": "getsentry/symbolicator",
+      "revision": "3e6b2528d297c51658e56d019016613373565ac1",
+      "license": "FSL-1.1-MIT",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:taskbroker",
+      "kind": "upstream-source",
+      "repo": "getsentry/taskbroker",
+      "revision": "258a4deba7b7e45b0f184984068743ce57b5ebd3",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:vroom",
+      "kind": "upstream-source",
+      "repo": "getsentry/vroom",
+      "revision": "a70dda53d63dc1dfa3419e7f64ba0bffdcdaf53b",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:uptime-checker",
+      "kind": "upstream-source",
+      "repo": "getsentry/uptime-checker",
+      "revision": "1f271a53af7cddac9876b3e1e4f532050b8452f6",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:launchpad",
+      "kind": "upstream-source",
+      "repo": "getsentry/launchpad",
+      "revision": "249468091d25d528839437ee0352e31b315dc17d",
+      "license": "FSL-1.1-Apache-2.0",
+      "license_evidence": "LICENSE at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:devservices",
+      "kind": "upstream-source",
+      "repo": "getsentry/devservices",
+      "revision": "c7a55c15b6c363e286494f8f56c29bf179047ec2",
+      "license": "Apache-2.0",
+      "license_evidence": "LICENSE.md at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "source:sentry-nodestore-s3",
+      "kind": "upstream-source",
+      "repo": "getsentry/sentry-nodestore-s3",
+      "revision": "main (observed 2087f641bd3d1699fc8f984e651c33be0b57aa06)",
+      "license": "MIT",
+      "license_evidence": "LICENSE at main",
+      "status": "blocked-unpinned"
+    },
+    {
+      "id": "image:sentry-self-hosted-local",
+      "kind": "built-image",
+      "image": "sentry-self-hosted-local",
+      "derived_from": [
+        "ghcr.io/getsentry/sentry:26.12.1",
+        "getsentry/self-hosted:sentry/Dockerfile context"
+      ],
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Adds unpinned sentry-nodestore-s3 from main.zip (MIT observed) and local entrypoint/config context. Base image packages need SBOM/notice audit."
+    },
+    {
+      "id": "image:sentry-cleanup-self-hosted-local",
+      "kind": "built-image",
+      "image": "sentry-cleanup-self-hosted-local",
+      "derived_from": [
+        "sentry-self-hosted-local",
+        "getsentry/self-hosted:cron/Dockerfile context"
+      ],
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Adds cron and gosu packages via apt-get from Debian repositories; package licenses and notices need review."
+    },
+    {
+      "id": "image:clickhouse-self-hosted-local",
+      "kind": "built-image",
+      "image": "clickhouse-self-hosted-local",
+      "derived_from": [
+        "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7"
+      ],
+      "license": "Apache-2.0",
+      "status": "review-pending",
+      "notes": "Wrapper over the digest-pinned ClickHouse server image; image packages need SBOM/notice audit."
+    },
+    {
+      "id": "image:clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
+      "kind": "base-image",
+      "image": "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
+      "upstream_repo": "ClickHouse/ClickHouse",
+      "license": "Apache-2.0",
+      "status": "review-pending",
+      "notes": "Upstream source license observed via GitHub metadata; image transitive contents not audited."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/sentry:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/sentry:26.12.1",
+      "upstream_repo": "getsentry/sentry",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive Python/system packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/snuba:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/snuba:26.12.1",
+      "upstream_repo": "getsentry/snuba",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/relay:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/relay:26.12.1",
+      "upstream_repo": "getsentry/relay",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/symbolicator:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/symbolicator:26.12.1",
+      "upstream_repo": "getsentry/symbolicator",
+      "license": "FSL-1.1-MIT",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/taskbroker:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/taskbroker:26.12.1",
+      "upstream_repo": "getsentry/taskbroker",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/vroom:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/vroom:26.12.1",
+      "upstream_repo": "getsentry/vroom",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/uptime-checker:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/uptime-checker:26.12.1",
+      "upstream_repo": "getsentry/uptime-checker",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:ghcr.io/getsentry/launchpad:26.12.1",
+      "kind": "container-image",
+      "image": "ghcr.io/getsentry/launchpad:26.12.1",
+      "upstream_repo": "getsentry/launchpad",
+      "license": "FSL-1.1-Apache-2.0",
+      "status": "review-pending",
+      "notes": "Published release image; transitive packages need SBOM and notice audit."
+    },
+    {
+      "id": "image:chrislusf/seaweedfs:4.51_large_disk@sha256:f44a1d38dd2da974a16ccb26f9f9447152fd1c101ca03032e88819c6318d7bf6",
+      "kind": "container-image",
+      "image": "chrislusf/seaweedfs:4.51_large_disk@sha256:f44a1d38dd2da974a16ccb26f9f9447152fd1c101ca03032e88819c6318d7bf6",
+      "upstream_repo": "chrislusf/seaweedfs",
+      "license": "Apache-2.0",
+      "status": "review-pending",
+      "notes": "Digest-pinned image; upstream source license observed, image contents not audited."
+    },
+    {
+      "id": "image:confluentinc/cp-kafka:7.6.15",
+      "kind": "container-image",
+      "image": "confluentinc/cp-kafka:7.6.15",
+      "upstream_repo": "confluentinc/kafka-images",
+      "license": "Apache-2.0",
+      "status": "review-pending",
+      "notes": "Image tag is not digest-pinned. Repository metadata reports Apache-2.0; Confluent image contents and any bundled components require license and provenance review."
+    },
+    {
+      "id": "image:edoburu/pgbouncer:v1.26.1-p0",
+      "kind": "container-image",
+      "image": "edoburu/pgbouncer:v1.26.1-p0",
+      "upstream_repo": "edoburu/docker-pgbouncer",
+      "license": "MIT",
+      "status": "review-pending",
+      "notes": "Image tag is not digest-pinned. Wrapper repository observed MIT; bundled PgBouncer and base image licenses require separate review."
+    },
+    {
+      "id": "image:memcached:1.6.46-alpine",
+      "kind": "container-image",
+      "image": "memcached:1.6.46-alpine",
+      "upstream_repo": "memcached/memcached",
+      "license": "BSD-3-Clause",
+      "status": "review-pending",
+      "notes": "Image tag is not digest-pinned; upstream source license observed, image contents not audited."
+    },
+    {
+      "id": "image:nginx:1.31.11-alpine",
+      "kind": "container-image",
+      "image": "nginx:1.31.11-alpine",
+      "upstream_repo": "nginx/nginx",
+      "license": "BSD-2-Clause",
+      "status": "review-pending",
+      "notes": "Image tag is not digest-pinned; upstream source license observed, image contents not audited."
+    },
+    {
+      "id": "image:postgres:18.7-trixie",
+      "kind": "container-image",
+      "image": "postgres:18.7-trixie",
+      "upstream_repo": "postgres/postgres",
+      "license": "PostgreSQL",
+      "status": "review-pending",
+      "notes": "Image tag is not digest-pinned. PostgreSQL license observed; Debian base image notices need audit."
+    },
+    {
+      "id": "image:registry.gitlab.com/egos-tech/smtp:2.0.16@sha256:a539d83db2ab1a7f694e6e94482a42c3e0140674849c13c1dc76118d1e2410c0",
+      "kind": "container-image",
+      "image": "registry.gitlab.com/egos-tech/smtp:2.0.16@sha256:a539d83db2ab1a7f694e6e94482a42c3e0140674849c13c1dc76118d1e2410c0",
+      "upstream_repo": "egos-tech/smtp",
+      "license": "MIT",
+      "status": "review-pending",
+      "notes": "Digest-pinned image. Source LICENSE at tag 2.0.16 (commit 90187412c32e8eb4282f9b6e9adaa4d74ad02bc3) is MIT; image also contains Exim4 and Debian packages that require separate notice review."
+    },
+    {
+      "id": "image:valkey/valkey:8.1.12-alpine",
+      "kind": "container-image",
+      "image": "valkey/valkey:8.1.12-alpine",
+      "upstream_repo": "valkey-io/valkey",
+      "license": "BSD-3-Clause",
+      "status": "review-pending",
+      "notes": "Image tag is not digest-pinned; upstream source license observed, image contents not audited."
+    }
+  ],
+  "tooling": [
+    {
+      "id": "tool:buildlib",
+      "kind": "tooling",
+      "repo": "laputa-systems/buildlib",
+      "revision": "57aabfcf3b933e810193cf271f84a95f17e5ae0f",
+      "license": "Apache-2.0",
+      "license_evidence": "LICENSE and pyproject.toml at pinned commit",
+      "status": "verified"
+    },
+    {
+      "id": "tool:xsh",
+      "kind": "tooling",
+      "repo": "laputa-systems/xsh",
+      "revision": "a9b1734fa817c90c79a9cfc93c350408751c9e1e",
+      "license": null,
+      "license_evidence": "No LICENSE file or repository license metadata found at pinned commit",
+      "status": "blocked-missing-license"
+    }
+  ],
+  "exclusions": [
+    {
+      "id": "seer",
+      "reason": "Seer and other closed-source or internal AI/ML services, weights, and private images are excluded. Snuba's public LLM_PROXY_COST topic enum is recorded as an upstream enum value only; no Seer service or code is included."
+    },
+    {
+      "id": "private-consumer-configs",
+      "reason": "Private downstream consumer repositories and their devservices configs are not copied into this public inventory; consumer integration is evaluated in the owning repository."
+    },
+    {
+      "id": "private-registries-and-credentials",
+      "reason": "No private registries, credentials, customer data, or production exports are permitted in reference artifacts."
+    },
+    {
+      "id": "saas-only-features",
+      "reason": "Sentry SaaS-only capabilities are out of scope; upstream self-hosted exclusions are followed rather than emulated."
+    }
+  ]
+}
