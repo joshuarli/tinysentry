@@ -37,7 +37,7 @@ Make Sentry cheap enough to provision per agent, per PR and per developer withou
 - Keep real Sentry, Relay, Snuba and their relevant upstream components; do not build a Sentry-compatible clone.
 - Start with the same pinned upstream software and workload as the reference, then remove overhead one change at a time.
 - Support a release distribution and editable development environments, with different feature and durability contracts.
-- No Kubernetes, mandatory Docker daemon, install-time compilation or network access on cached startup as the eventual architecture. OCI compatibility first; native Linux and ctrs backends are experiments, not prerequisites.
+- No Kubernetes, mandatory Docker daemon, devservices runtime dependency, install-time compilation or network access on cached startup as the eventual architecture. The primary direction is the [TinySentry Cell](#cell-campaign): one Linux VM running the pinned stack as native processes. OCI execution remains the compatibility and portability backend.
 - Keep the project independent of any particular downstream developer environment and private work infrastructure. Adopt public fleet tooling through documented interfaces and reproducible dependencies, not shared private data or credentials.
 - Before publishing images, modified binaries or patches, review each component's applicable license, source obligations, notices and redistribution restrictions. Do not assume one license covers the stack. Use synthetic data only; no production credentials, customer data or internal exports in artifacts.
 
@@ -67,7 +67,7 @@ Before adoption into a public fleet catalog, confirm the repository's publicatio
 
 - [Self-hosted](https://github.com/getsentry/self-hosted): compatibility oracle and distribution baseline. Inspection on 2026-12-19 found 53 service definitions (28 unprofiled, 25 profiled) in its Compose manifest; pin the actual reference commit and verify resolved profiles before benchmarking.
 - [Sentry](https://github.com/getsentry/sentry), [Snuba](https://github.com/getsentry/snuba), [Relay](https://github.com/getsentry/relay), [Symbolicator](https://github.com/getsentry/symbolicator), [Taskbroker](https://github.com/getsentry/taskbroker): implementation and upstream contribution surfaces.
-- [Devservices](https://github.com/getsentry/devservices): development dependency declarations and compatibility oracle, not something to gratuitously reinvent.
+- [Devservices](https://github.com/getsentry/devservices): development dependency declarations and compatibility oracle. The cell replaces it as a runtime dependency without reimplementing its general orchestration.
 - Downstream developer-environment integrations: evaluate against public devservices contracts and keep consumer-specific implementation and private measurements in the owning repositories.
 - [Self-hosted docs](https://develop.sentry.dev/self-hosted/), [Kafka](https://kafka.apache.org/), [ClickHouse](https://clickhouse.com/docs), [PostgreSQL](https://www.postgresql.org/docs/), [Valkey](https://valkey.io/), [OCI specifications](https://opencontainers.org/): primary research starting points. Record exact versions, links, dates and limitations for each experiment.
 
@@ -117,6 +117,69 @@ For disposable environments, qualify copy-on-write filesystem or provider-native
 
 Keep an evidence log and a prioritized frontier in this repository. Each phase is independently reviewable; parallelize independent experiments, not mutually dependent changes. Record rejected ideas and results. Do not mark a phase complete without artifacts and reproducible acceptance evidence.
 
+### Cell campaign
+
+The TinySentry Cell is the primary architectural direction. It is one versioned Linux VM that runs the pinned upstream stack as native processes, without Docker or devservices in the execution path. The VM is the isolation boundary. Inside it, each service keeps its own user, process group, resource limit, logs and readiness check. OCI execution remains the compatibility and portability backend.
+
+The P0–P6 gates still define parity and release qualification. Each cell stage must pass the same application checks as the OCI backend it replaces. Deliver the first native cell before specialized builds or development-cell research. C0 and C1 run in parallel and feed C2. C3–C6 run in parallel once C2 exists.
+
+#### C0 — Clean measurement footing
+
+- [ ] Run the traffic generator on a host separate from the system under test. Pin guest CPU, memory and storage, record an idle noise baseline and reject trials whose idle variance exceeds a declared bound. Resolve the I/O contention behind the [backlog and drain failures](docs/traffic.md#repeatability-and-failure-analysis) before claiming any capacity change.
+- [ ] Break compact startup and prepared reset down by phase: guest boot, Docker and containerd start, container creation, entrypoints, per-service readiness and application initialization. Attribute steady-state memory to daemons, runtime overhead and application processes. The result bounds what removing Docker can save.
+- [ ] Profile CPU and memory per component under traffic-lab replay. C4 specializes only components with a measured share.
+- Exit: repeatable baselines on one isolated host pair, and a phase breakdown showing which costs Docker and devservices actually own.
+
+#### C1 — Service manifest
+
+- [ ] Define one XSH service manifest for the pinned release: command, user, environment, dependencies, application-level readiness, resource budget, state paths, ports and profile membership. Every backend reads it. Cover only the services the pinned release ships. Add no general orchestration features.
+- [ ] Generate the standard and compact Compose deployments from the manifest and pass the existing OCI gates with the generated output.
+- [ ] Pin every runtime image by digest. Most Compose images are pinned by tag only today (`reference/pins.json`), and native artifacts need immutable inputs.
+- [ ] Record the dependency sets that `devservices list-dependencies --offline --json` reports for each pinned Sentry and Snuba mode. Test that the manifest's dev profile provides each set. Devservices stays a compatibility oracle, not a runtime dependency.
+- Exit: `make test` checks manifest invariants and the devservices oracle, and generated Compose passes the OCI gates.
+
+#### C2 — Native cell
+
+- [ ] Unpack the digest-pinned upstream images into per-service read-only root filesystems, so the cell runs the same bytes as the OCI baseline. Do not rebuild anything or merge userspaces. Keep glibc where upstream uses it. Qualify a merged root filesystem or musl one component at a time, later.
+- [ ] Generate the native executor from the manifest. Start with generated systemd units for users, cgroup v2 limits, slices, process groups, restart policy and logs, with XSH owning generation and application readiness. Write a custom supervisor only for a named gap systemd cannot close. Evaluate public fleet VM tooling before adding any VM management.
+- [ ] Keep real protocols on loopback with upstream ports and hostnames.
+- [ ] Build a reproducible, versioned appliance image containing the guest OS, the root filesystems, the units and the lifecycle CLI. Install no Docker or containerd. Cached boot makes no network requests.
+- [ ] Pass the existing compact gates unchanged: `make compact-parity`, SDK issue verification, restart persistence, the ten upstream integration tests and the five-minute mixed replay. Then pass the standard 53-service gates.
+- Exit: a native compact cell passes the same gates as compact OCI on the same host, with C0 phase breakdowns for both.
+
+#### C3 — Prepared appliance state
+
+- [ ] Separate the immutable appliance image, migration-complete identity-neutral state and writable instance state. Clone state with XFS reflinks, qcow2 backing chains and the current archives. Compare reset time, bytes written and failure behavior on one host.
+- [ ] Regenerate credentials and instance identities after every clone.
+- [ ] Keep editable Sentry and Snuba checkouts outside disposable state. Qualify a workspace-sharing mechanism and prove uncommitted edits survive reset.
+- [ ] Keep VM memory snapshots optional for same-owner resets. Never require them for provisioning.
+- Exit: scorecard reset rows measured on the native cell, distinct identities after every clone and no workspace loss.
+
+#### C4 — Specialized components
+
+- [ ] Tune configuration before compilers: ClickHouse caches, merge concurrency and allocator, PostgreSQL settings and the Kafka JVM.
+- [ ] Record each pinned component's upstream build configuration before changing flags. Some optimizations may already apply. ClickHouse compiles some hot paths for several instruction sets, and the official Python images enable PGO and LTO. Measure what remains.
+- [ ] Build specialized variants as standalone Buildlib artifacts: ISA levels (x86-64-v3, x86-64-v4, arm64), ThinLTO, and PGO trained on traffic-lab and Snuba query workloads and validated on held-out seeds. Keep a portable artifact, reject unsupported CPUs at startup, store debug information separately and record build cost.
+- [ ] Treat every rebuilt binary as a new artifact. Record its provenance and license review in `reference/licenses.json` before using it outside private guests.
+- [ ] Measure Unix-domain sockets where both ends support them.
+- Exit: each adopted build or setting has a paired measurement on the C0 hosts and passes the parity gates.
+
+#### C5 — Development cell
+
+- [ ] Map representative Sentry and Snuba tests to the services they require, starting from their existing test fixtures. Start only those services.
+- [ ] Clone test databases cheaply, for example with PostgreSQL template databases and ClickHouse table clones, and preinitialize workers.
+- [ ] Try embedded messaging, local object storage and shared runtimes only behind differential application tests against the native cell. Publish the contract per test class. Send tests that depend on Kafka offsets, rebalances or durability to the native cell.
+- [ ] Find the smallest guest for each test class, trying 4, 2 and 1 GiB.
+- Exit: under one minute from an edit to passing representative tests in isolated state, with no undeclared behavior change.
+
+#### C6 — Capacity and circular optimization
+
+- [ ] Compare OCI, native cell and development cell on identical workloads on the C0 hosts: throughput, ingest-to-query latency, backlog, drain, CPU, memory, storage amplification, startup, reset and cost per passing test.
+- [ ] Qualify 20, 30, 50 and 100 mixed envelopes/s in order, each with three consecutive passes.
+- [ ] Harden Taskbroker receipts in parallel: worker loss after a save and before acknowledgement, replay beyond the receipt window and shutdown.
+- [ ] Extend the independent observer to bounded, continuous instrumentation without recursive telemetry.
+- Exit: a qualified maximum sustainable mixed rate for each backend.
+
 ### P0 — Reference qualification
 
 - [x] Establish fleet-compliant XSH/buildlib bootstrap, task graph, test gates and repository conventions; record any upstream blockers. — `bootstrap/buildlib-tasks` + `tasks/tasks.xsh`, `make test`/`lint`/`reference*`; upstream blockers in `reference/pins.json` and [docs/p0-reference.md](docs/p0-reference.md).
@@ -136,7 +199,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 - [x] Initialize from zero images and volumes, migrate, query by release, restart and verify persistence. Exercise cached startup with outbound networking disabled in a separate guest run.
 - [ ] Qualify readiness under load, log rotation, in-flight shutdown and diagnostics for interrupted initialization.
 - [ ] Validate real Python/Node SDK envelopes, issue/API/UI queries, grouping, release and symbolication workflows, task execution, retention and restart behavior.
-- [ ] Keep OCI execution as the portable baseline. Qualify ctrs and native Linux processes against the same lifecycle and persistence tests after OCI parity. Record user, filesystem, network and resource isolation for each backend.
+- [ ] Keep OCI execution as the portable baseline. Qualify the [native cell](#c2--native-cell) against the same lifecycle and persistence tests. Record user, filesystem, network and resource isolation for each backend.
 - Exit: repeatable fresh install, restart and cached offline startup with reference semantic parity for the declared profile.
 
 ### P2 — Fast state and development loop
@@ -172,7 +235,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 - [ ] Inventory downstream devservices modes, wake/provision/snapshot behavior, test isolation and current provider constraints; use an adapter, not a wholesale rewrite.
 - [ ] Reuse existing devservices dependency descriptions where possible; validate editable source, frontend builds, relevant API/Snuba tests, local SDK traffic and wake/restore.
 - [ ] Compare the existing downstream developer environment against TinySentry on equivalent resources and workload. Include end-to-end task completion and actual billed memory/compute/storage/transfer where available.
-- [ ] Evaluate ctrs/native runtime only when a representative bottleneck is demonstrated; keep Docker/OCI fallback. Preserve resource isolation, certificates and provider lifecycle contracts.
+- [ ] Offer the native cell as an opt-in backend that replaces devservices and Docker where it passes representative workloads. Keep the OCI fallback. Preserve resource isolation, certificates and provider lifecycle contracts.
 - [ ] Owner-approved disposable canary only; no production changes or organization-wide rollout without separate authorization. Keep opt-in and immediate fallback.
 - Exit: demonstrated improvement in cost per successful engineering task, with developer workflow and test parity and no loss of workspace state.
 
@@ -187,7 +250,7 @@ Keep an evidence log and a prioritized frontier in this repository. Each phase i
 
 ## Performance scorecard
 
-These are stretch goals, not evidence or release guarantees. Measure equivalent workloads, configured retention, features and durability on the same host; include all child services and account for shared memory/page cache. Define readiness as a successful end-to-end SDK event visible through the actual API/UI plus ready dependencies. Report aggregate PSS and cgroup memory separately.
+These are stretch goals, not evidence or release guarantees. Measure equivalent workloads, configured retention, features and durability on the same host; include all child services and account for shared memory/page cache. Define readiness as a successful end-to-end SDK event visible through the actual API/UI plus ready dependencies. Report aggregate PSS and cgroup memory separately. Report each row for every backend: OCI, native cell and development cell.
 
 | Metric | Initial target | Frontier target |
 | --- | ---: | ---: |
@@ -215,23 +278,19 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Qualify the 8 GiB distribution first. Start with the
-[five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay).
-Target three consecutive passes on an idle host. [Taskbroker receipts](docs/traffic.md#receipt-qualification)
-blocked eight repeated saves across three reassignments. Test worker loss
-after a save and before acknowledgement. Qualify 20, 30, 50 and 100 mixed
-envelopes/s in order. The 30,000-item generator passed offline tests.
-Live trials still share guest resources with the sender. Move dispatch
-to a separate generator and measure observer overhead with paired runs.
-For development, target less than a minute from an edit to passing representative Sentry and Snuba tests in isolated state.
-Keep `make compact-parity` as a regression gate and extend the
-[behavioral matrix](docs/compatibility.md)
-with Replay, native symbolication and alert delivery. Compare compact and
-independent consumers across offset commits, pooled failures and shutdown.
-Extend the [editable checkout tests](docs/compatibility.md#development-checks)
-to isolated databases and preserve edits across resets. Separate the
-[verified application inputs](docs/full.md#two-offline-installations-from-one-disk)
-from the private guest's operating system and Docker state. Keep memory
-snapshots for same-owner resets. Smaller guests and native processor
-ports are independent research targets. Review source publication and
-binary redistribution separately.
+Start the [cell campaign](#cell-campaign) with C0 and C1 in parallel.
+Move traffic dispatch to a separate generator host and record an idle
+noise baseline. Then rerun the
+[five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay)
+until it passes three times in a row. Break compact startup and prepared reset down by phase to
+bound what removing Docker can save. Alongside that, write the service manifest,
+digest-pin its images and generate the compact Compose deployment from
+it. As soon as generated Compose passes, bring up the first native
+compact cell from the unpacked upstream images.
+
+Keep `make compact-parity` as a regression gate. Continue
+[Taskbroker receipt](docs/traffic.md#receipt-qualification) hardening
+with worker loss after a save and before acknowledgement. Extend the
+[behavioral matrix](docs/compatibility.md) with Replay, native
+symbolication and alert delivery. Review source publication and binary
+redistribution separately.
