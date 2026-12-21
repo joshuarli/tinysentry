@@ -134,7 +134,7 @@ The P0–P6 gates still define parity and release qualification. Each cell stage
 
 - [ ] Define one XSH service manifest for the pinned release: command, user, environment, dependencies, application-level readiness, resource budget, state paths, ports and profile membership. Every backend reads it. Cover only the services the pinned release ships. Add no general orchestration features.
 - [ ] Generate the standard and compact Compose deployments from the manifest and pass the existing OCI gates with the generated output.
-- [ ] Pin every runtime image by digest. Most Compose images are pinned by tag only today (`reference/pins.json`), and native artifacts need immutable inputs.
+- [ ] Give the three locally built images (`tinysentry-web`, `tinysentry-clickhouse` and `tinysentry-cleanup`) content digests the cell can unpack. The overlays in `oci/errors.json` and `oci/full.json` already pin the 15 upstream runtime images by digest. The local images are tracked only by archive checksum.
 - [ ] Record the dependency sets that `devservices list-dependencies --offline --json` reports for each pinned Sentry and Snuba mode. Test that the manifest's dev profile provides each set. Devservices stays a compatibility oracle, not a runtime dependency.
 - Exit: `make test` checks manifest invariants and the devservices oracle, and generated Compose passes the OCI gates.
 
@@ -284,7 +284,7 @@ noise baseline. Then rerun the
 [five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay)
 until it passes three times in a row. Break compact startup and prepared reset down by phase to
 bound what removing Docker can save. Alongside that, write the service manifest,
-digest-pin its images and generate the compact Compose deployment from
+give the local images content digests and generate the compact Compose deployment from
 it. As soon as generated Compose passes, bring up the first native
 compact cell from the unpacked upstream images.
 
