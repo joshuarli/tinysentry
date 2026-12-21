@@ -11,6 +11,7 @@ proc checkout(app: Str, directory: Str) -> Result[Path, Error] {
 }
 
 proc main() {
+  guard args.is_empty() or args == ["trace"] else { fail "unknown development workload" }
   let sentry = checkout("sentry", e"TINYSENTRY_SENTRY_SRC"?)?
   if args == ["trace"] {
     let python = e"TINYSENTRY_SENTRY_PYTHON"?

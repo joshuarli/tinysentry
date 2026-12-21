@@ -55,6 +55,7 @@ test identity_does_not_expose_local_credentials { |ctx|
 
 test explicit_lifecycle {
   assert profiles.targets(["dev-test"])? == ["dev-test"]
+  assert profiles.targets(["dev-trace"])? == ["dev-trace"]
   assert profiles.targets(["dev-test", "--collect-only"]) is Err(_)
   assert profiles.targets(["init"])? == ["full-init"]
   assert profiles.targets(["up", "--profile", "compact"])? == ["compact-up"]

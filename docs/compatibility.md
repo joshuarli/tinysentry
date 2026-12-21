@@ -43,6 +43,15 @@ not certify the wider feature. Recheck against each new upstream pin.
 
 ## Development checks
 
+Run `./tinysentry dev-plan sentry minimal` or
+`./tinysentry dev-plan snuba containerized-profiles` to inspect the pinned
+mode without starting services. The JSON lists local Compose and supervisor
+requirements by owning repository. Each unresolved entry names a remote
+repository and mode missing from the inventory. Treat it as required.
+The planner follows nested modes and rejects cycles and unknown modes.
+It does not certify a test as service-independent. Only the explicit
+`dev-test` and `dev-trace` selections below run without service startup.
+
 Run the [synthetic traffic and comparison gates](traffic.md) on disposable
 standard and compact guests before accepting a new execution architecture.
 Application comparisons cover messages and issue grouping. The live cases

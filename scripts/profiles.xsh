@@ -32,10 +32,11 @@ export proc relay_id(credentials: Str) -> Result[Str, Error] {
 ## Resolve only known actions, without forwarding arbitrary arguments to Buildlib.
 export proc targets(argv: List[Str]) -> Result[List[Str], Error] {
   return Ok(["dev-test"]) when argv == ["dev-test"]
+  return Ok(["dev-trace"]) when argv == ["dev-trace"]
   return Ok(["full-init"]) when argv == ["init"]
   return Ok(["full-standard", "up"]) when argv == ["up", "--profile", "standard"]
   return Ok(["compact-up"]) when argv == ["up", "--profile", "compact"]
   return Ok(["stop"]) when argv == ["stop", "--profile", "standard"]
   return Ok(["compact-stop"]) when argv == ["stop", "--profile", "compact"]
-  fail "expected init, identity, dev-test, status, logs SERVICE or up/stop --profile standard|compact"
+  fail "expected init, identity, dev-test, dev-trace, status, logs SERVICE or up/stop --profile standard|compact"
 }

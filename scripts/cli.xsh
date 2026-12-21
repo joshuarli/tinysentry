@@ -1,10 +1,17 @@
 use profiles
+use workloads
 
 proc main() {
   let docker = ["--host", "unix:///var/run/docker.sock"]
   let project = "label=com.docker.compose.project=tinysentry"
   if args == ["--help"] or args.is_empty() {
-    print "tinysentry init | identity | dev-test | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
+    print "tinysentry init | identity | dev-test | dev-trace | dev-plan sentry|snuba MODE | up --profile standard|compact | status | logs SERVICE | stop --profile standard|compact"
+    return
+  }
+  if args.len() == 3 and args[0] == "dev-plan" {
+    let facts = json.decode(p"reference/upstream-facts.json".read_text()?)?
+    let configs = json.get(facts, ["devservices", "configs"], null).require(Map[Any])?
+    print (json.encode(workloads.requirements(configs, args[1], args[2])?)?)
     return
   }
   if args == ["identity"] {
