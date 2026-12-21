@@ -37,6 +37,9 @@ proc expand(configs: Map[Any], app: Str, mode: Str, parents: List[Str]) -> Resul
 
 ## Keep missing remote configs visible even when another dependency resolves.
 export proc requirements(configs: Map[Any], app: Str, mode: Str) -> Result[Requirements, Error] {
-  let _ = app.require(Application)?
-  expand(configs, app, mode, [])
+  let root = match app.require(Application)? {
+    Sentry => "sentry"
+    Snuba => "snuba"
+  }
+  expand(configs, root, mode, [])
 }

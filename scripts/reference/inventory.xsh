@@ -458,33 +458,35 @@ proc build_inventory(root: Path) -> Result[Map[Any], Error] {
   Ok(inventory)
 }
 
+enum Operation: Str { Write = "--write", Check = "--check", Display = "" }
+
 proc main() -> Result[Int, Error] {
   let root = process.script_path()?.resolve()?.parent().parent().parent()
-  let mode = if ! args.is_empty() { args[0] } else { "" }
+  let mode = if args.is_empty() { Display } else { args[0].require(Operation)? }
   let inventory = build_inventory(root)?
   let encoded = json.encode(inventory, pretty: true)?
   let output = encoded + "\n"
   let target = fp"{root}/reference/inventory.json"
-  if mode in ["--write", "--check"] {
+  if mode != Display {
     let profile = load_json(fp"{root}/reference/compose/feature-complete.json")?
     for compact in [false, true] {
       let name = if compact { "compact" } else { "prefork" }
       let overlay = fp"{root}/oci/{name}-profiles.yaml"
       let content = consumers.exclusions(profile, compact)?
-      if mode == "--write" {
+      if mode == Write {
         overlay.write_atomic(content)
       } else {
         guard overlay.read_text()? == content else { fail f"stale {name} profiles, run make reference" }
       }
     }
   }
-  if mode == "--write" {
+  if mode == Write {
     target.write(output)
     print f"wrote {target}"
     return Ok(0)
   }
 
-  if mode == "--check" {
+  if mode == Check {
     guard target.exists() else {
       fail "reference/inventory.json is missing; run scripts/reference/inventory.xsh --write"
     }
@@ -497,12 +499,8 @@ proc main() -> Result[Int, Error] {
     return Ok(0)
   }
 
-  if mode == "" {
-    print $encoded
-    return Ok(0)
-  }
-
-  fail f"unknown argument: {mode}"
+  print $encoded
+  Ok(0)
 }
 
 exit main()?

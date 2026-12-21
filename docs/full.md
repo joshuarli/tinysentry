@@ -854,7 +854,8 @@ and only the expected executables in the two daemon units. Stop other
 workloads before measuring. Record guest `available_kib` separately.
 Private dirty memory overlaps PSS. Neither should be added to cgroup usage.
 
-The [compact overlay](../oci/compact.yaml) retains the full profile's
+The [compact overlay](../oci/compact.yaml) and its
+[generated profiles](../oci/compact-profiles.yaml) retain the full profile's
 53 roles in 23 containers. Twenty-one remain independent, including
 both APIs. The [Django group](#shared-django-consumers) hosts fourteen
 pipelines and a second parent hosts eighteen Snuba background commands.
