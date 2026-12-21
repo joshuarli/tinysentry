@@ -1,5 +1,13 @@
 use parity
 
+test population_extends_the_common_application_checks {
+  let common = parity.application_cases(false)
+  assert common == ["test_login.py", "test_cron.py", "test_maps.py"]
+  assert parity.application_cases(true) == [@common, "test_population.py"]
+  assert set.from(parity.integration_cases()).len() == 10
+  assert "_integration-test/test_01_basics.py::test_receive_event" in parity.integration_cases()
+}
+
 test grouping_needs_the_right_pair {
   assert parity.grouped(["1", "1", "2", "3"])
   assert !parity.grouped(["1", "2", "1", "3"])

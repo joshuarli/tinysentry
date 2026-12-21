@@ -27,40 +27,6 @@ services:
       test: ["CMD", "python3", "/opt/group.py", "health"]
       start_period: 120s
       start_interval: 3s
-  snuba-eap-items-consumer:
-    profiles: !override [independent]
-  snuba-group-attributes-consumer:
-    profiles: !override [independent]
-  snuba-issue-occurrence-consumer:
-    profiles: !override [independent]
-  snuba-metrics-consumer:
-    profiles: !override [independent]
-  snuba-outcomes-accepted-consumer:
-    profiles: !override [independent]
-  snuba-outcomes-billing-consumer:
-    profiles: !override [independent]
-  snuba-outcomes-consumer:
-    profiles: !override [independent]
-  snuba-profiling-functions-consumer:
-    profiles: !override [independent]
-  snuba-profiling-profile-chunks-consumer:
-    profiles: !override [independent]
-  snuba-profiling-profiles-consumer:
-    profiles: !override [independent]
-  snuba-replacer:
-    profiles: !override [independent]
-  snuba-replays-consumer:
-    profiles: !override [independent]
-  snuba-subscription-consumer-eap-items:
-    profiles: !override [independent]
-  snuba-subscription-consumer-events:
-    profiles: !override [independent]
-  snuba-subscription-consumer-metrics:
-    profiles: !override [independent]
-  snuba-subscription-consumer-transactions:
-    profiles: !override [independent]
-  snuba-transactions-consumer:
-    profiles: !override [independent]
   clickhouse:
     mem_limit: 2g
     volumes:

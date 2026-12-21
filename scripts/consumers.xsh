@@ -52,3 +52,12 @@ export proc topology(profile: Any, compact: Bool) -> Result[List[Str], Error] {
   let grouped = if compact { ["events-consumer", "snuba-errors-consumer"] } else { ["events-consumer"] }
   Ok([@independent, @grouped])
 }
+
+## Compose keeps the original services available under the independent profile.
+export proc exclusions(profile: Any, compact: Bool) -> Result[Str, Error] {
+  let original = json.get(profile, ["services"], null).require(Record)?
+  let active = topology(profile, compact)?
+  let disabled = [key for key in original.keys() if key not in active] |> sort
+  let entries = [f"  {key}:\n    profiles: !override [independent]\n" for key in disabled]
+  Ok("services:\n" + entries.join(""))
+}

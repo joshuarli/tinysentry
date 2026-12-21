@@ -1,4 +1,5 @@
 ##! Build the deterministic TinySentry P0 reference inventory from committed upstream snapshots.
+use consumers
 
 const EXPECTED_FEATURE_SERVICES = 53
 const EXPECTED_ERRORS_SERVICES = 28
@@ -464,6 +465,19 @@ proc main() -> Result[Int, Error] {
   let encoded = json.encode(inventory, pretty: true)?
   let output = encoded + "\n"
   let target = fp"{root}/reference/inventory.json"
+  if mode in ["--write", "--check"] {
+    let profile = load_json(fp"{root}/reference/compose/feature-complete.json")?
+    for compact in [false, true] {
+      let name = if compact { "compact" } else { "prefork" }
+      let overlay = fp"{root}/oci/{name}-profiles.yaml"
+      let content = consumers.exclusions(profile, compact)?
+      if mode == "--write" {
+        overlay.write_atomic(content)
+      } else {
+        guard overlay.read_text()? == content else { fail f"stale {name} profiles, run make reference" }
+      }
+    }
+  }
   if mode == "--write" {
     target.write(output)
     print f"wrote {target}"

@@ -80,15 +80,10 @@ proc suite(root: Path) {
     run chmod 644 nginx-compact.conf
   }
   let group = if shared { f":{root}/oci/prefork.yaml" } else { "" }
-  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{snuba_overlay}{group}{small}"
+  let mode = if compact { "compact" } else { "prefork" }
+  let membership = if shared { f":{root}/oci/{mode}-profiles.yaml" } else { "" }
+  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{snuba_overlay}{group}{small}{membership}"
   let paths = e"PATH"?
-  let selected = [
-    "test_initial_redirect", "test_asset_internal_rewrite", "test_memcached_django_cache",
-    "test_valkey_sentry_cache", "test_receive_event", "test_cleanup_crons_running",
-    "test_receive_transaction_events", "test_receive_user_feedback_events",
-    "test_receive_metrics_events", "test_receive_logs_events",
-  ]
-  let cases = [f"_integration-test/test_01_basics.py::{name}" for name in selected]
   env ({COMPOSE_FILE: files, COMPOSE_PROJECT_NAME: "tinysentry", COMPOSE_PROFILES: "feature-complete",
         DOCKER_HOST: "unix:///var/run/docker.sock", SENTRY_BIND: "127.0.0.1:9000", SENTRY_TEST_HOST: BASE,
         PATH: f"{root}/.work/tmp/pytest-env/bin:{paths}"}) {
@@ -131,18 +126,12 @@ proc suite(root: Path) {
       let snapshot = fp"../{args[0]}.json"
       if snapshot.exists() { snapshot.remove() }
       if result.exists() { result.remove() }
-      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test:{root}/tests/upstream", PYTHONDONTWRITEBYTECODE: "1"}) {
-        let population = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py", "test_population.py"]]
-        run --timeout=900s ../pytest-env/bin/pytest -q --tb=no -p conftest -p population_snapshot --noconftest -p no:cacheprovider @population
-      }
+      parity.application(root, true)
       result.rename(to: snapshot)
     } else if args == ["compact-parity"] {
       let offline = fp"{root}/tests/fixtures/offline_worker.py".read_text()?
       run --timeout=120s docker compose exec -T taskworker python -B -c $offline
-      env ({PYTHONPATH: f"{root}/.work/tmp/tinysentry/_integration-test:{root}/tests/upstream", PYTHONDONTWRITEBYTECODE: "1"}) {
-        let parity_cases = [fp"{root}/tests/upstream/{file}" for file in ["test_login.py", "test_cron.py", "test_maps.py"]]
-        run --timeout=600s ../pytest-env/bin/pytest -q --tb=no -p conftest -p population_snapshot --noconftest -p no:cacheprovider @parity_cases
-      }
+      parity.application(root, false)
     } else if args[0] in PROBES {
       let fixture = p"_integration-test/test_compact.py"
       guard !fixture.exists() else { fail "fixture path already in use" }
@@ -153,11 +142,11 @@ proc suite(root: Path) {
       let options = if args[0] == "compact-first" { ["--noconftest"] } else { [] }
       run --timeout=600s ../pytest-env/bin/pytest -q --tb=no @options f"{fixture}::{test_name}"
     } else if !start {
+      let cases = parity.integration_cases()
       run --timeout=1200s ../pytest-env/bin/pytest -q --tb=no @cases
     }
     if shared {
       cd (root) {
-        let mode = if compact { "compact" } else { "prefork" }
         let _ = run.text sh scripts/xsh/run scripts/reference/memory.xsh tinysentry $mode
       }
     }

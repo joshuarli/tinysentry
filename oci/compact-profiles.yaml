@@ -1,0 +1,61 @@
+services:
+  attachments-consumer:
+    profiles: !override [independent]
+  ingest-feedback-events:
+    profiles: !override [independent]
+  ingest-monitors:
+    profiles: !override [independent]
+  ingest-occurrences:
+    profiles: !override [independent]
+  metrics-consumer:
+    profiles: !override [independent]
+  monitors-clock-tasks:
+    profiles: !override [independent]
+  monitors-clock-tick:
+    profiles: !override [independent]
+  post-process-forwarder-errors:
+    profiles: !override [independent]
+  post-process-forwarder-issue-platform:
+    profiles: !override [independent]
+  post-process-forwarder-transactions:
+    profiles: !override [independent]
+  process-spans:
+    profiles: !override [independent]
+  snuba-eap-items-consumer:
+    profiles: !override [independent]
+  snuba-group-attributes-consumer:
+    profiles: !override [independent]
+  snuba-issue-occurrence-consumer:
+    profiles: !override [independent]
+  snuba-metrics-consumer:
+    profiles: !override [independent]
+  snuba-outcomes-accepted-consumer:
+    profiles: !override [independent]
+  snuba-outcomes-billing-consumer:
+    profiles: !override [independent]
+  snuba-outcomes-consumer:
+    profiles: !override [independent]
+  snuba-profiling-functions-consumer:
+    profiles: !override [independent]
+  snuba-profiling-profile-chunks-consumer:
+    profiles: !override [independent]
+  snuba-profiling-profiles-consumer:
+    profiles: !override [independent]
+  snuba-replacer:
+    profiles: !override [independent]
+  snuba-replays-consumer:
+    profiles: !override [independent]
+  snuba-subscription-consumer-eap-items:
+    profiles: !override [independent]
+  snuba-subscription-consumer-events:
+    profiles: !override [independent]
+  snuba-subscription-consumer-metrics:
+    profiles: !override [independent]
+  snuba-subscription-consumer-transactions:
+    profiles: !override [independent]
+  snuba-transactions-consumer:
+    profiles: !override [independent]
+  transactions-consumer:
+    profiles: !override [independent]
+  uptime-results:
+    profiles: !override [independent]

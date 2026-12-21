@@ -1,0 +1,27 @@
+services:
+  attachments-consumer:
+    profiles: !override [independent]
+  ingest-feedback-events:
+    profiles: !override [independent]
+  ingest-monitors:
+    profiles: !override [independent]
+  ingest-occurrences:
+    profiles: !override [independent]
+  metrics-consumer:
+    profiles: !override [independent]
+  monitors-clock-tasks:
+    profiles: !override [independent]
+  monitors-clock-tick:
+    profiles: !override [independent]
+  post-process-forwarder-errors:
+    profiles: !override [independent]
+  post-process-forwarder-issue-platform:
+    profiles: !override [independent]
+  post-process-forwarder-transactions:
+    profiles: !override [independent]
+  process-spans:
+    profiles: !override [independent]
+  transactions-consumer:
+    profiles: !override [independent]
+  uptime-results:
+    profiles: !override [independent]
