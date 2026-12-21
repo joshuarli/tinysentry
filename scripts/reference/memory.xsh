@@ -7,15 +7,16 @@ proc metric(lines: List[Str], key: Str) -> Result[Int, Error] {
   Ok(values[0][key.byte_len()..].trim() as Int)
 }
 
-proc sample(project: Str) {
+proc sample(selection: List[Str], attribution: Bool) {
+  let project = selection[0]
   guard project in ["tinysentry", "sentry-self-hosted"] else { fail "unknown Compose project" }
   let parent = env.get_or("TINYSENTRY_SLICE", "system.slice")?
   guard parent in ["system.slice", "tinysentry.slice"] else { fail "unsupported Docker cgroup parent" }
   let selector = f"label=com.docker.compose.project={project}"
   let format = "{{.ID}} {{.Label \"com.docker.compose.service\"}}"
   let rows = (run.text docker --host "unix:///var/run/docker.sock" ps --filter $selector --no-trunc --format $format).trim().lines()
-  let compact = args == ["tinysentry", "compact"]
-  let shared = compact or args == ["tinysentry", "prefork"]
+  let compact = selection == ["tinysentry", "compact"]
+  let shared = compact or selection == ["tinysentry", "prefork"]
   if shared {
     let profile = json.decode(p"reference/compose/feature-complete.json".read_text()?)?
     let expected = consumers.topology(profile, compact)?
@@ -29,7 +30,7 @@ proc sample(project: Str) {
       guard f"{snuba_id} snuba-errors-consumer" in rows else { fail "missing healthy Snuba group" }
     }
   } else {
-    guard args.len() == 1 and (rows.len() == 28 or rows.len() == 53) else { fail "unexpected running container count" }
+    guard selection.len() == 1 and (rows.len() == 28 or rows.len() == 53) else { fail "unexpected running container count" }
   }
   var processes = 0
   var pss_kib = 0
@@ -71,8 +72,17 @@ proc sample(project: Str) {
     }
   }
   guard set.from([s.service for s in services]).len() == rows.len() else { fail "duplicate service" }
+  if attribution {
+    let runtime = rollup.runtime(p"/sys/fs/cgroup/system.slice", p"/proc", rows.len())?
+    let available = rollup.kib(p"/proc/meminfo".read_lines()?, "MemAvailable")?
+    print (json.encode({project: project, containers: rows.len(), processes: processes, pss_kib: pss_kib,
+      cgroup_bytes: cgroup_bytes, services: services, runtime: runtime, available_kib: available})?)
+    return
+  }
   print (json.encode({project: project, containers: rows.len(), processes: processes, pss_kib: pss_kib, cgroup_bytes: cgroup_bytes, services: services})?)
 }
 
-exit 2 unless args.len() == 1 or args == ["tinysentry", "prefork"] or args == ["tinysentry", "compact"]
-sample(args[0])
+let attribution = !args.is_empty() and args[0] == "--runtime"
+let selection = if attribution { args[1..] } else { args }
+exit 2 unless selection.len() == 1 or selection == ["tinysentry", "prefork"] or selection == ["tinysentry", "compact"]
+sample(selection, attribution)

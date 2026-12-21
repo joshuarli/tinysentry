@@ -840,6 +840,20 @@ large host, stop the compact profile and run
 
 ### Execution and checks
 
+`make reference` derives the prefork and compact profile overrides from the
+same consumer groups used for runtime checks. `make reference-check` rejects
+drift. Include the matching `oci/*-profiles.yaml` last when inspecting the
+merged Compose configuration outside the suite.
+
+On an isolated systemd guest, run
+`sh scripts/xsh/run scripts/reference/memory.xsh --runtime tinysentry compact`
+as root at readiness, under load and after drain. The additional `runtime`
+object reports dockerd, containerd and shim PSS in KiB separately from
+application `pss_kib`. The sample requires one shim per running container
+and only the expected executables in the two daemon units. Stop other
+workloads before measuring. Record guest `available_kib` separately.
+Private dirty memory overlaps PSS. Neither should be added to cgroup usage.
+
 The [compact overlay](../oci/compact.yaml) retains the full profile's
 53 roles in 23 containers. Twenty-one remain independent, including
 both APIs. The [Django group](#shared-django-consumers) hosts fourteen

@@ -135,7 +135,8 @@ The P0–P6 gates still define parity and release qualification. Each cell stage
 - [ ] Define one XSH service manifest for the pinned release: command, user, environment, dependencies, application-level readiness, resource budget, state paths, ports and profile membership. Every backend reads it. Cover only the services the pinned release ships. Add no general orchestration features.
 - [ ] Generate the standard and compact Compose deployments from the manifest and pass the existing OCI gates with the generated output.
 - [ ] Give the three locally built images (`tinysentry-web`, `tinysentry-clickhouse` and `tinysentry-cleanup`) content digests the cell can unpack. The overlays in `oci/errors.json` and `oci/full.json` already pin the 15 upstream runtime images by digest. The local images are tracked only by archive checksum.
-- [ ] Record the dependency sets that `devservices list-dependencies --offline --json` reports for each pinned Sentry and Snuba mode. Test that the manifest's dev profile provides each set. Devservices stays a compatibility oracle, not a runtime dependency.
+- [ ] Compare the service-wide `devservices list-dependencies --offline --json` tree against the [mode planner](docs/compatibility.md#development-checks). The pinned command has no mode selector. Resolve missing remote configs, then verify each mode against the development profile.
+- [ ] Share the application checks across backends. The parity and population suites share case selection and execution. Worker probes, service identity, shutdown and storage checks still need native implementations.
 - Exit: `make test` checks manifest invariants and the devservices oracle, and generated Compose passes the OCI gates.
 
 #### C2 — Native cell
@@ -278,7 +279,9 @@ Downstream north star: cost per successfully completed representative engineerin
 
 ## Immediate next step
 
-Start the [cell campaign](#cell-campaign) with C0 and C1 in parallel.
+Continue [C0 and C1](#cell-campaign) in parallel. Compare application and
+daemon PSS using the [runtime sampler](docs/full.md#execution-and-checks).
+Qualify the generated compact and prefork profile overrides on Linux.
 Move traffic dispatch to a separate generator host and record an idle
 noise baseline. Then rerun the
 [five-minute mixed replay gate](docs/traffic.md#qualify-five-minutes-of-mixed-replay)

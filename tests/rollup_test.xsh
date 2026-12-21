@@ -47,3 +47,27 @@ test offline_startup_accounts_for_the_full_profile {
   assert python == 13568751
   assert dirty == 12971412
 }
+
+test runtime_separates_daemons_and_rejects_partial_samples { |ctx|
+  let root = test.temp_dir(ctx, name: "runtime")?
+  let procs = fp"{root}/containerd.service/cgroup.procs"
+  for unit in ["docker", "containerd"] {
+    fp"{root}/{unit}.service".mkdir()
+  }
+  fp"{root}/docker.service/cgroup.procs".write("1\n")
+  procs.write("2\n3\n4\n")
+  let names = ["dockerd", "containerd", "containerd-shim-runc-v2", "containerd-shim-runc-v2"]
+  for i in range(names.len()) {
+    let dir = fp"{root}/{i + 1}"
+    dir.mkdir()
+    let name = names[i]
+    run ln -s $name fp"{dir}/exe"
+    fp"{dir}/smaps_rollup".write(f"Pss: {i + 1} kB\n")
+  }
+  let sample = rollup.runtime(root, root, 2)?
+  assert sample.dockerd_kib == 1 and sample.containerd_kib == 2
+  assert sample.shims_kib == 7 and sample.shims == 2
+  assert rollup.runtime(root, root, 3) is Err(_)
+  procs.write("2\n3\n3\n")
+  assert rollup.runtime(root, root, 2) is Err(_)
+}
