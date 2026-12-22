@@ -1,0 +1,85 @@
+{
+  "services": {
+    "clickhouse": {
+      "volumes": [
+        "../../../oci/replicated-clickhouse.xml:/etc/clickhouse-server/config.d/replicated.xml:ro"
+      ]
+    },
+    "snuba-api": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-eap-items-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-errors-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-group-attributes-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-issue-occurrence-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-metrics-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-outcomes-accepted-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-outcomes-billing-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-outcomes-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-profiling-functions-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-profiling-profile-chunks-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-profiling-profiles-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-replacer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-replays-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-subscription-consumer-eap-items": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-subscription-consumer-events": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-subscription-consumer-metrics": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-subscription-consumer-transactions": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    },
+    "snuba-transactions-consumer": {
+      "environment": {"SNUBA_SETTINGS": "/etc/snuba/replicated_snuba.py"},
+      "volumes": ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+    }
+  }
+}

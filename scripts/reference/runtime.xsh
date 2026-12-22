@@ -24,11 +24,14 @@ proc compose(candidate: Bool) -> Result[List[Str], Error] {
     guard candidate and full else { fail "exec Snuba requires a full candidate" }
     startup.check_consumer(fp"{root}/rust_consumer.py")
   }
+  let replicated = candidate and startup.replicated(fp"{root}")?
+  guard !replicated or full else { fail "replicated ClickHouse requires a full candidate" }
+  let storage = if replicated { ["-f", "oci/replicated.json"] } else { [] }
   let consumers = if reexec { ["-f", "oci/snuba.json"] } else { [] }
   let probes = if parallel { ["-f", "oci/startup.json"] } else { [] }
   let argv = ["--host", "unix:///var/run/docker.sock", "compose", "-p", project, "--project-directory", root,
               "--env-file", f"{root}/.env", "--env-file", f"{root}/.env.custom",
-              "-f", f"{root}/docker-compose.yml", @overlay, @experiment, @probes, @consumers]
+              "-f", f"{root}/docker-compose.yml", @overlay, @experiment, @probes, @consumers, @storage]
   let resolved = run.text docker @argv config --format json
   let spec = json.decode(resolved)?
   let services = json.get(spec, ["services"], {}).require(Map[Any])?
@@ -252,7 +255,7 @@ proc qualify(dc: List[Str], candidate: Bool) {
   print "all four events and three issues persisted"
 }
 
-proc acquire(settings: Str, offline: Bool) {
+proc acquire(settings: Str, offline: Bool, replicated: Bool) {
   p".work/tmp".mkdir()
   guard !p".work/tmp/tinysentry".exists() else { fail "candidate already exists, refusing to initialize over it" }
   let pins = json.decode(p"reference/pins.json".read_text()?)?
@@ -277,6 +280,9 @@ proc acquire(settings: Str, offline: Bool) {
   run mkdir -m 700 $root
   run tar -xzf $archive --strip-components=1 -C $root
   fp"{root}/.env.custom".write(settings)
+  if replicated {
+    fp"{root}/.clickhouse".write("replicated\n")
+  }
   let recipe = fp"{root}/sentry/Dockerfile"
   let source = recipe.read_text()?
   let zip = f"{plugin}.zip#sha256=0d5d1a6f5b4e0d370214a23ccca87a9d2b0d88215b2abaaec47184513cc9dca2"
@@ -342,7 +348,9 @@ proc main() {
   if args == ["errors", "init"] or (args.len() == 2 and args[0] == "full" and args[1] in ["init", "seed", "restore"]) {
     guard !startup.reexec() else { fail "initialize before enabling exec Snuba" }
     let profile = if args[0] == "full" { "feature-complete" } else { "errors-only" }
-    acquire(SETTINGS.replace("errors-only", with: profile), args[1] == "restore")
+    let replicated = startup.replication()?
+    guard !replicated or args == ["full", "init"] else { fail "replicated ClickHouse requires make full-init" }
+    acquire(SETTINGS.replace("errors-only", with: profile), args[1] == "restore", replicated)
     initialize(compose(true)?, profile, args[1])
     return
   }

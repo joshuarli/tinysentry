@@ -79,6 +79,54 @@ test staged_snuba_waits_for_fresh_heartbeats_and_bounds_clickhouse {
   }
 }
 
+test replicated_layout_is_fixed_at_initialization { |ctx|
+  let root = test.temp_dir(ctx, name: "layout")?
+  assert !startup.replicated(root)?
+  env ({TINYSENTRY_CLICKHOUSE: "replicated"}) {
+    assert startup.replicated(root) is Err(_)
+  }
+  let marker = fp"{root}/.clickhouse"
+  marker.write("replicated\n")
+  assert startup.replicated(root)?
+  marker.write("other\n")
+  assert startup.replicated(root) is Err(_)
+}
+
+test replicated_layout_requires_a_full_initialization { |ctx|
+  let root = test.temp_dir(ctx, name: "replicated")?
+  let launcher = p"scripts/xsh/run".resolve()?
+  let script = p"scripts/reference/runtime.xsh".resolve()?
+  cd (root) {
+    for argv in [["errors", "init"], ["full", "seed"], ["full", "restore"]] {
+      let result = env ({TINYSENTRY_CLICKHOUSE: "replicated"}) {
+        run.capture --text sh $launcher $script @argv
+      }?
+      assert !result.status.ok
+      assert "replicated ClickHouse requires make full-init" in result.stderr
+      assert !p".work/tmp/tinysentry".exists()?
+    }
+  }?
+}
+
+test replicated_overlay_reaches_every_snuba_process {
+  let original = json.decode(p"reference/compose/feature-complete.json".read_text()?)?
+  let services = json.get(original, ["services"], {}).require(Map[Any])?
+  let overlay = json.decode(p"oci/replicated.json".read_text()?)?
+  let changes = json.get(overlay, ["services"], {}).require(Record)?
+  let configured = collect {
+    for {key, value} in services {
+      yield key when json.get(value, ["environment", "SNUBA_SETTINGS"], null) != null
+    }
+  }
+  assert configured.len() == 19
+  assert set.from(changes.keys()) == set.from([@configured, "clickhouse"])
+  for key in configured {
+    let settings = json.get(changes, [key, "environment"], {}).require(Record)?
+    assert json.get(settings, ["SNUBA_SETTINGS"], "").require(Str)? == "/etc/snuba/replicated_snuba.py"
+    assert json.get(changes, [key, "volumes"], []).require(List[Str])? == ["../../../oci/replicated_snuba.py:/etc/snuba/replicated_snuba.py:ro"]
+  }
+}
+
 test unknown_consumer_experiment_fails_closed {
   env ({TINYSENTRY_SNUBA: "invalid"}) {
     assert startup.reexec() is Err(_)

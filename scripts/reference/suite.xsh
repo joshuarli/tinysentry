@@ -71,6 +71,9 @@ proc suite(root: Path) {
   let snuba_overlay = if reexec { f":{root}/oci/snuba.json" } else { "" }
   let compact = args[0] in COMPACT
   guard !compact or (!reexec and kafka == "default") else { fail "compact mode owns the Snuba and Kafka settings" }
+  let replicated = startup.replicated(p".")?
+  guard !compact or !replicated else { fail "compact mode requires single-node ClickHouse" }
+  let storage = if replicated { f":{root}/oci/replicated.json" } else { "" }
   let small = if compact { f":{root}/oci/compact.yaml" } else { "" }
   let shared = compact or args == ["prefork"] or args == ["prefork-up"]
   let start = args[0] in ["prefork-up", "compact-up"]
@@ -82,7 +85,7 @@ proc suite(root: Path) {
   let group = if shared { f":{root}/oci/prefork.yaml" } else { "" }
   let mode = if compact { "compact" } else { "prefork" }
   let membership = if shared { f":{root}/oci/{mode}-profiles.yaml" } else { "" }
-  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{snuba_overlay}{group}{small}{membership}"
+  let files = f"docker-compose.yml:{root}/oci/errors.json:{root}/oci/full.json{extra}{probes}{snuba_overlay}{storage}{group}{small}{membership}"
   let paths = e"PATH"?
   env ({COMPOSE_FILE: files, COMPOSE_PROJECT_NAME: "tinysentry", COMPOSE_PROFILES: "feature-complete",
         DOCKER_HOST: "unix:///var/run/docker.sock", SENTRY_BIND: "127.0.0.1:9000", SENTRY_TEST_HOST: BASE,

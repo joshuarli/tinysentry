@@ -224,6 +224,38 @@ the heartbeat-file checks are unchanged. This does not bypass schema
 validation or topic creation. Regenerate caches after changing the
 initializer or its inputs.
 
+## Replicated ClickHouse layout
+
+Snuba supports two table layouts. The default `self_hosted` settings use
+one ClickHouse server with plain merge tree tables. The distributed
+settings create `Replicated*MergeTree` tables, route queries through
+`Distributed` tables and run schema changes `ON CLUSTER`. Choose the second
+layout to exercise those code paths on one machine:
+
+```sh
+TINYSENTRY_CLICKHOUSE=replicated make full-init
+make up
+```
+
+The choice applies only to `make full-init`. The initializer records it in
+the instance directory and later commands read it from there, because
+existing tables cannot change engines. The seed, restore, errors-only and
+compact commands refuse this layout.
+
+[`oci/replicated-clickhouse.xml`](../oci/replicated-clickhouse.xml) starts
+[ClickHouse Keeper](https://clickhouse.com/docs/guides/sre/keeper/clickhouse-keeper)
+inside the ClickHouse server, so the profile still has 53 services. It
+defines one shard with one replica. This checks replicated and distributed
+SQL. It does not test failover, replica lag or multiple shards.
+The layout is experimental. On an 8-vCPU, 16 GB x86-64 guest, the pinned
+ClickHouse and Snuba images migrated in 179 seconds, against 58 for the
+default layout. All 32 replicated tables stayed writable after the server
+container was recreated, and Snuba's API returned every inserted row.
+ClickHouse used about 110 MiB more memory. The full stack has not been
+started or qualified with it.
+[`oci/replicated_snuba.py`](../oci/replicated_snuba.py) turns off
+`single_node` for every Snuba service.
+
 ## Snuba interpreter experiment
 
 Run `make snuba-prepare` after full initialization in a dedicated Linux
